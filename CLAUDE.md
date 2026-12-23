@@ -1,0 +1,47 @@
+# DungeonProfit – Anweisungen für Claude Code
+
+Clientseitiger Fabric-Mod für **Hypixel SkyBlock**: **ein** kompaktes HUD für Dungeons (F1–M7): Zeit + Downtime, Run-Zeiten, Runs/h, S+-Quote, Profit, RTCA (Runs bis Class Average 50) samt Event-Erkennung, dazu **ein** Statistik-Fenster (Loot, Runs, Sessions, Rare, Players).
+Eigenes Repo, Mod-ID `dungeonprofit`, Paket `dev.dungeonprofit`. `Veloo02/GardenProfit` und `Veloo02/BlazeUtils` sind Vorlagen: **nur lesen**, dort nie etwas ändern oder pushen.
+
+## Stand 0.3.4 (22.12.2026) – ZUERST LESEN
+- **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 110 JUnit-Tests grün.
+- **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien. Ganzer Ablauf zuletzt mit 0.3.2 in 26.2 und 0.3.3 in 26.3; 0.3.4 kurz in beiden (Einzelheiten in `UEBERGABE.md` Abschnitt 4).
+- Live geprüft: Bazaar-, BIN- und Wahl-API. Paul erkannt, Amtszeit bis 26.12.2026 20:15 MEZ.
+- **Auf Hypixel noch nie getestet.** Die Texte im Nachbau stammen aus aktuellen Mods, Wiki und Foren. Was unbelegt ist, trägt ❓ in `docs/SIGNALE.md`.
+- Nicht neu anfangen: auf diesem Stand weiterbauen. Reihenfolge in `ABLAUFPLAN.md`.
+
+| Datei | Inhalt |
+|---|---|
+| `UEBERGABE.md` | alles in einer Datei (Stand 23.12.2026): Wünsche im Wortlaut, Entscheidungen, Regeln, frühere Fehler, Technik |
+| `ABLAUFPLAN.md` | Phasen, Fertig-Kriterien, offene Fragen |
+| `FEATURES.md` | Was es gibt, was fehlt |
+| `docs/SIGNALE.md` | Chat-/Menütexte, Quelle, Status, Dump-Plan |
+| `docs/DATENMODELL.md` | Regeln für Zeit, Runs, Profit |
+| `docs/RTCA.md` | Formel + XP-Messung |
+| `docs/EVENTS.md` | Paul, Derpy, Century, Calvin |
+| `docs/PREISE.md` | Preisquellen, ID-Fallen |
+| `docs/ENTWICKELN.md` | Bauen, Dev-Client ohne Bildschirm, Code-Karte |
+| `reference/rtca_reference.py` | zweite, unabhängige RTCA-Rechnung |
+
+## Wichtigste Regel: klein bleiben
+Ein HUD, eine Einstellungsseite, ein Statistik-Fenster, wenige Befehle. Keine Solver, Karten, Sounds, Webhooks. Neue Ideen erst den Nutzer fragen.
+
+Das Statistik-Fenster hat der Nutzer am 22.12. mit drei Bildern einer anderen Mod bestellt (Reiter Loot, Runs, Sessions, Rare, Players; zu sehen waren nur die ersten drei, der Inhalt von „Rare“ und „Players“ ist unsere Auslegung → Rückmeldung abwarten). Die Mod auf den Bildern ist unbekannt, vielleicht System22 („All rights reserved“): nur die Idee, **nichts von Code oder Aussehen übernehmen**. Unser Fenster hat eigenes Aussehen („Obsidian“).
+
+## Nutzer
+- Azubi Fachinformatiker Systemintegration. **Deutsch**, kurz, praktisch. Liefert Dumps.
+- Nach jedem Update: Version in `gradle.properties` erhöhen, Jar als `download/dungeonprofit-<version>.jar` (alte entfernen), pushen, Download-Link nennen.
+- Texte im Spiel **Englisch**, Code Englisch, Kommentare/Doku Deutsch.
+- Design: **wie der Blaze-Tracker** (BlazeUtils, „Obsidian“ minimal): kein Kasten, Textschatten, Haarlinie, Label links, Wert rechtsbündig, Knöpfe nur im Inventar.
+
+## Technik
+Minecraft **26.2 und 26.3** (eine Jar, siehe `docs/ENTWICKELN.md`) · **Java 25** · Fabric Loader 0.20.1 · Loom 1.19 · Fabric API 0.161.2+26.2 / 0.170.0+26.3 · nur Fabric API + JUnit 5. Logik in `core/` ohne Minecraft-Import. Keine Mixins nötig, bitte so lassen.
+
+## Hypixel-Regeln (hart)
+1. Nie klicken, tippen, Befehle senden oder Menüs bedienen. Auch nicht `/showextrastats` (Odin und Devonian tun das, wir nicht).
+2. Keine Pakete senden, ändern, verzögern.
+3. Nichts Unsichtbares anzeigen, keinen Chat ausblenden.
+4. Erlaubt: Chat, Sidebar, Tab-Liste und offene Menüs lesen und zusammenrechnen.
+
+## Lizenzen der Vorbilder
+SkyHanni (LGPL-2.1), Skyblocker (LGPL-3.0), NoammAddons und Devonian (GPL-3.0), Odin (BSD-3), FishMod (CC0, Klassen-XP-Teil MPL-2.0), rtca-bot-hypixel (MIT). Spieltexte und Verhalten nachbauen, **keinen Code kopieren**. Der Code hier ist eigener bzw. aus GardenProfit.

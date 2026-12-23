@@ -1,0 +1,83 @@
+package dev.dungeonprofit;
+
+import dev.dungeonprofit.core.chest.ChestParser;
+import dev.dungeonprofit.core.run.RunLines;
+import dev.dungeonprofit.core.text.TabLines;
+import dev.dungeonprofit.core.text.Text;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Zeilen, die SkyHanni, DragsimUtils, FishMod und Devonian als Testbeispiele oder feste Texte mitliefern. */
+class RealLinesTest {
+	@Test
+	void header() {
+		for (String s : new String[]{"§f                        §r§cThe Catacombs §r§8- §r§eFloor VI", "§f                §r§cMaster Mode The Catacombs §r§8- §r§eFloor III",
+				"                                 Master Mode The Catacombs - Floor V", "The Catacombs - Entrance"})
+			assertTrue(RunLines.header(Text.clean(s)), s);
+		for (String s : new String[]{"§r§b[MVP§r§5+§r§b] Chissl§r§f §r§eentered §r§c§lMM§r§c The Catacombs§r§e, §r§eFloor I§r§e!", "(1/2) Bestiary ➜ The Catacombs", "Floor VII"})
+			assertFalse(RunLines.header(Text.clean(s)), s);
+	}
+
+	@Test
+	void sidebar() {
+		assertEquals("m4F", RunLines.server(Text.clean("§711/15/24 §8m4F 830,-420")));
+		assertEquals("F7", RunLines.floor(Text.clean(" ⏣ The Catacombs (F7)")));
+		assertEquals("F7", RunLines.floor(Text.clean("  The Catacombs (F7)")));
+		assertNull(RunLines.floor("Dungeon: The Catacombs"));
+	}
+
+	@Test
+	void end() {
+		assertEquals(515_000, RunLines.defeated(Text.clean("☠ Defeated Necron in 08m 35s")).millis());
+		assertNull(RunLines.defeated(Text.clean(" ☠ Defeated Bonzo")));
+		assertNull(RunLines.defeated(Text.clean(" ☠ Someone disconnected from the Dungeon and became a ghost.")));
+		assertNull(RunLines.xp("Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s"));
+	}
+
+	/** Zeilen vom Oktober 2026 */
+	@Test
+	void xpLines() {
+		assertEquals(239_486, RunLines.cata("+239,486 Catacombs Experience"));
+		assertEquals(-1, RunLines.cata("+42,783.3 Berserk Experience (Team Bonus)"));
+		var x = RunLines.xp("+42,783.3 Berserk Experience (Team Bonus)");
+		assertTrue(x.teamBonus());
+		assertEquals(42_783.3, x.amount());
+		assertEquals(302, RunLines.score("Team Score: 302 (S+)").score());
+	}
+
+	@Test
+	void tab() {
+		assertNotNull(TabLines.ownClass(Text.clean("[273] Ovi_1 Ӄ (Mage XXXVI)"), "Ovi_1"));
+		assertNotNull(TabLines.ownClass(Text.clean("[393] [YOUTUBE] Remittal Σ♲ (Mage XL)"), "Remittal"));
+		assertNotNull(TabLines.ownClass(Text.clean("[300] [MVP++] Someone (Tank L)"), "Someone"));
+		assertNull(TabLines.ownClass(Text.clean("[319] Empa_ α (Mage XXXIV)"), "Ovi_1"));
+		assertNull(TabLines.ownClass("[319] Empa_ (EMPTY)", "Empa_"));
+		assertEquals(new TabLines.Player("Remittal", dev.dungeonprofit.core.rtca.DungeonClass.MAGE), TabLines.player(Text.clean("[393] [YOUTUBE] Remittal Σ♲ (Mage XL)")));
+		assertNull(TabLines.player("[319] Empa_ (DEAD)"));
+		assertNull(TabLines.player("[319] Empa_ (EMPTY)"));
+		assertEquals(new TabLines.Team("Secrets Found", 45), TabLines.team(Text.clean(" Secrets Found: §b45")));
+		assertEquals(new TabLines.Team("Team Deaths", 0), TabLines.team(Text.clean("§a§lTeam Deaths: §f0")));
+		assertNull(TabLines.team(Text.clean(" Secrets Found: §e87.5%")));
+		assertNull(TabLines.ownClass("[319] Empa_ (DEAD)", "Empa_"));
+		assertEquals(12, TabLines.unclaimed(Text.clean(" Unclaimed chests: 12")));
+	}
+
+	@Test
+	void menus() {
+		assertTrue(ChestParser.croesus("(1/3) Croesus"));
+		assertTrue(ChestParser.croesus("Croesus"));
+		assertEquals("Bedrock", ChestParser.bought(Text.clean("  BEDROCK CHEST REWARDS")));
+		assertNull(ChestParser.bought("PAID CHEST REWARDS")); // Kuudra
+		for (String s : new String[]{"The Catacombs - Floor VII", "Master Catacombs - Floor VII", "Catacombs - Floor I"})
+			assertTrue(ChestParser.runMenu(s), s);
+	}
+
+	@Test
+	void privateChatStaysOutOfTheDump() {
+		for (String s : new String[]{"§dFrom §b[MVP§c+§b] Someone§7: §7hi", "§dTo §7Someone§7: hey", "§9Party §8> §b[MVP] Someone§f: ready", "§2Guild > §7Someone: hi", "Co-op > Someone: hi", "Officer > A: b"})
+			assertTrue(Text.privateChat(Text.clean(s)), s);
+		for (String s : new String[]{"§dParty Finder §f> §bGhostsTM §ejoined the dungeon group! (§bArcher Level 9§e)", RunLines.START, "+350,000 Healer Experience", "  BEDROCK CHEST REWARDS"})
+			assertFalse(Text.privateChat(Text.clean(s)), s);
+	}
+}

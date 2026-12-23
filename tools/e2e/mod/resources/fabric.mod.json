@@ -1,0 +1,2 @@
+{ "schemaVersion": 1, "id": "dungeonprofit_e2e", "version": "1", "name": "DungeonProfit Testaufbau", "environment": "client",
+  "entrypoints": { "client": ["dev.dungeonprofit.e2e.TabMod"] }, "depends": { "fabric-api": "*" } }

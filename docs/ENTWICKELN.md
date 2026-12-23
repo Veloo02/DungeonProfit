@@ -1,0 +1,89 @@
+# Entwickeln
+
+## Bauen (Cloud-Container ohne Java 25)
+```
+mkdir -p ~/jdk && cd ~/jdk
+curl -sSL -o j.tgz "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse" && tar xzf j.tgz
+export JAVA_HOME=$(ls -d ~/jdk/jdk-25*) PATH=$(ls -d ~/jdk/jdk-25*)/bin:$PATH
+./gradlew build        # Jar: build/libs/
+```
+
+## Eine Jar für 26.2 und 26.3
+```
+./gradlew build                                                                  # 26.3
+./gradlew build -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2       # 26.2
+```
+Beide Builds ergeben dieselben Klassen, ausgeliefert wird die 26.3-Jar (`"minecraft": ">=26.2 <26.4"`). Damit das so bleibt:
+- **Nie `InputConstants.KEY_*`, `MOUSE_BUTTON_*` oder Zahlen für Tasten benutzen, nur `mc/Keys`.** 26.3 nutzt SDL: Pfeil links 263 → 80, Rechtsklick 1 → 3, `Type.KEYSYM` → `KEYBOARD`. Konstanten werden beim Kompilieren fest eingebaut und fallen nicht als Fehler auf.
+- Nach jeder Änderung `tools/beide.sh`: baut und testet gegen beide, vergleicht die Klassen (nur `MANIFEST.MF` darf abweichen) und legt die Jar nach `download/`.
+
+## Nachgebautes Hypixel
+```
+python3 tools/e2e/gen.py                  # Datapack erzeugen
+tools/e2e/drive.sh 26.3 0.170.0+26.3      # Client starten (Pakete siehe unten)
+tools/e2e/play.sh 26.3                    # Welt anlegen und Ablauf spielen, Bilder in /tmp/e-26.3
+```
+Klickpunkte gelten für 1280×720 bei GUI-Größe 2. `JAVA_HOME` muss auf Java 25 zeigen. Alles nacheinander: `tools/e2e/alle.sh "26.3 0.170.0+26.3" "26.2 0.161.2+26.2"`.
+
+Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbruch, gescheiterter Run. Erwartet: M7 1 Run + 1 failed, M5 1 failed, 2 Truhen, 1 Key, 1 Kismet, Floor bleibt M7.
+`tools/e2e/play3.sh 26.3` (nach `play.sh`): Tab-Liste mit Profilwechsel über die Test-Mod aus `tools/e2e/mod` (`/tabline <Text>`).
+`tools/e2e/play4.sh 26.3` (nach `play.sh`): Sichtbarkeit des Panels vor, in und nach dem Run und im Hub.
+`tools/e2e/play5.sh 26.3` (nach `play.sh`): eine andere Mod blendet alle Chatzeilen aus (`/hidechat`), Run und Truhe müssen trotzdem zählen. So arbeiten Odins „Extra Stats“ und Devonians „Chest Rewards“: `ALLOW_GAME`, Standard-Phase. `ChatHook` liest in einer früheren Phase, das nicht ändern.
+`tools/e2e/play6.sh 26.3` (nach `play.sh`): Gewinn je Truhe neben Croesus- und Truhen-Menü, andere Menüs bleiben leer, Marke „57/60 chests“.
+`tools/e2e/play7.sh 26.3` (nach `play.sh`): ganzer M7-Run mit allen Boss-Zeilen (`t:m7`, je Abschnitt 2,5 s), Kismet, Key und seltener Drop aus dem Chat (`t:real`), dann das Statistik-Fenster mit echten und mit Beispieldaten. Gibt die Einträge aus `session.json` aus.
+`tools/e2e/play8.sh 26.3` (nach `play7.sh`): Session zurücksetzen, die Datei in `sessions/` prüfen, alte Session anklicken. Der letzte Schritt löscht sie wieder.
+`tools/e2e/restart.sh 26.3 0.170.0+26.3 [GUI-Größe]`: Client mit derselben Welt und denselben Daten neu starten, z. B. um gespeicherte Sessions oder GUI-Größe 3 zu prüfen.
+`tools/e2e/play9.sh 26.3 0.170.0+26.3` (nach `play.sh`): kaputte Session-Dateien. Erwartet: 0 Fehler, „Spiel läuft noch“.
+`tools/e2e/play10.sh 26.3 0.170.0+26.3` (nach `play.sh`): Spiel mitten im Run schließen, neu starten, Run beenden. Erwartet: ein Run mehr, auch nach dem zweiten Endblock.
+`tools/e2e/play11.sh 26.3 0.170.0+26.3` (nach `play.sh`): Statistik-Fenster über Taste, Einstellungen und Inventar-Knopf öffnen.
+`drive.sh` verschiebt ein vorhandenes `run/` nach `run-old-*`.
+
+## Dump von Hypixel prüfen
+```
+python3 tools/dump_check.py dump-….txt
+```
+Treffer je Muster, fast passende Zeilen, Truhenblöcke, Splits aus den Zeitstempeln, Klassenlevel-Menüs.
+
+## Spiel ohne Bildschirm ansehen (geprüft 22.12.2026)
+```
+apt-get update && apt-get install -y xvfb xdotool imagemagick mesa-vulkan-drivers
+export DISPLAY=:7 XDG_RUNTIME_DIR=/tmp/xdg VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json; mkdir -p -m 700 $XDG_RUNTIME_DIR
+Xvfb :7 -screen 0 1280x720x24 &
+./gradlew runClient    # OpenGL schlägt fehl, Vulkan übernimmt: normal
+import -window root shot.png ; xdotool key t ; xdotool type "/dgp sim derpy" ; xdotool key Return
+```
+Vorher `run/options.txt` mit `onboardAccessibility:false`, `pauseOnLostFocus:false`, `guiScale:2` anlegen, sonst kommt der Begrüßungsbildschirm. Klickkoordinaten vom Screenshot ablesen.
+
+## Code-Karte
+```
+core/           reines Java, JUnit
+  Tracker       verbindet alles; Eingang onChat/onChestMenu/onFloor/tick, Ausgang rtca()
+  Panel         HUD-Zeilen, Titelmarke und Hover als Daten
+  run/          RunLines (Muster), RunTracker (Zustände, Uhr), Splits, Stats, Records, Run
+  chest/        ChestParser (Lore), ChestTracker (Kauf, Kismet, Key, Helm), ChestProfit (Vorschau), Valuer
+  log/          RunEntry, ChestEntry (Protokoll einer Session), Report (Auswertung für das Fenster)
+  rtca/         ClassXp, RtcaCalc, XpRates, ClassBook, ClassMenuParser
+  event/        Mayor (Perks, Amtszeit)
+  price/        aus GardenProfit
+  text/         Text, Fmt, Patterns (überschreibbare Muster), TabLines
+mc/             Keys (26.2/26.3), ChatHook, MenuReader, SidebarReader, PriceService, MayorService, DumpWriter, Simulation
+hud/            PanelHud, InventoryPanel, ChestPanel, Theme, Ui
+gui/            SettingsScreen, HudEditorScreen, StatsScreen
+config/         Config, ConfigManager, SessionStore (sessions/)
+command/
+```
+- Alles läuft im Client-Thread; nur Preise und Wahl-API laden im Hintergrund.
+- `PanelHud.build` rechnet höchstens 4× pro Sekunde.
+- `ChatHook` hört in einer frühen Phase zu, weil Odin und Devonian End- und Truhenblock ausblenden. Nachgelesen am 22.12.2026: NoammAddons und FishMod blenden erst später im Chatfenster aus, SkyHanni und Skyblocker in der Standard-Phase. Keine davon verschluckt eine Zeile, die wir brauchen, schon als Paket.
+
+## Zum Nachlesen (nicht kopieren)
+| Thema | Wo |
+|---|---|
+| Kauf-Chatblock, Reroll | Devonian `features/dungeons/LootLogger.kt`, `api/dungeon/CroesusListener.kt` |
+| Endblock | Odin `features/impl/boss/ExtraStats.kt` |
+| Start, Floor, Klassen | SkyHanni `features/dungeon/DungeonApi.kt`; SkyblockAPI `api/area/dungeon/DungeonAPI.kt` |
+| Croesus-Übersicht | SkyHanni `features/dungeon/CroesusChestTracker.kt` |
+| Truhenwert | Skyblocker `skyblock/ChestValue.java`; NoammAddons `features/impl/dungeon/ChestProfit.kt` |
+| Klassen-Menüs | Skyblocker `skyblock/item/slottext/adders/CatacombsLevelAdder.java` |
+| RTCA | `BLACKUM/rtca-bot-hypixel` `services/simulation_logic.py`; FishMod `pv/dungeons/ClassXpCalculator.kt` |
+| Skills-Menü-Fortschritt | SkyHanni `data/SkillExperience.kt` |

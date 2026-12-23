@@ -1,0 +1,48 @@
+# Ablaufplan
+
+Start-Prompt und Einrichtung stehen in `UEBERGABE.md` Abschnitt 1. Hier stehen die Phasen mit Fertig-Kriterien.
+
+## Phase 1 – Prüfen (ohne Nutzer)
+| Schritt | Fertig, wenn |
+|---|---|
+| Java 25 einrichten, `tools/beide.sh` | 110 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
+| Code gegen `docs/` lesen, Fehler suchen; besonders `RunTracker`, `ChestTracker`, `XpRates` | jeder gefundene Fehler hat erst einen roten, dann grünen Test |
+| GitHub Actions | baut die Jar |
+| `tools/e2e` in beiden Versionen | wie `docs/screenshot-26.3.png`: 1 Run, 1 Kismet, Profit ~737M (Preise ändern sich), RTCA 296 |
+
+## Phase 2 – Weitere Härtung (ohne Nutzer)
+O1–O5 sind in 0.2.0 fertig. Noch sinnvoll:
+1. Warnung vor dem 72-h-Verfall: die Lore eines Runs bei Croesus enthält eine Zeile mit `Chests expire`, das genaue Format kennt keine der gelesenen Mods. Erst per Dump nachsehen, sonst nicht raten
+
+## Phase 3 – Test auf Hypixel (Nutzer, ~20 Minuten)
+Schritte in `docs/SIGNALE.md` → Dump-Plan. Ergebnis: eine Dump-Datei.
+
+## Phase 4 – Dump auswerten
+0. `python3 tools/dump_check.py <dump.txt>` zuerst: zeigt je Muster die Treffer, fast passende Zeilen, Truhenblöcke mit Einrückung, gemessene Splits, unbekannte Boss-Zeilen und die Klassenlevel-Menüs. Die Muster liest das Skript aus dem Java-Code.
+1. Jedes ❓ in `docs/SIGNALE.md` auf ✅ oder korrigiertes Muster setzen, echte Zeilen als Tests übernehmen.
+2. Vergleichen: eigene Rechnung gegen Hypixel (Klassenlevel vor/nach Run), Truhenprofit gegen SkyHanni/Odin im selben Menü.
+3. Selbsttest: `Summe Laufzeiten + DT = Time`, Runs = Zunahme der Boss-Collection.
+4. Version 0.4.0 ausliefern.
+
+## Phase 5 – Feinschliff nach Wunsch des Nutzers
+Erst fragen, dann bauen. Ideen, die zum Tracker passen (System22 und DRT haben Ähnliches, Code und Aussehen nicht übernehmen):
+| Idee | Was dafür schon da ist |
+|---|---|
+| Kismet-Rechner: Lohnt sich der Reroll dieser Truhe? | Truheninhalt und Preise; es fehlen Drop-Chancen je Floor (Wiki) |
+| Zwei Sessions zusammenlegen oder benennen | `SessionStore`, eine Datei je Session |
+| Export als CSV für Excel | `runLog`, `chestLog` |
+| Splits live im Run als eigenes kleines HUD | `Splits`; widerspricht aber dem Wunsch „im Run nichts anzeigen“ |
+
+## Fragen (Standard gilt, bis der Nutzer antwortet)
+| Frage | Standard |
+|---|---|
+| Bedeutet „H 320“: nächste Klasse + **alle** Runs bis CA 50? | ja |
+| Preise? | **vom Nutzer (22.12.):** Instant Sell im Bazaar, Lowest BIN im AH; 1 % Bazaar-Steuer, AH-Gebühren für 14 Tage und Truhenpreis immer abziehen |
+| Wann ist das Panel sichtbar? | **vom Nutzer (22.12.):** nach einem Run bis zum nächsten Start und im Dungeon Hub, im Run nie (umschaltbar) |
+| Werte pro Stunde mit Downtime? | **vom Nutzer (22.12.): nein**, nur Zeit im Run (umschaltbar) |
+| Zählen gescheiterte Runs bei S+ %? | **vom Nutzer (22.12.): nein**, nur geschaffte |
+| RTCA-Floor? | **vom Nutzer (22.12.): immer M7** (umschaltbar) |
+| AVG/PB für den zuletzt gespielten Floor, Runs/S+/Profit über alle Floors? | ja |
+| Was sollen „Rare“ und „Players“ zeigen? (auf den Bildern nicht zu sehen) | Rare: Drops ab 10M je Stück mit Runs seit dem letzten. Players: Mitspieler mit gemeinsamen Runs, Durchschnitt, S+ |
+| Drops aus dem Run selbst (Mobs, Secrets) mitzählen? | nein, nur Reward Chests |
+| Verlassene Runs | zählen als „failed“, nicht in Runs/S+ |

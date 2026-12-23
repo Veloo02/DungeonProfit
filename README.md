@@ -1,1 +1,32 @@
 # DungeonProfit
+
+Dungeon-Tracker für Hypixel SkyBlock. Fabric, Minecraft 26.2 und 26.3, dieselbe Jar für beide.
+Nur Anzeige: Die Mod klickt nichts, tippt nichts und schickt nichts an den Server.
+
+![Statistik-Fenster mit Beispieldaten](docs/screenshot-stats-loot.png)
+
+## Installieren
+1. Fabric Loader und die Fabric API für deine Minecraft-Version installieren.
+2. `dungeonprofit-<version>.jar` aus [download/](download/) in den Ordner `mods` legen.
+3. Im Spiel einmal SkyBlock-Menü → Skills → Dungeoneering öffnen. Erst danach kennt RTCA deine Klassenlevel.
+
+Zum Ansehen ohne Run: `/dgp sim`, dann `/dgp stats`.
+
+## Was es zeigt
+- **Panel** nach jedem Run und im Dungeon Hub: Zeit mit Downtime, Durchschnitt und Bestzeit, Runs pro Stunde, S+-Quote, Profit und RTCA (Runs bis Class Average 50). Events mit mehr XP, etwa Derpy, rechnet RTCA mit ein.
+- **Statistik-Fenster** `/dgp stats`: Loot, Runs mit Splits, frühere Sessions, seltene Drops und Mitspieler, filterbar nach Floor und Zeitraum.
+- **Croesus:** Gewinn je Truhe neben dem Menü, die beste oben.
+
+Gerechnet wird mit Instant Sell im Bazaar (minus 1 %) und Lowest BIN im Auktionshaus (minus Gebühren für 14 Tage). Truhenpreis, Dungeon Chest Keys und Kismet Feathers gehen immer ab.
+
+## Befehle
+| Befehl | Wirkung |
+|---|---|
+| `/dgp` | Einstellungen, auch Position und Größe des Panels |
+| `/dgp stats` | Statistik-Fenster, auch als Knopf `Stats` im Inventar oder über eine eigene Taste |
+| `/dgp pb M7 3:58` | deine bisherige Bestzeit eintragen; bis dahin steht im Panel nur eine Obergrenze wie `PB <4:41` |
+| `/dgp reset session` | neue Session; die alte bleibt im Statistik-Fenster |
+| `/dgp sim` | fünf Minuten Beispieldaten, `/dgp sim stop` beendet sie |
+| `/dgp dump` | Datei zur Fehlersuche in `config/dungeonprofit/dumps/`, ohne private Nachrichten |
+
+Für die Weiterentwicklung: `CLAUDE.md`, `ABLAUFPLAN.md`, `docs/`.

@@ -1,0 +1,111 @@
+# Features
+
+## Fertig in 0.3.4
+| ID | Feature | Code |
+|---|---|---|
+| D1 | `Time 5h 10m (48m DT)` | `RunTracker`, `Stats` |
+| D2 | `Run Time AVG 4:41 PB 3:58` | `Stats`, `Records` |
+| D3 | `Runs 56 (12.8/h)` | `Stats` |
+| D4 | `S+ 86% (48/56)` | `Stats` |
+| D5 | `Profit 520M (119.1M/h)`: gekaufte Truhen − Kosten − Keys − Kismets, Archfiend Helmet | `ChestParser`, `ChestTracker`, `Valuer` |
+| D6 | `RTCA H 320`, mit Event `H 214 (+50%)` | `RtcaCalc`, `XpRates`, `ClassBook` |
+| D7 | Event-Erkennung, Marke neben dem Titel (`XP +50%` oder `Paul`) | `Mayor`, `MayorService`, `XpRates` |
+| D8 | Hover im Inventar: Profit, Runs, RTCA; Knöpfe Stop, Reset, Total, Stats; Titel klappt zu | `Panel`, `InventoryPanel` |
+| D9 | Session/Gesamt, Speichern 5 s nach Run oder Truhe, sonst alle 60 s und beim Beenden | `DungeonProfit` |
+| D10 | Einstellungsseite, HUD-Editor | `gui/` |
+| D11 | Dump inkl. der letzten 12 Menüs (bei offenem Menü kann man nichts tippen) | `DumpWriter` |
+| D12 | `/dgp sim`, `/dgp sim derpy`: Beispieldaten für Panel und Statistik-Fenster | `Simulation` |
+| D13 | **Statistik-Fenster** (Bilder des Nutzers vom 22.12.): Loot (alle Drops, jede Truhe mit Inhalt und Kosten im Hover), Runs (Zeiten-Diagramm, Splits mit Median und Bestzeit, jeder Run mit Klasse, Secrets, Crypts und Toden des Teams), Sessions (alle früheren, anklickbar), Rare (Drops ab 10M je Stück, „1 in N runs“, Runs seit dem letzten), Players (gemeinsame Runs, Durchschnitt, S+). Filter nach Floor und Zeitraum | `gui/StatsScreen`, `core/log/`, `core/run/Splits`, `config/SessionStore` |
+| D14 | Gewinn je Truhe neben dem Croesus- und Truhen-Menü, beste oben | `ChestProfit`, `hud/ChestPanel` |
+| O1 | Ungeöffnete Runs im Profit-Hover, rot ab 50 von 60; ab 55 Marke neben dem Titel | Tab-Liste `Unclaimed chests: N`, `TabLines` |
+| O2 | Klassen-XP, PBs und XP-Messung je SkyBlock-Profil | `DungeonProfit.onProfile`, Ordner `profiles/<Name>` |
+| O3 | Muster überschreibbar: `config.json` → `patterns` | `Patterns` |
+| O4 | Eigenes Klassenlevel aus der Tab-Liste | `TabLines.ownClass` |
+| O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
+
+O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.3.3 → 0.3.4
+- Behoben: Wer EXTRA STATS erst in der Lobby des nächsten Dungeons anklickte, bekam den letzten Run doppelt gezählt.
+- `tools/dump_check.py` wertet einen Dump von Hypixel aus.
+
+### Änderungen 0.3.2 → 0.3.3
+- Behoben: Das Panel zeigte als PB die schnellste Zeit seit der Installation, auch wenn man früher schon schneller war. Meldet Hypixel keinen `(NEW RECORD!)`, steht dort jetzt `PB <4:41`; mit `/dgp pb M7 3:58` oder dem nächsten Rekord stimmt sie.
+- Neu: Karten mit „…“ zeigen beim Drüberfahren mehr: Runs je Floor, Durchschnitt je eigener Klasse, Gewinn je Truhensorte, Kosten nach Truhen, Keys und Kismets, Profit/h mit und ohne Downtime (`Report.byFloor`, `byClass`, `kinds`).
+
+### Änderungen 0.3.1 → 0.3.2
+- Behoben: Ein Fehler beim Zeichnen des Statistik-Fensters, etwa durch eine kaputte Session-Datei, hätte das Spiel beendet. Jetzt schließt sich nur das Fenster, mit Hinweis im Chat.
+- Behoben: Stürzte das Spiel mitten im Run ab, zählte der Run nach dem Reconnect gar nicht. Jetzt zählt er mit der offiziellen Zeit.
+- Behoben: Dauerte ein Reconnect länger als 60 s, galt der Run als gescheitert. Jetzt sind 10 min Zeit, erkannt wird derselbe Run am Server-Kürzel.
+- Genauer: Verließ man einen Run, zählten bis zu 60 s danach als Laufzeit und drückten Profit/h und Runs/h. Sie zählen jetzt als Downtime, der Run endet mit dem Verlassen.
+- `RunTest.thousandsOfRandomRuns`: 3.000 zufällige Runs gegen eine zweite Buchführung (verlassen, Reconnect, Absturz, EXTRA STATS, späte XP). Mit sieben eingebauten Fehlern geprüft, dass der Test sie findet.
+
+### Änderungen 0.3.0 → 0.3.1
+- Neu: Bestzeit je Abschnitt und Floor bleibt dauerhaft gespeichert (`records.json`), Spalte `PB` bei den Splits, im Hover eines Runs golden.
+- Neu: Alte Sessions lassen sich im Fenster löschen (zweimal klicken). Das Gesamt bleibt unverändert.
+- Klassenlevel für RTCA auch aus dem Tab-Widget `Dungeons:`, falls dort Zeilen wie `Healer 43: 12.3%` stehen (Format vermutet, G33). Sonst wie bisher über das Dungeoneering-Menü.
+- Schneller: Mit einem Jahr Daten (365 Sessions, 16.000 Runs) rechnete das Fenster 250 ms am Stück; jetzt nur noch den offenen Reiter und nur nach Änderungen.
+
+### Änderungen 0.2.8 → 0.3.0
+- Neu: Statistik-Fenster (D13), offen über `/dgp stats`, den Knopf `Stats` im Inventar, die Einstellungen oder eine Taste (Standard: keine).
+- Neu: Gewinn je Truhe (D14) und Marke „57/60 chests“.
+- Neu: Runs, Truhen, Splits, Catacombs-XP, Mitspieler sowie Secrets, Crypts und Tode des Teams werden je Session mitgeschrieben. Alte Sessions bleiben nach Reset oder Pause in `sessions/` erhalten.
+- Genauer: Kismet und Chest Key werden auch an ihrer Chatzeile erkannt, doppelt gezählt wird nichts. `RARE REWARD! ` gehört nicht mehr zum Itemnamen.
+- `/dgp sim` läuft fünf Minuten und füllt auch das Statistik-Fenster. Echte Runs zählen währenddessen weiter, ein echter Run-Start beendet die Beispieldaten.
+- `/dgp dump` merkt sich 1.200 statt 400 Chatzeilen, damit zwei ganze Runs samt Boss-Texten hineinpassen.
+- Behoben: Fremde Chatzeilen direkt nach dem Truhenblock konnten als Drop zählen, wenn das Menü keinen Inhalt zeigte.
+- Behoben: XP-Zeilen, die mehr als 3 s nach dem Endblock kommen, gingen für RTCA verloren (jetzt 15 s).
+- Behoben: Kam dieselbe Mort-Zeile im laufenden Run noch einmal, zählte er als gescheitert.
+
+### Änderungen 0.2.7 → 0.2.8
+- Behoben: Ein Kismet wurde doppelt abgezogen, wenn man nach dem Reroll noch eine andere Truhe desselben Runs ansah. „You already rerolled a chest!“ gilt für den ganzen Run.
+
+### Änderungen 0.2.6 → 0.2.7
+- RTCA-Schätzung für einen noch nicht gespielten Floor übernimmt die eigenen XP-Boni vom schwersten gemessenen Floor (`XpRates.boost`).
+
+### Änderungen 0.2.5 → 0.2.6
+- Neu (Wunsch des Nutzers): Panel im laufenden Run ausgeblendet, auch im Inventar; nach dem Run und im Dungeon Hub sichtbar. Schalter „Hide during runs“ (`Panel.visible`, `tools/e2e/play4.sh`).
+- Datenverbrauch: Preise komprimiert und jede Minute statt alle 15 s, außerhalb von Dungeons alle 30 min. Vorher rund 900 MB pro Stunde im Dungeon, jetzt etwa 33 MB (im Client 26.2 gemessen: 559 KB pro Minute).
+- Ohne Internet gekaufte Items, Kismets und Keys bekommen ihren Preis beim nächsten Abruf nachgetragen (`ChestTracker.reprice`). Im Client 26.2 geprüft: offline gekauft, nach dem Neustart mit Internet stimmte der Wert.
+
+### Änderungen 0.2.4 → 0.2.5
+- Behoben: Stand in einer Speicherdatei `null`, verschwand das Panel bis zum Neustart (`core/Defaults`).
+- Behoben: Die Warnung vor zu vielen ungeöffneten Runs war grau statt rot; jetzt „Unopened runs 52 / 60“.
+- Testaufbau: `e2eJar` baut eine Test-Mod mit `/tabline`, nie ausliefern.
+
+### Änderungen 0.2.3 → 0.2.4
+- Neu: AH-Items minus Gebühren einer 14-Tage-BIN (`Valuer.afterAuctionFees`), unter Derpy mit vierfacher Abholsteuer.
+
+### Änderungen 0.2.2 → 0.2.3 (Antworten des Nutzers)
+- Standard: Runs/h und Profit/h ohne Downtime, RTCA immer für M7, AH-Items zum Lowest BIN statt zum kleineren Wert aus BIN und 3-Tage-Schnitt.
+- `/dgp dump` enthält keine privaten Nachrichten und keinen Party-, Gilden- oder Co-op-Chat mehr.
+
+### Änderungen 0.2.1 → 0.2.2
+- Behoben: Eigene Klasse in der Tab-Liste wurde mit Rang wie `[MVP+]` nicht erkannt.
+- `RealLinesTest`: Beispielzeilen aus SkyHanni, DragsimUtils und Devonian. Bei neuen Dumps die echten Zeilen dort ergänzen.
+- `ChestTest.ledgerMatchesIndependentSum`: 20.000 zufällige Truhen gegen eine zweite Rechnung.
+
+### Änderungen 0.2.0 → 0.2.1
+- Behoben: Ein gescheiterter Run auf einem anderen Floor schaltete Panel und RTCA auf diesen Floor um.
+- Neu: Nach Run oder Truhe wird nach höchstens 5 s gespeichert (vorher 60 s).
+- Preis-Zuordnung in `core/price/ItemIndex`, Test mit allen 129 Drops gegen echte API-Daten (`PriceTest`). Bei doppelten Namen gewinnt immer dieselbe ID.
+
+### Änderungen 0.1.0 → 0.2.0
+- Behoben: Im HUD-Editor setzte Linksklick in 26.3 die Position zurück, Pfeiltasten taten nichts (SDL-Codes).
+- Behoben: Ein verlassener Run wurde dem nächsten Floor zugerechnet; ein neuer Server auf demselben Floor galt als Reconnect.
+- Behoben: Endete ein XP-Event, während eine andere Klasse gespielt wurde, blieben die übrigen Klassen erhöht.
+- Behoben: Bei „Stop“ ging Klassen-XP verloren, RTCA lief falsch weiter.
+- Behoben: Nach einem Bürgermeisterwechsel konnte eine alte API-Antwort den alten Bonus verlängern.
+- Neu: „selbst gespielt“ und „Team Bonus“ werden getrennt gemessen.
+- Schneller: Menüs werden einmal statt zehnmal pro Sekunde für den Dump gelesen.
+
+## Offen
+| ID | Feature |
+|---|---|
+| O6 | Warnung vor dem 72-h-Verfall |
+
+## Befehle
+`/dungeonprofit` oder `/dgp`: Menü · `stats [loot|runs|sessions|rare|players]` · `reset session|total` · `dump` · `sim [derpy|stop]` · `price <Item>` · `class <klasse> <level>` · `pb <floor> <m:ss>`
+
+## Bewusst nicht
+Karte, Solver, Secrets, Kuudra, Party-Nachrichten, API-Key.

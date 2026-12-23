@@ -1,0 +1,106 @@
+# Hypixel-Signale
+
+Alle Texte nach `Text.clean` (Farbcodes weg, Leerzeichen zusammengefasst, getrimmt). ChatHook in der frühen Phase registrieren wie in GardenProfit: Odin & Co. blenden den Endblock aus, wir müssen ihn vorher sehen.
+
+## Run
+| ID | Signal | Muster | Status |
+|---|---|---|---|
+| G1 | Run startet | `[NPC] Mort: Here, I found this map when I first entered the dungeon.` | ✅ SkyHanni, Odin, FishMod |
+| G2 | Floor (Sidebar) | `The Catacombs \((E|[FM][1-7])\)`, davor ein Gebietssymbol (`⏣` oder U+E067) | ✅ SkyHanni |
+| G3 | Endblock, Floor | `^(Master Mode )?(?:The )?Catacombs - (Entrance|Floor [IV]+)$` | ✅ SkyHanni, Odin |
+| G4 | Score + Rang | `^Team Score: (\d+) \((.{1,2})\)( \(NEW RECORD!\))?$`, Rang `S+`, `S`, `A` … | ✅ Odin |
+| G5 | Boss besiegt + offizielle Zeit | `^☠ Defeated (.+) in 0?([\dhms ]+?)\s*(\(NEW RECORD!\))?$` | ✅ Odin, Skyblocker |
+| G6 | XP | `^\+([\d,.]+) (Catacombs|Archer|Berserk|Healer|Mage|Tank) Experience( \(Team Bonus\))?$` | ✅ Zeilen vom Oktober 2026 (`+42,783.3 Berserk Experience (Team Bonus)`) |
+| G7 | Trenner | `> EXTRA STATS <` | ✅ |
+| G8 | Eigene Klasse, Mitspieler | Tab-Liste `[393] Name (Mage XL)`, evtl. Rang davor; tot: `(DEAD)`, leer: `(EMPTY)` | ✅ SkyHanni |
+| G9 | Team-Zahlen | Tab-Liste ` Secrets Found: 45`, ` Crypts: 5`, `Team Deaths: 1`; dazu ` Secrets Found: 87.5%` (ignorieren) | ✅ FishMod, Devonian, NoammAddons, Skyblocker |
+
+Beispiel (Forum, gekürzt):
+```
+Team Score: 301 (S+)
+☠ Defeated Maxor, Storm, Goldor and Necron in 10m 08s
+> EXTRA STATS <
++1,021,979.3 Catacombs Experience
++671,543 Berserk Experience
++167,885.8 Archer Experience (Team Bonus)
+```
+**Fallen**
+- Klickt der Spieler (oder Odin) auf EXTRA STATS, kommt ein **zweiter** Block mit Score, Zeit und XP. Pro Run nur einmal zählen: nach dem ersten Abschluss sperren, bis G1 oder ein Weltwechsel kommt.
+- Reihenfolge der Zeilen nicht voraussetzen. Die XP-Zeilen können Sekunden nach G5 kommen: der Run wird 1 s nach der letzten XP-Zeile gebucht, ohne XP nach 15 s.
+- Dieselbe Mort-Zeile noch einmal auf demselben Server ist kein neuer Run.
+- Kein G5 = Run gescheitert.
+
+## Truhen
+| ID | Signal | Muster | Status |
+|---|---|---|---|
+| G10 | Croesus-Übersicht | Titel `^(?:\(\d+/\d+\) )?Croesus$`; Runs in Slots 10–16, 19–25, 28–34, 37–43 | ✅ SkyHanni |
+| G11 | Status je Run | Lore `No chests opened yet!` / `Opened Chest: …` / `No more chests to open!` | ✅ SkyHanni |
+| G12 | Run-Menü | Titel `^(?:Master )?Catacombs - Flo.*`; Truhen heißen `Wood`, `Gold`, `Diamond`, `Emerald`, `Obsidian`, `Bedrock` | ✅ SkyHanni, Skyblocker, Odin |
+| G13 | Vorschau-Lore | `Contents` → Items bis Leerzeile → Kosten: `1,000,000 Coins` oder `FREE`, evtl. `Dungeon Chest Key`; geöffnet: `Already opened!` | ✅ SkyHanni, Odin |
+| G14 | Truhen-Menü | Titel `^(Wood|Gold|Diamond|Emerald|Obsidian|Bedrock)(?: Chest)?$` | ✅ Skyblocker, Odin |
+| G15 | Kaufknopf | Slot 31 `Open Reward Chest`, Kosten in der Lore | ✅ Skyblocker, SkyHanni |
+| G16 | Reroll | Slot 50 `Reroll Chest`; danach Lore `You already rerolled a chest!` | ✅ Skyblocker, SkyHanni |
+| G17 | **Kauf** | `^\s*(WOOD|GOLD|DIAMOND|EMERALD|OBSIDIAN|BEDROCK) CHEST REWARDS$`, danach Items, **genau 4 Leerzeichen eingerückt**; jede nicht eingerückte Zeile beendet den Block. Manchmal nur `CHEST REWARDS` ohne Truhennamen | ✅ Devonian (21.12.2026), echter Block vom 12.10.2026 (unten) |
+| G18 | Seltener Drop im Chat | `RARE REWARD! <Name> found a <Item> in their <Typ> Chest!`; im Block selbst steht `RARE REWARD! ` vor dem Item | ✅ SkyHanni; nur Bestätigung, nie extra buchen |
+| G19 | Essence im Chat | `<Name> unlocked <Typ> Essence x<N>!` | ✅ SkyHanni; nie extra buchen |
+| G20 | **High Class Archfiend Helmet** (seit 1.12.2026) | `WOMP WOMP! You just DELETED a <Item>!` / `JACKPOT! You just DOUBLED a <Item>!` | ✅ Wiki, genauer Wortlaut im Dump prüfen |
+| G21 | Kismet benutzt | `You used a Kismet Feather!` | ✅ aktuelle Mods; zählt zusammen mit G16 nur einmal je Run |
+| G22 | Key benutzt | `You used a Dungeon Chest Key to open another chest!` | ✅ aktuelle Mods; bucht den Key nur, wenn das Menü ihn nicht nannte |
+| G23 | Kauf abgelehnt | `You cannot afford this!`, `You need a Dungeon Chest Key to open another chest!` | ✅; bucht nichts |
+
+Echter Block (F5, 12.10.2026):
+```
+  WOOD CHEST REWARDS
+    Enchanted Book (Rejuvenate I)
+    Enchanted Book (Feather Falling VI)
+    Undead Essence x19
+    Wither Essence x10
+
+      Click HERE to re-queue into The Catacombs!
+```
+
+Item-Zeilen: `Enchanted Book (Legion I)`, `Wither Essence x30` (bei 1 Stück fehlt `x1` in der Vorschau), `Wither Shard x1`, `[Lvl 1] Spirit` (Farbe: lila = Epic, sonst Legendary).
+
+**Kauf:** Auslöser ist nur G17. Inhalt und Kosten kommen aus dem zuletzt offenen Truhen-Menü (Slot 31). Ohne Menü liest `ChestTracker` die Items aus dem Chatblock, dann ohne Kosten. Ansehen allein bucht nichts, `You cannot afford this!` und `Whoa! Slow down there!` ebenso wenig.
+**Kismet:** Chatzeile G21 oder Wechsel von `Click to reroll this chest!` zu `You already rerolled a chest!`, je nachdem, was zuerst kommt. Die Croesus-Übersicht setzt das zurück, damit ein früher gerollter Run nicht zählt. ❓ ob nach dem Reroll die Übersicht aufgeht.
+**Archfiend Helmet:** löscht/verdoppelt den ganzen Eintrag; bei Stapeln wie Essence ❓.
+
+## Splits (`core/run/Splits`)
+Ende eines Abschnitts = Anfang des nächsten. Client-Zeit, Lag inklusive. Texte in vier aktuellen Mods gleich.
+| Abschnitt | endet mit |
+|---|---|
+| Blood rush (ab G1) | `The BLOOD DOOR has been opened!` oder erste Zeile von `[BOSS] The Watcher:` |
+| Camp | `[BOSS] The Watcher: You have proven yourself. You may pass.` |
+| Portal | erste Zeile des Floor-Bosses (Bonzo, Scarf, The Professor, Thorn, Livid, Sadan, Maxor) |
+| Boss entry | G1 bis Boss, läuft über die drei davor |
+| Maxor | `[BOSS] Storm: Pathetic Maxor, just like expected.` |
+| Storm | `[BOSS] Goldor: Who dares trespass into my domain?` |
+| Terminals | `The Core entrance is opening!` |
+| Goldor | `[BOSS] Necron: You went further than any human before, congratulations.` |
+| Necron | F7: Endblock. M7: `[BOSS] Necron: All this, for nothing...` oder erste Zeile von `[BOSS] Wither King:` |
+| Dragons (M7) | Endblock |
+| Terracottas (F6/M6) | `[BOSS] Sadan: ENOUGH!` |
+| Giants | `[BOSS] Sadan: You did it. I understand now, you have earned my respect.` |
+| Sadan, sonst der Boss von F1–F5 | Endblock |
+
+Fehlt der bekannte Satz (Hypixel ändert Texte), zählt bei Storm, Goldor und Necron die erste Zeile des Bosses. Ein Abschnitt ohne gesehenen Anfang oder Ende wird weggelassen, nie geschätzt.
+
+## Klassen-XP
+| ID | Signal | Status |
+|---|---|---|
+| G30 | Menü `Dungeoneering`: Klassen in Slots 29–33, Level im Namen (arabisch oder römisch) | ✅ Skyblocker |
+| G31 | Fortschritt in der Lore dort. Annahme wie im Skills-Menü: `Progress to Level XLIV: 12.3%`, nächste Zeile `1,234,567/24M` | ❓ **wichtigster Punkt im Dump** |
+| G32 | Menüs `Dungeon Classes` (Slots 11–15) und `Ready Up` (29–33): `[Lvl 43] Healer`, nur ganze Level | ✅ Skyblocker, Wiki |
+| G33 | Tab-Widget `Dungeons:` im Dungeon Hub (Name ✅ SkyHanni, SkyblockAPI). Vermutete Zeilen: `Healer 43: 12.3%` oder `Healer 50: MAX` (`TabLines.classProgress`). Stimmt das, kennt RTCA die Level ohne geöffnetes Menü | ❓ im Dump unter „Tab list“ nachsehen |
+
+## Dump-Plan für den Nutzer
+Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `/dgp dump` tippen.
+1. SkyBlock-Menü → Skills → **Dungeoneering** öffnen, 2 s offen lassen. Dann steht bei RTCA eine Zahl statt `open Dungeoneering`.
+2. **Zwei Runs** spielen. Nach dem ersten auf `EXTRA STATS` klicken.
+3. Bei **Croesus** Übersicht, Run-Menü und Truhe öffnen, eine Truhe **kaufen**.
+4. Wenn ohnehin geplant: eine mit Kismet, eine mit Chest Key.
+   Kurz `/dgp stats` ansehen: Stimmen Zeit, Score, Splits, Secrets, Tode und der Truheninhalt? Was fehlt oder falsch ist, dazuschreiben.
+5. `/dgp dump` **im Dungeon Hub** tippen und die Datei aus `config/dungeonprofit/dumps/` schicken. Dazu dein Klassenlevel laut Spiel, zum Vergleichen.
+
+## Muster ohne Update ändern
+`config/dungeonprofit/config.json` → `"patterns": {"run.score": "…"}`, wirkt nach Neustart. IDs: `run.start`, `run.header`, `run.score`, `run.defeated`, `run.xp`, `run.cata`, `sidebar.floor`, `sidebar.server`, `chest.title`, `chest.runMenu`, `chest.croesus`, `chest.bought`, `chest.helmet`, `chest.kismet`, `chest.key`, `class.percent`, `class.fraction`, `tab.profile`, `tab.unclaimed`, `tab.class`, `tab.classProgress`, `tab.team`. Gruppenreihenfolge beibehalten; Fehlerhaftes wird ignoriert.

@@ -1,0 +1,60 @@
+# Datenmodell und Regeln
+
+## Run
+`Run { floor, startMs, endMs, officialMs, rank, score, completed, playedClass, xp{klasse→menge, teamBonus} }`
+
+- **Start:** G1. **Ende:** G4 (Score). `officialMs` aus G5 ist die Zeit für AVG und PB; fehlt sie, `endMs - startMs` nehmen und nicht als PB werten.
+- **Gescheitert:** Endblock ohne G5, oder Weltwechsel nach G1 ohne Endblock (Leave, Kick, Neustart). Zählt nicht in Runs, S+ und AVG. Die Zeit bis dahin bleibt in Time, der Hover zeigt `Failed: 2`.
+- Verlassen: Der Run endet mit dem ersten Weltwechsel, die Zeit danach zählt sofort als Downtime.
+- Wiederverbinden: Zeigt die Sidebar innerhalb von 10 min denselben Floor **und** Server (`m12AB`), läuft der Run weiter und die Zwischenzeit wird zu Laufzeit. Anderer Server oder Floor, oder 10 min vorbei: gescheitert.
+- Spiel mitten im Run neu gestartet: Der Endblock zählt auch ohne gesehenen Anfang, mit der offiziellen Zeit. Als Laufzeit zählt nur, was seit dem Reconnect vergangen ist. Splits fehlen dann.
+- Ein weiterer Endblock desselben Servers (EXTRA STATS) ist nie ein neuer Run.
+- Endblock: Reihenfolge egal, Schluss 1 s nach der letzten XP-Zeile, ohne XP nach 15 s.
+- Entrance (E) zählt nicht.
+
+## Zeit und Downtime
+- **Laufzeit** = G1 bis G4. **Downtime** = G4 bis zum nächsten G1 (Croesus, Party suchen, Warp, Ready-Phase).
+- Downtime läuft live mit, höchstens `E5` Minuten am Stück (Standard 10). Danach steht die Uhr, bis der nächste Run beginnt. So macht eine Essenspause die Session nicht kaputt.
+- `Time = Σ Laufzeit + Σ Downtime`. Vor dem ersten Run ist beides 0.
+- Folge: `Runs × AVG + DT ≈ Time`. Als Selbsttest im Dump ausgeben.
+- Stop-Knopf: Uhr und alle Buchungen stehen.
+- Neue Session nach `E6` Minuten ohne Dungeon-Aktivität. **Croesus öffnen ist Aktivität.**
+
+## Pro Stunde
+`wert / Time` (E4 „Runs only“: `wert / Laufzeit`). Unter 5 min Time `–` zeigen.
+
+## AVG und PB
+- AVG = Mittel aller abgeschlossenen Session-Runs auf dem zuletzt gespielten Floor.
+- PB dauerhaft je Floor. Quellen: eigene Runs, `/dungeonprofit pb`. Meldet G5 `(NEW RECORD!)`, die Zeit immer übernehmen, auch wenn der gespeicherte Wert kleiner ist (dann war er falsch). Ohne Rekord-Meldung und ohne `/dgp pb` ist die gespeicherte Zeit nur eine Obergrenze, das Panel zeigt `PB <4:41` (`Records.exact`).
+
+## Profit
+`Profit = Σ (Drops zum Kaufzeitpunkt bewertet) − Truhenkosten − Dungeon Chest Keys − Kismet Feathers`
+
+| Regel | Warum |
+|---|---|
+| Nur **gekaufte** Truhen buchen, in dem Moment und in der laufenden Session | Croesus hebt 60 Runs für 72 h auf, viele öffnen gesammelt |
+| Hover zeigt `N runs unopened` (Tab-Liste) | erklärt, warum Profit/h vor dem Öffnen niedrig ist |
+| Kosten immer aus der Lore lesen, nie fest eintragen | Mayor Paul (gerade im Amt) senkt sie um 20 % |
+| Kismet zählt beim Reroll, auch wenn die Truhe danach liegen bleibt | Feder ist weg |
+| Key zählt, wenn er in den Kosten der gekauften Truhe steht | zweite Truhe je Run |
+| `DELETED` → Eintrag abziehen, `DOUBLED` → noch einmal dazu, bis 10 s nach oder 3 s vor dem Kauf | sonst liegt ein gelöschtes Handle mit 400M+ im Profit |
+| Preis beim Buchen einfrieren | wie GardenProfit |
+| Zählt der Chat denselben Reroll oder Key wie das Menü, wird er nur einmal gebucht | Menü und Chat melden dasselbe |
+| Key-Zeile ohne passende Truhe mit Key: nach 5 s der letzten Truhe zurechnen | Menü nicht gesehen, z. B. Mod gerade erst geladen |
+| Kein Preis → 0, `?` anzeigen, Name in den Hover | nie still verschlucken |
+
+**Doppelzählung:** Hypixel schreibt `… CHEST REWARDS` genau einmal je Kauf, danach ist das gemerkte Menü verbraucht. Reward-Chat (G18/G19) bucht nie selbst.
+**Truhe direkt im Dungeon** nach dem Boss nutzt dasselbe Menü (G14) und läuft durch dieselbe Logik.
+
+## Protokoll (Statistik-Fenster)
+- Nur die Session schreibt jeden Run (`RunEntry`: Zeit, Floor, Dauer, Score, Klasse, Splits) und jede gekaufte Truhe (`ChestEntry`: Inhalt, Kosten) mit, höchstens 3.000. Das Gesamt bleibt eine Summe.
+- Summe aller Truhen-Einträge = Profit des Kassenbuchs. Jackpot, WOMP WOMP und nachgetragene Preise ändern auch den Eintrag. Geprüft mit 20.000 zufälligen Truhen (`ChestTest`).
+- Kismet ohne Kauf: eigener Eintrag „not opened“. Kismet mit Kauf gehört zur gekauften Truhe, „rerolled“ nur, wenn es dieselbe war.
+- Floor einer Truhe: Titel des Run-Menüs bei Croesus, sonst Sidebar.
+- Bestzeit je Abschnitt: kleinster Wert aller geschafften Runs auf dem Floor, dauerhaft in `records.json`.
+- Löschen im Fenster entfernt nur die Datei in `sessions/`, nicht die Summen im Gesamt.
+- Session zu Ende (Reset oder Pause länger als E6): Datei `sessions/<Beginn>.json`. Gelesen wird der Ordner erst, wenn das Fenster zum ersten Mal aufgeht, im Hintergrund.
+- `Report` filtert nach Floor und Zeitraum. Trifft der Filter nur einen Teil einer Session, ist die Spielzeit die Summe der Run-Zeiten, sonst dieselbe wie im Panel.
+
+## Dateien (`config/dungeonprofit/`)
+`config.json`, `session.json`, `total.json`, `records.json` (PB je Floor und je Abschnitt), `classes.json` (XP je Klasse), `xprates.json` (gemessene XP pro Run), `prices.json`, `sessions/`, `dumps/`. `records`, `classes`, `xprates` liegen ab dem ersten erkannten Profil in `profiles/<Name>/`.

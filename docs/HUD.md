@@ -1,0 +1,34 @@
+# HUD und Fenster
+
+![Im Spiel](screenshot-hud.png)
+
+Screenshots aus dem Dev-Client mit Simulationsdaten (oben: Derpy-Event und Profit-Hover, unten: RTCA-Hover und Paul).
+
+- Wunsch des Nutzers: Zeilen Time, Run Time, Runs, S+, Profit, RTCA; **Design wie der Blaze-Tracker**.
+- Farben aus BlazeUtils `hud/Theme` (`hud/Theme.java`): Label #B4B4BC, Wert #F4F4F5, Zusätze #7C7C86, gut #4ADE80, schlecht #F87171, Gold (PB, Paul) #FACC15, Akzent (RTCA-Klasse) #FF6A1A, Haarlinie Weiß 14 %.
+- Titelzeile: `▼ Dungeons`, Event-Marke, rechts der Floor. Klick klappt zu (nur im Inventar).
+- Knöpfe Stop/Resume, Reset (zweimal), Total/Session nur im Inventar.
+- `<` vor der PB = nur eine Obergrenze: Hypixel meldete für die schnellste Zeit seit der Installation keinen `(NEW RECORD!)`, die echte Bestzeit ist also schneller. `/dgp pb M7 3:58` trägt sie ein, der nächste Rekord setzt sie von selbst.
+- `?` hinter dem Profit = ein Drop hat keinen Preis, `~` vor RTCA = Schätzung.
+- Bekannt: Bei kleinem Fenster (854 px, GUI 2) überlappt das Panel im Inventar mit dem Inventarfenster; ab 1280 px nicht.
+
+## Durchlauf in 26.3 mit nachgebauten Hypixel-Texten
+
+![26.3](screenshot-26.3.png)
+
+## Statistik-Fenster
+![Loot](screenshot-stats-loot.png)
+![Runs](screenshot-stats-runs.png)
+![Sessions](screenshot-stats-sessions.png)
+![Rare](screenshot-stats-rare.png)
+![Players](screenshot-stats-players.png)
+
+Beispieldaten aus `/dgp sim`. Regeln:
+- Feste Größe höchstens 600 × 332, zentriert. Passt es bei der GUI-Größe des Spielers nicht, wird die nächstkleinere **ganze** Vergrößerung benutzt, damit die Schrift scharf bleibt.
+- Oben Reiter und zwei Filter (Klick weiter, Rechtsklick zurück), darunter fünf Karten, darunter zwei Spalten mit eigenem Mausrad-Scrollen.
+- Hover erklärt alles Weitere: Karte mit „…“ → Aufschlüsselung, Drop → Stückpreis und Anteil, Truhe → Inhalt und Kosten, Run → Splits, Balken → Zeit gegen Median.
+- Balken hinter den Drops = Anteil am Loot. Diagramm = Abstand zum Median, oben langsamer (grau), unten schneller (grün), Bestzeit golden.
+- `gui/StatsScreen` zeichnet nur, gerechnet wird in `core/log/Report` (einmal pro Sekunde).
+
+## Gewinn je Truhe bei Croesus
+![Croesus](screenshot-croesus.png)

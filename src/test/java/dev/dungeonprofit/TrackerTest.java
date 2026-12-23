@@ -259,4 +259,33 @@ class TrackerTest {
 		t.unclaimed = 55;
 		assertEquals("55/60 chests", Panel.badge(t, now).text());
 	}
+
+	/** Neue Session, erster Run scheitert auf M5: das Panel bleibt beim zuletzt geschafften Floor. */
+	@Test
+	void failedFirstRunOfSessionKeepsFloor() {
+		run(350_000);
+		t.resetSession();
+		var bad = new dev.dungeonprofit.core.run.Run();
+		bad.floor = "M5";
+		t.session.add(bad);
+		t.total.add(bad);
+		assertEquals("M7", t.shownFloor());
+	}
+
+	/** Kismet benutzt, dann Reset, dann gekauft: in jeder Session passen Protokoll und Profit zusammen. */
+	@Test
+	void resetBetweenKismetAndPurchase() {
+		t = new Tracker(null, null, null, null, null, new Valuer(k -> new Quote(1000, 1000, 1000, Double.NaN, Double.NaN)));
+		var o = ChestTest.offer("Bedrock", "5 Coins", "Necron's Handle");
+		t.onChestMenu(o, false, now);
+		t.onChestMenu(o, true, now + 500);
+		var old = t.session;
+		t.resetSession();
+		t.onChestMenu(o, true, now + 1000);
+		chat("  BEDROCK CHEST REWARDS");
+		for (var s : List.of(old, t.session)) {
+			assertFalse(s.chestLog.isEmpty());
+			assertEquals(s.profit(), s.chestLog.stream().mapToDouble(e -> e.profit()).sum(), 0.01);
+		}
+	}
 }

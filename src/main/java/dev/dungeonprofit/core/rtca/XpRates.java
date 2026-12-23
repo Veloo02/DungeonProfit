@@ -15,6 +15,7 @@ import java.util.Set;
  * Gemessene Klassen-XP pro Run aus dem Endblock, je Floor und Klasse, getrennt nach „selbst gespielt“ und „Team Bonus“
  * (eigene Essence-Perks könnten nur auf eines wirken). Normalwerte sind immer ohne Event; das Event ist ein Faktor für alles.
  * <p>Unbekannte Events: zwei Runs in Folge ≥ 4 % über normal = Bonus, der erste normale Run beendet ihn.
+ * Runs ohne Vergleichswert (erster auf einem Floor) ändern daran nichts.
  */
 public final class XpRates {
 	static final int KEEP = 40, WINDOW = 10;
@@ -72,6 +73,10 @@ public final class XpRates {
 			if (since < 0) since = now;
 			else confirmed = true;
 			push(ratio);
+		} else if (ratio < 0 && since >= 0) {
+			// nichts zum Vergleichen (neuer Floor): das Event läuft weiter, sein Anteil wird herausgerechnet
+			event = confirmed;
+			if (confirmed) ratio = factor(known);
 		} else {
 			if (since >= 0 && !confirmed) unmark(since); // einzelner Ausreißer war doch normal
 			since = -1;
@@ -136,7 +141,8 @@ public final class XpRates {
 		int n = 0;
 		for (RunLines.Xp x : xp) {
 			List<Sample> l = samples.get(key(floor, x.clazz(), x.teamBonus()));
-			if (l == null || l.stream().allMatch(s -> s.event)) continue;
+			// nur Event-Werte: mit herausgerechnetem Bonus vergleichen, sonst bliebe das Ende auf diesem Floor unbemerkt
+			if (l == null || l.isEmpty() || !confirmed && l.stream().allMatch(s -> s.event)) continue;
 			sum += x.amount() / mean(l);
 			n++;
 		}

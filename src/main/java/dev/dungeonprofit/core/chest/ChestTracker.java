@@ -109,6 +109,12 @@ public final class ChestTracker {
 		notRerolledAt = -1;
 	}
 
+	/** Session zu Ende: ein Kismet ohne Kauf steht schon in deren Profit, also auch in deren Protokoll. */
+	public void onSessionEnd(Stats old) {
+		if (kismet != null) old.addChest(kismet);
+		kismet = null;
+	}
+
 	/** @param raw mit Farbcodes. @return true, wenn etwas gebucht wurde */
 	public boolean onChat(String raw, long now, Stats... books) {
 		String line = Text.clean(raw);

@@ -8,7 +8,7 @@
 - Verlassen: Der Run endet mit dem ersten Weltwechsel, die Zeit danach zählt sofort als Downtime.
 - Wiederverbinden: Zeigt die Sidebar innerhalb von 10 min denselben Floor **und** Server (`m12AB`), läuft der Run weiter und die Zwischenzeit wird zu Laufzeit. Anderer Server oder Floor, oder 10 min vorbei: gescheitert.
 - Spiel mitten im Run neu gestartet: Der Endblock zählt auch ohne gesehenen Anfang, mit der offiziellen Zeit. Als Laufzeit zählt nur, was seit dem Reconnect vergangen ist. Splits fehlen dann.
-- Ein weiterer Endblock desselben Servers (EXTRA STATS) ist nie ein neuer Run.
+- Ein weiterer Endblock desselben Servers (EXTRA STATS) ist nie ein neuer Run. Kommt der Block des letzten Runs erst im nächsten laufenden Run, erkennt ihn der Tracker an derselben `Defeated`-Zeile mit einer Zeit, die zum laufenden Run nicht passt (mehr als 30 s zu lang oder 60 s zu kurz); der Run läuft weiter.
 - Endblock: Reihenfolge egal, Schluss 1 s nach der letzten XP-Zeile, ohne XP nach 15 s.
 - Entrance (E) zählt nicht.
 
@@ -53,6 +53,7 @@
 - Floor einer Truhe: Titel des Run-Menüs bei Croesus, sonst Sidebar.
 - Bestzeit je Abschnitt: kleinster Wert aller geschafften Runs auf dem Floor, dauerhaft in `records.json`.
 - Löschen im Fenster entfernt nur die Datei in `sessions/`, nicht die Summen im Gesamt.
+- Session zu Ende mit benutztem Kismet ohne Kauf: Der Eintrag „not opened“ bleibt in der alten Session.
 - Session zu Ende (Reset oder Pause länger als E6): Datei `sessions/<Beginn>.json`. Gelesen wird der Ordner erst, wenn das Fenster zum ersten Mal aufgeht, im Hintergrund.
 - `Report` filtert nach Floor und Zeitraum. Trifft der Filter nur einen Teil einer Session, ist die Spielzeit die Summe der Run-Zeiten, sonst dieselbe wie im Panel.
 

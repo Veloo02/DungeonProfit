@@ -12,7 +12,7 @@
 
 ## Zwei Wege, die sich ergänzen
 1. **Wahl-API** `https://api.hypixel.net/v2/resources/skyblock/election`, ohne Key, alle 10 min. Faktor aus Perk-Name (`MOAR SKILLZ`) oder aus einer Beschreibung, die Dungeon/Catacombs/Class und XP mit Prozent nennt. Minister-Perk zählt mit.
-2. **Messung** je Run über alle Klassen: zwei Runs in Folge ≥ 4 % über dem Normalwert = unbekannter Bonus, gilt für alle Klassen und Floors. Der erste normale Run beendet ihn. Hält er länger als 8 Tage, war es eine dauerhafte Verbesserung und wird Normalwert.
+2. **Messung** je Run über alle Klassen: zwei Runs in Folge ≥ 4 % über dem Normalwert = unbekannter Bonus, gilt für alle Klassen und Floors. Der erste normale Run beendet ihn. Ein Run ohne Vergleichswert (erster auf einem Floor) ändert nichts, sein Bonus wird herausgerechnet. Hält er länger als 8 Tage, war es eine dauerhafte Verbesserung und wird Normalwert.
 
 Deshalb muss kein Eventkalender gepflegt werden, und ein neues Event wird nach zwei Runs erkannt.
 

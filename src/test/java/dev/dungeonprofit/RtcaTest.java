@@ -219,4 +219,23 @@ class RtcaTest {
 		b.readRounded(dev.dungeonprofit.core.text.TabLines.classProgress("Healer 43: 14.0%"));
 		assertEquals(43.14, ClassXp.levelOf(b.xp.get(DungeonClass.HEALER)), 1e-6);
 	}
+
+	/** Unbekanntes Event läuft, dann der erste Run auf einem neuen Floor: kein Vergleich möglich, also läuft das Event weiter. */
+	@Test
+	void eventSurvivesFirstRunOnNewFloor() {
+		XpRates r = new XpRates();
+		for (int i = 0; i < 6; i++) run(r, 350_000, 1, i);
+		for (int i = 6; i < 9; i++) run(r, 525_000, 1, i);
+		var m6 = List.of(new dev.dungeonprofit.core.run.RunLines.Xp(HEALER, 150_000, false));
+		r.addRun("M6", m6, true, 1, 9);
+		assertEquals(1.5, r.factor(1), 1e-6);
+		assertEquals(100_000, r.main("M6", HEALER), 1); // ohne den Bonus gespeichert
+		// auf M6 gibt es nur Event-Werte: auch dort wird das Ende erkannt
+		r.addRun("M6", m6, true, 1, 10);
+		assertEquals(1.5, r.factor(1), 1e-6);
+		r.addRun("M6", List.of(new dev.dungeonprofit.core.run.RunLines.Xp(HEALER, 100_000, false)), true, 1, 11);
+		assertEquals(1, r.factor(1), 1e-9);
+		assertEquals(100_000, r.main("M6", HEALER), 1);
+		assertEquals(350_000, r.main("M7", HEALER), 1);
+	}
 }

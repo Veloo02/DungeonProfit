@@ -552,4 +552,53 @@ class RunTest {
 		assertEquals(running + unseen, rep.runs.stream().mapToLong(e -> e.ms).sum());
 		assertTrue(unseen > 0 && failed > 300);
 	}
+
+	/** EXTRA STATS des letzten Runs erst angeklickt, als der nächste schon läuft: der laufende Run geht weiter, samt Splits. */
+	@Test
+	void extraStatsWhileTheNextRunIsRunning() {
+		String[][] orders = {{"Team Score: 301 (S+)", "☠ Defeated Necron in 05m 00s", "+100 Mage Experience"},
+				{"☠ Defeated Necron in 05m 00s", "Team Score: 301 (S+)", "+100 Mage Experience"}};
+		for (String[] block : orders) {
+			setUp();
+			t.onFloor("M7", "m1AA", now);
+			start();
+			pass(300);
+			end(block);
+			pass(20);
+			t.onWorldChange(now);
+			t.onFloor("M7", "m2BB", now);
+			start();
+			say(20, "The BLOOD DOOR has been opened!");
+			pass(20);
+			end(block);
+			assertTrue(t.running());
+			pass(20);
+			assertEquals(1, st.runs());
+			pass(200);
+			end("Team Score: 301 (S+)", "☠ Defeated Necron in 04m 20s", "+100 Mage Experience");
+			pass(2);
+			assertEquals(2, st.runs());
+			assertEquals(0, st.failed());
+			assertEquals(560_000, st.runMs);
+			assertEquals(260_000, last.millis);
+			assertEquals(20_000, last.splits.get("Blood rush"));
+		}
+	}
+
+	/** Auch EXTRA STATS eines gescheiterten Runs (ohne „Defeated“) sind in der nächsten Lobby kein weiterer Run. */
+	@Test
+	void extraStatsOfFailedRunInTheNextLobby() {
+		t.onFloor("M7", "m1AA", now);
+		start();
+		pass(100);
+		end("Team Score: 120 (C)");
+		settle();
+		t.onWorldChange(now);
+		t.onFloor("M7", "m2BB", now);
+		pass(10);
+		end("Team Score: 120 (C)");
+		settle();
+		assertEquals(1, st.failed());
+		assertEquals(100_000, st.runMs);
+	}
 }

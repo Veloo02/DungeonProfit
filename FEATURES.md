@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.3.4
+## Fertig in 0.3.5
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48m DT)` | `RunTracker`, `Stats` |
@@ -24,6 +24,14 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.3.4 → 0.3.5
+- Behoben: Wer EXTRA STATS des letzten Runs anklickte, als der nächste schon lief, beendete damit den laufenden Run. Er läuft jetzt weiter, samt Splits.
+- Behoben: EXTRA STATS eines gescheiterten Runs zählte in der nächsten Lobby als zweiter gescheiterter Run.
+- Behoben: Während eines unbekannten XP-Events beendete der erste Run auf einem neuen Floor die Erkennung, und seine erhöhte XP galt als normal.
+- Behoben: Scheiterte der erste Run einer neuen Session auf einem anderen Floor, sprangen AVG und PB dorthin.
+- Behoben: Reset zwischen Kismet und Kauf buchte das Kismet im Protokoll der falschen Session.
+- Repo: `.gitignore` schloss mit `run/` auch das Paket `core/run` aus.
 
 ### Änderungen 0.3.3 → 0.3.4
 - Behoben: Wer EXTRA STATS erst in der Lobby des nächsten Dungeons anklickte, bekam den letzten Run doppelt gezählt.

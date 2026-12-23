@@ -37,7 +37,7 @@ public final class Tracker {
 	private Mayor mayor = Mayor.NONE;
 	private long mayorUntil;
 	private DungeonClass lastPlayed;
-	/** null = zuletzt gespielter Floor */
+	/** null = zuletzt geschaffter Floor */
 	public String rtcaFloor;
 	public long newSessionMs = 60 * 60_000;
 	private long now, repricedFor = -1;
@@ -154,6 +154,7 @@ public final class Tracker {
 
 	public void resetSession() {
 		Stats old = session;
+		chests.onSessionEnd(old);
 		session = new Stats();
 		session.log = true;
 		if (!old.isEmpty()) onSessionEnd.accept(old);
@@ -181,7 +182,15 @@ public final class Tracker {
 	}
 
 	public String shownFloor() {
+		if (done(session)) return session.lastFloor;
+		if (done(total)) return total.lastFloor;
 		return session.lastFloor != null ? session.lastFloor : total.lastFloor;
+	}
+
+	/** Zuletzt geschaffter Floor bekannt? Vor dem ersten geschafften Run steht in {@code lastFloor} ein gescheiterter. */
+	private static boolean done(Stats s) {
+		Stats.Floor f = s.floors.get(s.lastFloor);
+		return f != null && f.runs > 0;
 	}
 
 	/** @return null, wenn Klassen-XP oder Floor fehlen */

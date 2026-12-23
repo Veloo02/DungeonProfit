@@ -45,6 +45,47 @@ public final class Stats {
 	/** Drops ohne Preis: Name → Anzahl, wird nachgetragen */
 	public Map<String, Long> unpriced = new HashMap<>();
 
+	/** Unabhängige Kopie zum Speichern im Hintergrund. Vollständigkeit prüft {@code SaveTest}. */
+	public Stats copy() {
+		Stats s = new Stats();
+		s.startedMs = startedMs;
+		s.lastActivityMs = lastActivityMs;
+		s.runMs = runMs;
+		s.downtimeMs = downtimeMs;
+		s.log = log;
+		s.runLog = new ArrayList<>(runLog); // ein RunEntry ändert sich nie mehr
+		s.chestLog = new ArrayList<>(chestLog.size());
+		for (ChestEntry e : chestLog) s.chestLog.add(e.copy());
+		s.cata = cata;
+		s.xp = new HashMap<>(xp);
+		floors.forEach((name, f) -> {
+			Floor c = new Floor();
+			c.runs = f.runs;
+			c.sPlus = f.sPlus;
+			c.failed = f.failed;
+			c.sumMs = f.sumMs;
+			c.bestMs = f.bestMs;
+			s.floors.put(name, c);
+		});
+		s.lastFloor = lastFloor;
+		drops.forEach((name, i) -> {
+			Item c = new Item();
+			c.amount = i.amount;
+			c.coins = i.coins;
+			s.drops.put(name, c);
+		});
+		s.chests = chests;
+		s.keys = keys;
+		s.kismets = kismets;
+		s.chestCoins = chestCoins;
+		s.keyCoins = keyCoins;
+		s.kismetCoins = kismetCoins;
+		s.keysUnpriced = keysUnpriced;
+		s.kismetsUnpriced = kismetsUnpriced;
+		s.unpriced = new HashMap<>(unpriced);
+		return s;
+	}
+
 	public void add(Run r) {
 		if (r.floor == null || r.floor.equals("E")) return;
 		cata += r.cata;

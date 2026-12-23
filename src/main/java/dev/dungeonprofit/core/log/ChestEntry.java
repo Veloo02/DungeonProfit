@@ -13,6 +13,16 @@ public final class ChestEntry {
 		public boolean unpriced;
 		/** Seltenheitsfarbe aus der Lore (ARGB), 0 = unbekannt */
 		public int color;
+
+		Drop copy() {
+			Drop d = new Drop();
+			d.name = name;
+			d.amount = amount;
+			d.coins = coins;
+			d.unpriced = unpriced;
+			d.color = color;
+			return d;
+		}
 	}
 
 	public long at;
@@ -27,6 +37,24 @@ public final class ChestEntry {
 	public double keyCost, kismetCost;
 	public boolean keyUnpriced, kismetUnpriced;
 	public List<Drop> drops = new ArrayList<>();
+
+	/** Unabhängige Kopie: der Helm und nachgetragene Preise ändern einen Eintrag noch */
+	public ChestEntry copy() {
+		ChestEntry e = new ChestEntry();
+		e.at = at;
+		e.floor = floor;
+		e.type = type;
+		e.opened = opened;
+		e.rerolled = rerolled;
+		e.key = key;
+		e.coins = coins;
+		e.keyCost = keyCost;
+		e.kismetCost = kismetCost;
+		e.keyUnpriced = keyUnpriced;
+		e.kismetUnpriced = kismetUnpriced;
+		for (Drop d : drops) e.drops.add(d.copy());
+		return e;
+	}
 
 	public double loot() {
 		double s = 0;

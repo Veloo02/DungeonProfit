@@ -3,9 +3,9 @@
 Clientseitiger Fabric-Mod für **Hypixel SkyBlock**: **ein** kompaktes HUD für Dungeons (F1–M7): Zeit + Downtime, Run-Zeiten, Runs/h, S+-Quote, Profit, RTCA (Runs bis Class Average 50) samt Event-Erkennung, dazu **ein** Statistik-Fenster (Loot, Runs, Sessions, Rare, Players).
 Eigenes Repo, Mod-ID `dungeonprofit`, Paket `dev.dungeonprofit`. `Veloo02/GardenProfit` und `Veloo02/BlazeUtils` sind Vorlagen: **nur lesen**, dort nie etwas ändern oder pushen.
 
-## Stand 0.3.5 (23.12.2026) – ZUERST LESEN
-- **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 115 JUnit-Tests grün.
-- **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien. Ganzer Ablauf zuletzt mit 0.3.5 in 26.2 und 26.3, dort ohne Preise (die API war im Container gesperrt).
+## Stand 0.3.6 (23.12.2026) – ZUERST LESEN
+- **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 119 JUnit-Tests grün.
+- **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien. Ganzer Ablauf zuletzt mit 0.3.6 in 26.2 und 26.3, dort ohne Preise (die API war im Container gesperrt).
 - Live geprüft: Bazaar-, BIN- und Wahl-API. Paul erkannt, Amtszeit bis 26.12.2026 20:15 MEZ.
 - **Auf Hypixel noch nie getestet.** Die Texte im Nachbau stammen aus aktuellen Mods, Wiki und Foren. Was unbelegt ist, trägt ❓ in `docs/SIGNALE.md`.
 - Nicht neu anfangen: auf diesem Stand weiterbauen. Reihenfolge in `ABLAUFPLAN.md`.

@@ -29,6 +29,10 @@ public final class DumpWriter {
 	private static final Deque<String> LINES = new ArrayDeque<>();
 	private static final Map<String, String> SEEN = new LinkedHashMap<>();
 
+	/** zuletzt gemerktes Menü und seine Items */
+	private static AbstractContainerScreen<?> lastScreen;
+	private static ItemStack[] lastItems = {};
+
 	private DumpWriter() {
 	}
 
@@ -41,8 +45,9 @@ public final class DumpWriter {
 	}
 
 	static void rememberMenu(AbstractContainerScreen<?> cs) {
-		StringBuilder b = new StringBuilder();
 		int own = Math.max(0, cs.getMenu().slots.size() - 36); // ohne eigenes Inventar
+		if (unchanged(cs, own)) return;
+		StringBuilder b = new StringBuilder();
 		for (int i = 0; i < own; i++) {
 			ItemStack s = cs.getMenu().slots.get(i).getItem();
 			String name = Texts.legacy(s.getHoverName());
@@ -55,6 +60,19 @@ public final class DumpWriter {
 		SEEN.remove(title);
 		SEEN.put(title, b.toString());
 		if (SEEN.size() > MENUS) SEEN.remove(SEEN.keySet().iterator().next());
+	}
+
+	/** Der Server schickt für jede Änderung neue Items: sind es noch dieselben, steht der Text schon da. */
+	private static boolean unchanged(AbstractContainerScreen<?> cs, int own) {
+		boolean same = cs == lastScreen && own == lastItems.length;
+		if (!same) lastItems = new ItemStack[own];
+		lastScreen = cs;
+		for (int i = 0; i < own; i++) {
+			ItemStack s = cs.getMenu().slots.get(i).getItem();
+			same &= s == lastItems[i];
+			lastItems[i] = s;
+		}
+		return same;
 	}
 
 	/** @return Datei oder null */

@@ -2,6 +2,7 @@ package dev.dungeonprofit;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.dungeonprofit.command.DungeonProfitCommand;
+import dev.dungeonprofit.config.ConfigManager;
 import dev.dungeonprofit.gui.SettingsScreen;
 import dev.dungeonprofit.gui.StatsScreen;
 import dev.dungeonprofit.hud.ChestPanel;
@@ -64,7 +65,10 @@ public class DungeonProfitClient implements ClientModInitializer {
 			Simulation.stop();
 			guard("Save", DungeonProfit::saveAll);
 		}));
-		ClientLifecycleEvents.CLIENT_STOPPING.register(c -> DungeonProfit.saveAll());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(c -> {
+			DungeonProfit.saveAll();
+			ConfigManager.flush();
+		});
 		DungeonProfit.LOG.info("DungeonProfit geladen ({})", modVersion());
 	}
 

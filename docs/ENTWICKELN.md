@@ -73,7 +73,8 @@ config/         Config, ConfigManager, SessionStore (sessions/)
 command/
 ```
 - Alles läuft im Client-Thread; nur Preise und Wahl-API laden im Hintergrund.
-- `PanelHud.build` rechnet höchstens 4× pro Sekunde.
+- `PanelHud.build` und der Hover rechnen höchstens 4× pro Sekunde, `ChestPanel` bei neuem Inhalt und 1× pro Sekunde.
+- Speichern: `ConfigManager.save` übergibt an `core/SaveQueue` (eigener Thread). Neues Feld in `Stats` oder `ChestEntry` → auch in `copy()` eintragen, sonst fehlt es in der Datei (`SaveTest` prüft das für einfache Felder; neue Listen und Maps dort ergänzen).
 - `ChatHook` hört in einer frühen Phase zu, weil Odin und Devonian End- und Truhenblock ausblenden. Nachgelesen am 22.12.2026: NoammAddons und FishMod blenden erst später im Chatfenster aus, SkyHanni und Skyblocker in der Standard-Phase. Keine davon verschluckt eine Zeile, die wir brauchen, schon als Paket.
 
 ## Zum Nachlesen (nicht kopieren)

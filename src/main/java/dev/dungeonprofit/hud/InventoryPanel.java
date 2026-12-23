@@ -25,6 +25,10 @@ public final class InventoryPanel {
 	private static final List<int[]> BUTTONS = new ArrayList<>();
 	private static long confirmUntil;
 	private static boolean errorLogged;
+	private static List<Panel.Row> tip = List.of();
+	private static String tipId = "";
+	private static Object tipFor;
+	private static long tipAt;
 
 	private InventoryPanel() {
 	}
@@ -41,7 +45,7 @@ public final class InventoryPanel {
 					buttons(g, mc.font, cfg);
 					for (PanelHud.Hit hit : PanelHud.HITS)
 						if (mx >= hit.x1() && mx < hit.x2() && my >= hit.y1() && my < hit.y2())
-							tooltip(g, mc.font, Panel.tooltip(hit.id(), DungeonProfit.tracker(), DungeonProfit.shown(), cfg.perHourWithDowntime, DungeonProfit.now()), mx, my, s.width, s.height);
+							tooltip(g, mc.font, tip(hit.id(), cfg), mx, my, s.width, s.height);
 				} catch (Exception e) {
 					if (!errorLogged) {
 						errorLogged = true;
@@ -59,6 +63,19 @@ public final class InventoryPanel {
 				return true;
 			});
 		});
+	}
+
+	/** Wie das Panel höchstens 4× pro Sekunde neu rechnen. */
+	private static List<Panel.Row> tip(String id, Config cfg) {
+		long now = System.currentTimeMillis();
+		Object stats = DungeonProfit.shown();
+		if (!id.equals(tipId) || stats != tipFor || now - tipAt >= 250) {
+			tip = Panel.tooltip(id, DungeonProfit.tracker(), DungeonProfit.shown(), cfg.perHourWithDowntime, DungeonProfit.now());
+			tipId = id;
+			tipFor = stats;
+			tipAt = now;
+		}
+		return tip;
 	}
 
 	private static void buttons(GuiGraphicsExtractor g, Font font, Config cfg) {

@@ -103,17 +103,23 @@ public final class DungeonProfit {
 
 	public static void maybeSave() {
 		// nach Run oder Truhe zeitnah, damit ein Absturz höchstens Sekunden kostet
-		if (System.currentTimeMillis() - lastSave >= (tracker.unsaved ? 5_000 : 60_000)) saveAll();
+		if (System.currentTimeMillis() - lastSave >= (tracker.unsaved ? 5_000 : 60_000)) save(false);
 	}
 
 	public static void saveAll() {
+		save(true);
+	}
+
+	/** @param force auch, was sich nur nach einem Run ändert */
+	private static void save(boolean force) {
 		if (tracker == null) return;
 		lastSave = System.currentTimeMillis();
+		boolean run = tracker.unsaved || force;
 		tracker.unsaved = false;
 		ConfigManager.save(file("session"), tracker.session);
 		ConfigManager.save(file("total"), tracker.total);
 		ConfigManager.save(profileFile("records"), tracker.records);
 		ConfigManager.save(profileFile("classes"), tracker.classes);
-		ConfigManager.save(profileFile("xprates"), tracker.rates);
+		if (run) ConfigManager.save(profileFile("xprates"), tracker.rates);
 	}
 }

@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.3.5
+## Fertig in 0.3.6
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48m DT)` | `RunTracker`, `Stats` |
@@ -24,6 +24,12 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.3.5 → 0.3.6
+Nur Leistung, Zahlen und Aussehen sind gleich. Gemessen außerhalb des Spiels im Container, Session mit 300 Runs und 300 Truhen.
+- Schneller: Speichern hält das Spiel nicht mehr auf. Session und Gesamt werden nur noch kopiert (0,03 ms), Text und Datei entstehen im Hintergrund (vorher etwa 6,5 ms je Datei im Spiel). Unveränderte Dateien werden nicht neu geschrieben (`core/SaveQueue`).
+- Schneller: Gewinn neben dem Truhen-Menü wird bei neuem Inhalt und einmal pro Sekunde gerechnet statt in jedem Bild (0,1 ms), Hover-Texte 4× pro Sekunde statt in jedem Bild (bis 0,1 ms).
+- Schneller: Ein offenes Menü wird für den Dump nur neu gelesen, wenn sich ein Item geändert hat.
 
 ### Änderungen 0.3.4 → 0.3.5
 - Behoben: Wer EXTRA STATS des letzten Runs anklickte, als der nächste schon lief, beendete damit den laufenden Run. Er läuft jetzt weiter, samt Splits.

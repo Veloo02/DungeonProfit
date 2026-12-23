@@ -48,6 +48,7 @@ public final class SessionStore {
 	public static void delete(Stats s) {
 		Path file = FILES.remove(s);
 		try {
+			ConfigManager.flush(); // sonst schriebe ein noch wartender Auftrag sie gleich wieder
 			if (file != null) Files.deleteIfExists(file);
 		} catch (IOException e) {
 			DungeonProfit.LOG.warn("Konnte {} nicht löschen", file, e);

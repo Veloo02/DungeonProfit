@@ -2,6 +2,7 @@ package dev.dungeonprofit.hud;
 
 import dev.dungeonprofit.DungeonProfit;
 import dev.dungeonprofit.core.Panel;
+import dev.dungeonprofit.core.chest.ChestOffer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,6 +14,9 @@ import java.util.List;
 /** Gewinn je Truhe rechts neben dem Croesus- und Truhen-Menü. Zeichnet nur, klickt nie. */
 public final class ChestPanel {
 	private static boolean errorLogged;
+	private static List<Panel.Row> rows = List.of();
+	private static List<ChestOffer> builtFor = List.of();
+	private static long builtAt;
 
 	private ChestPanel() {
 	}
@@ -23,7 +27,7 @@ public final class ChestPanel {
 			ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
 				if (!DungeonProfit.config().chestProfit) return;
 				try {
-					draw(g, mc.font, Panel.chests(DungeonProfit.tracker()), s.width, s.height, cs.getMenu().slots.size());
+					draw(g, mc.font, rows(), s.width, s.height, cs.getMenu().slots.size());
 				} catch (Exception e) {
 					if (!errorLogged) {
 						errorLogged = true;
@@ -32,6 +36,21 @@ public final class ChestPanel {
 				}
 			});
 		});
+	}
+
+	/** Preise suchen und rechnen nur bei neuem Inhalt, sonst einmal pro Sekunde, nicht in jedem Bild. */
+	private static List<Panel.Row> rows() {
+		var t = DungeonProfit.tracker();
+		long now = System.currentTimeMillis();
+		if (t.menu != builtFor) {
+			if (!t.menu.equals(builtFor)) builtAt = 0;
+			builtFor = t.menu;
+		}
+		if (now - builtAt >= 1000) {
+			builtAt = now;
+			rows = Panel.chests(t);
+		}
+		return rows;
 	}
 
 	private static void draw(GuiGraphicsExtractor g, Font font, List<Panel.Row> rows, int sw, int sh, int slots) {

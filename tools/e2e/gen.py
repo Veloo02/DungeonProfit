@@ -11,11 +11,15 @@ for i,(n,x) in enumerate([("a","12/22/26 m12AB 730,420"),("b"," ⏣ The Catacomb
     side+=[f"scoreboard players set {n} s {9-i}",f"scoreboard players display name {n} s "+t(x)]
 side+=["scoreboard objectives setdisplay sidebar s"]
 w('side',side)
-w('start',tell("[NPC] Mort: Here, I found this map when I first entered the dungeon."))
+# Jeder Start zählt hoch: der Endblock nennt je Run eine andere Zeit. Dieselbe Zeile mit unpassender Dauer gilt sonst als EXTRA STATS des letzten Runs
+count=["scoreboard objectives add n dummy","scoreboard players add r n 1"]
+w('start',count+tell("[NPC] Mort: Here, I found this map when I first entered the dungeon."))
 end=["","                    Master Mode The Catacombs - Floor VII","",'["",{"text":"                          Team Score: ","color":"white"},{"text":"305","color":"green"},{"text":" (","color":"white"},{"text":"S+","color":"gold","bold":true},{"text":")","color":"white"}]',
  '["",{"text":"          ☠ ","color":"red"},{"text":"Defeated ","color":"yellow"},{"text":"Maxor, Storm, Goldor, Necron, and Wither King","color":"red"},{"text":" in ","color":"yellow"},{"text":"04m 41s","color":"green"},{"text":" (NEW RECORD!)","color":"light_purple"}]',
  "                              > EXTRA STATS <","                    +450,000 Catacombs Experience","                    +372,000 Healer Experience"]+["              +93,000 %s Experience (Team Bonus)"%c for c in("Archer","Berserk","Mage","Tank")]
-w('end',tell(*end))
+RUNS=40
+for k in range(RUNS): w(f'end_{k}',tell(*[l.replace("04m 41s","04m %02ds"%(41-k)) for l in end]))
+w('end',[f"execute if score r n matches {k+1} run function t:end_{k}" for k in range(RUNS)])
 w('buy',tell("  BEDROCK CHEST REWARDS",'["    ",{"text":"Necron\'s Handle","color":"gold"}]',"    Wither Essence x90",""))
 w('jackpot',tell('[{"text":"JACKPOT! ","color":"green","bold":true},{"text":"You just ","color":"yellow"},{"text":"DOUBLED","color":"green"},{"text":" a ","color":"yellow"},{"text":"Necron\'s Handle","color":"gold"},{"text":"!","color":"yellow"}]'))
 def item(slot,name,lore,id="minecraft:chest"):
@@ -52,7 +56,7 @@ m7=["[NPC] Mort: Here, I found this map when I first entered the dungeon.",'{"te
  boss("Maxor","WELL! WELL! WELL! LOOK WHO'S HERE!"),boss("Storm","Pathetic Maxor, just like expected."),boss("Goldor","Who dares trespass into my domain?"),'{"text":"The Core entrance is opening!","color":"green"}',
  boss("Necron","You went further than any human before, congratulations."),boss("Necron","All this, for nothing..."),None]
 for i,l in enumerate(m7):
-    w('m7' if i==0 else f'm7_{i}',(tell(l)+[f'schedule function t:m7_{i+1} 50t']) if l else tell(*end))
+    w('m7' if i==0 else f'm7_{i}',((count if i==0 else [])+tell(l)+[f'schedule function t:m7_{i+1} 50t']) if l else ['function t:end'])
 w('real',tell('["",{"text":"You used a ","color":"green"},{"text":"Kismet Feather","color":"blue"},{"text":"!","color":"green"}]',"You used a Dungeon Chest Key to open another chest!","  BEDROCK CHEST REWARDS",
  '["    ",{"text":"RARE REWARD! ","color":"gold","bold":true},{"text":"Shadow Warp","color":"gold"}]','["    ",{"text":"Enchanted Book (","color":"white"},{"text":"Soul Eater I","color":"light_purple","bold":true},{"text":")","color":"white"}]',
  '["    ",{"text":"Wither Essence ","color":"light_purple"},{"text":"x44","color":"dark_gray"}]',"Party > [MVP] Someone: gg"))

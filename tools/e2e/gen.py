@@ -58,7 +58,7 @@ w('ult_used',tell('["",{"text":"Used ","color":"green"},{"text":"Wish","color":"
 w('ult_ready',tell('["",{"text":"Wish","color":"gold"},{"text":" is ready to use! Press ","color":"green"},{"text":"DROP","color":"gold","bold":true},{"text":" to activate it!","color":"green"}]'))
 w('queue',tell("Party Finder > Your party has been queued in the dungeon finder!"))
 w('gift',["clear @a","kill @e[type=item]","give @p diamond"])
-w('where',["execute as @p if items entity @s container.* minecraft:diamond run say ITEM NOCH DA","execute if entity @e[type=item] run say ITEM WEGGEWORFEN"])
+w('where',["execute as @p if items entity @s container.* minecraft:diamond run say ITEM NOCH DA",'execute if entity @e[type=item,nbt={Item:{id:"minecraft:diamond"}}] run say ITEM WEGGEWORFEN'])
 # Croesus-Run mit drei Truhen: Gewinn je Truhe neben dem Menü
 pre=lambda cost,*items:["Contents",*items,"","Cost",*cost,"","Click to view!"]
 H='[{"text":"Necron\'s Handle","color":"gold"}]'

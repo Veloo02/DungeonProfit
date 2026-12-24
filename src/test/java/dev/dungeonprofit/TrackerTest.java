@@ -79,7 +79,8 @@ class TrackerTest {
 		assertEquals("AVG 4:40 PB 3:58", row("runtime"));
 		assertEquals("100% (6/6)", row("splus"));
 		assertEquals("32m (5:00 DT)", row("time"));
-		assertEquals("27m", hover("time", "In runs")); // 27:59, der allererste Tick zählt nicht
+		assertEquals("27:59", hover("time", "In runs")); // der allererste Tick zählt nicht
+		assertEquals("5:00", hover("time", "Downtime"));
 		// 116,25 Mio. − 6 × 350k = 114,15 Mio. → 327
 		assertEquals("H 327", row("rtca"));
 		assertEquals("", badge());

@@ -134,9 +134,10 @@ public final class Panel {
 		List<Row> out = new ArrayList<>();
 		switch (id) {
 			case "time" -> {
-				line(out, "In runs", hm(st.runMs), Tone.TEXT);
-				line(out, "Downtime" + (t.runs.paused() ? " (paused)" : ""), hm(st.downtimeMs), Tone.TEXT);
-				line(out, "Counts after runs and in the hub", "stops after " + t.runs.downtimeCap() / 60_000 + " min AFK", Tone.MUTED);
+				line(out, "In runs", clock(st.runMs), Tone.TEXT);
+				line(out, "Downtime" + (t.runs.paused() ? " (paused)" : ""), clock(st.downtimeMs), Tone.TEXT);
+				line(out, "Counts after runs and in the hub", "", Tone.MUTED);
+				line(out, "Stops after", t.runs.downtimeCap() / 60_000 + " min AFK", Tone.MUTED);
 			}
 			case "profit" -> profit(st, t.mayor(now), t.unclaimed, out);
 			case "runs", "runtime", "splus" -> {

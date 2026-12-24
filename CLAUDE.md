@@ -3,11 +3,11 @@
 Clientseitiger Fabric-Mod für **Hypixel SkyBlock**: **ein** kompaktes HUD für Dungeons (F1–M7): Zeit + Downtime, Run-Zeiten, Runs/h, S+-Quote, Profit, RTCA (Runs bis Class Average 50) samt Event-Erkennung, dazu **ein** Statistik-Fenster (Loot, Runs, Sessions, Rare, Players).
 Eigenes Repo, Mod-ID `dungeonprofit`, Paket `dev.dungeonprofit`. `Veloo02/GardenProfit` und `Veloo02/BlazeUtils` sind Vorlagen: **nur lesen**, dort nie etwas ändern oder pushen.
 
-## Stand 0.3.6 (23.12.2026) – ZUERST LESEN
-- **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 119 JUnit-Tests grün.
-- **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien. Ganzer Ablauf zuletzt mit 0.3.6 in 26.2 und 26.3, dort ohne Preise (die API war im Container gesperrt).
+## Stand 0.4.0 (24.12.2026) – ZUERST LESEN
+- **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 158 JUnit-Tests grün.
+- **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien, Healer-Alarm (Ambossschläge gezählt), Truhen-Fenster ziehen, Downtime im Hub, XP-Event. Ganzer Ablauf zuletzt mit 0.4.0 in 26.2 und 26.3, Preise aus der nachgebauten API (`tools/e2e/api.py`).
 - Live geprüft: Bazaar-, BIN- und Wahl-API. Paul erkannt, Amtszeit bis 26.12.2026 20:15 MEZ.
-- **Auf Hypixel noch nie getestet.** Die Texte im Nachbau stammen aus aktuellen Mods, Wiki und Foren. Was unbelegt ist, trägt ❓ in `docs/SIGNALE.md`.
+- **Der Nutzer spielt die Mod seit Dezember 2026 auf Hypixel.** Seine Bilder bestätigen Run-Erkennung, Zeiten, S+ und Truhen (auf den Coin gleich mit Skyblocker). Was ihm falsch vorkam, ist in 0.4.0 behoben (`FEATURES.md`). Ein Dump fehlt weiter; was unbelegt ist, trägt ❓ in `docs/SIGNALE.md`.
 - Nicht neu anfangen: auf diesem Stand weiterbauen. Reihenfolge in `ABLAUFPLAN.md`.
 
 | Datei | Inhalt |
@@ -24,12 +24,12 @@ Eigenes Repo, Mod-ID `dungeonprofit`, Paket `dev.dungeonprofit`. `Veloo02/Garden
 | `reference/rtca_reference.py` | zweite, unabhängige RTCA-Rechnung |
 
 ## Wichtigste Regel: klein bleiben
-Ein HUD, eine Einstellungsseite, ein Statistik-Fenster, wenige Befehle. Keine Solver, Karten, Sounds, Webhooks. Neue Ideen erst den Nutzer fragen.
+Ein HUD, eine Einstellungsseite, ein Statistik-Fenster, wenige Befehle. Keine Solver, Karten, Webhooks. Einziger Ton ist der Amboss im Healer-Alarm (Wunsch des Nutzers, Dezember 2026). Neue Ideen erst den Nutzer fragen.
 
 Das Statistik-Fenster hat der Nutzer am 22.12. mit drei Bildern einer anderen Mod bestellt (Reiter Loot, Runs, Sessions, Rare, Players; zu sehen waren nur die ersten drei, der Inhalt von „Rare“ und „Players“ ist unsere Auslegung → Rückmeldung abwarten). Die Mod auf den Bildern ist unbekannt, vielleicht System22 („All rights reserved“): nur die Idee, **nichts von Code oder Aussehen übernehmen**. Unser Fenster hat eigenes Aussehen („Obsidian“).
 
 ## Nutzer
-- Azubi Fachinformatiker Systemintegration. **Deutsch**, kurz, praktisch. Liefert Dumps.
+- Azubi Fachinformatiker Systemintegration. **Deutsch**, kurz, praktisch. Liefert Dumps. Spielt M7, oft als Healer, und vergleicht mit SkyHanni, Skyblocker und NoammAddons: Weichen Zahlen ab, den Grund nachrechnen und nennen.
 - Nach jedem Update: Version in `gradle.properties` erhöhen, Jar als `download/dungeonprofit-<version>.jar` (alte entfernen), pushen, Download-Link nennen.
 - Texte im Spiel **Englisch**, Code Englisch, Kommentare/Doku Deutsch.
 - Design: **wie der Blaze-Tracker** (BlazeUtils, „Obsidian“ minimal): kein Kasten, Textschatten, Haarlinie, Label links, Wert rechtsbündig, Knöpfe nur im Inventar.

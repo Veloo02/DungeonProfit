@@ -22,7 +22,8 @@ def rtca(xp, main, off):
         m=(lo+hi)//2
         if sum(plays(m).values())<=m: hi=m
         else: lo=m+1
-    return lo,plays(lo)
+    p=plays(lo); most=max(p,key=p.get); p[most]+=lo-sum(p.values()) # Rest vom Aufrunden: Klasse, die am meisten braucht
+    return lo,p
 def greedy(xp,main,off):
     left={c:XP50-xp[c] for c in xp}; n=0
     while max(left.values())>1e-6:

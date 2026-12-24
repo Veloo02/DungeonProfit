@@ -36,6 +36,8 @@ public class StatsScreen extends Screen {
 	private static final double RARE_COINS = 10_000_000;
 	private static final String[] RANGES = {"This session", "Today", "7 days", "30 days", "All time"};
 	private static final int PAD = 6, ROW = 12, GAP = 6, LAST_RUNS = 30;
+	/** rechter Rand der Kismet-Spalte, links neben „+233.4M ?“ */
+	private static final int KISMET = 60;
 	private static final long DAY = 24 * 60 * 60_000L;
 	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.ENGLISH).withZone(ZoneId.systemDefault());
 
@@ -357,7 +359,7 @@ public class StatsScreen extends Screen {
 			// Balken hinter der Zeile: Anteil am ganzen Loot
 			if (r.loot > 0) g.fill(x, ry - 2, x + (int) Math.round((end - x) * d.coins() / r.loot), ry + ROW - 3, 0x16FFFFFF);
 			String value = d.priced() ? coins(d.coins()) : "no price", amount = d.amount() > 1 ? "×" + Fmt.grouped(d.amount()) : "";
-			int vx = end - 44 - font.width(amount);
+			int vx = Math.min(end - 44, end - 8 - font.width(value)) - font.width(amount);
 			g.fill(x, ry - 1, x + 2, ry + 8, color(d.color()));
 			g.text(font, Ui.cut(font, shortName(d.name()), vx - x - 10), x + 6, ry, color(d.color()), true);
 			g.text(font, amount, vx, ry, Theme.TEXT_3, true);
@@ -373,13 +375,13 @@ public class StatsScreen extends Screen {
 			g.text(font, text(e.type), x + 46, ry, chestColor(e.type), true);
 			String tags = !e.opened ? " · not opened" : (e.rerolled ? " · rerolled" : "") + (e.key ? " · key" : "");
 			int tx = x + 46 + font.width(text(e.type));
-			g.text(font, Ui.cut(font, tags, end - 84 - tx), tx, ry, Theme.TEXT_3, true);
-			if (e.kismetCost > 0) Ui.right(g, font, "-" + coins(e.kismetCost), end - 50, ry, Theme.BAD);
+			g.text(font, Ui.cut(font, tags, end - KISMET - 34 - tx), tx, ry, Theme.TEXT_3, true);
+			if (e.kismetCost > 0) Ui.right(g, font, "-" + coins(e.kismetCost), end - KISMET, ry, Theme.BAD);
 			if (e.opened) Ui.right(g, font, signed(e.ownProfit()) + (e.complete() ? "" : " ?"), end, ry, money(e.ownProfit()));
 			if (hover) chestTip(e);
 		});
 		if (kismets) {
-			Ui.right(g, font, "kismet", x2 + w - PAD - 50, top + 5, Theme.TEXT_3);
+			Ui.right(g, font, "kismet", x2 + w - PAD - KISMET, top + 5, Theme.TEXT_3);
 			Ui.right(g, font, "chest", x2 + w - PAD, top + 5, Theme.TEXT_3);
 		}
 	}
@@ -466,7 +468,7 @@ public class StatsScreen extends Screen {
 			if (cut) g.fill(bx, slow ? mid - half + 4 : mid + half - 4, bx + slot - 2, slow ? mid - half + 6 : mid + half - 2, hover ? Theme.BG_HOVER : Theme.BG_RAISED);
 			if (hover) {
 				tip.add(new Line(text(e.floor) + " · " + Fmt.age(now - e.at), Theme.TEXT_2, Panel.clock(e.ms), Theme.TEXT));
-				tip.add(new Line("vs. median", Theme.TEXT_2, (slow ? "+" : "-") + Fmt.split(Math.abs(e.ms - median)), slow ? Theme.TEXT : Theme.GOOD));
+				tip.add(new Line("vs. median", Theme.TEXT_2, (slow ? "+" : e.ms < median ? "-" : "") + Fmt.split(Math.abs(e.ms - median)), e.ms < median ? Theme.GOOD : Theme.TEXT));
 				if (e.score > 0) tip.add(new Line("Score", Theme.TEXT_2, e.score + " " + e.rank, Theme.TEXT));
 			}
 		}

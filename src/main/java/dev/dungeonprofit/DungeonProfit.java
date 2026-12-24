@@ -66,6 +66,7 @@ public final class DungeonProfit {
 	/** Einstellungen auf einen Tracker übertragen. */
 	public static void apply(Tracker t) {
 		t.valuer.sellOffer = config.sellOffer;
+		t.valuer.fees = config.fees;
 		t.valuer.bazaarTax = config.bazaarTaxPercent / 100;
 		t.newSessionMs = config.newSessionMinutes * 60_000L;
 		t.rtcaFloor = config.rtcaFloor.isEmpty() ? null : config.rtcaFloor;

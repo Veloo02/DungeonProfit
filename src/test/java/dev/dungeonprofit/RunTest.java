@@ -135,6 +135,41 @@ class RunTest {
 		assertEquals(0, st.totalMs());
 	}
 
+	/** Gemeldet am 23.12.2026: Mit der Party im Party Finder des Dungeon Hub stand die Uhr. Vor dem ersten Run lief sie dort gar nicht. */
+	@Test
+	void hubCountsBeforeFirstRun() {
+		t.onArea(true);
+		pass(90);
+		assertEquals(90_000, st.downtimeMs);
+		t.onArea(false); // andere Insel: dort erst ab dem ersten Run
+		pass(300);
+		assertEquals(90_000, st.downtimeMs);
+		t.onArea(true);
+		pass(30);
+		fiveMinuteRun();
+		assertEquals(120_000, st.downtimeMs);
+		assertEquals(300_000, st.runMs);
+	}
+
+	/** … und nach einem Run höchstens 10 min. Jetzt zählen die 10 min ab dem letzten Lebenszeichen. */
+	@Test
+	void downtimeRunsWhileThePlayerIsActive() {
+		fiveMinuteRun();
+		for (int i = 0; i < 25; i++) {
+			t.onActivity();
+			pass(60);
+		}
+		assertEquals(25 * 60_000, st.downtimeMs);
+		assertFalse(t.paused());
+		pass(20 * 60);
+		assertEquals(34 * 60_000, st.downtimeMs);
+		assertTrue(t.paused());
+		t.onActivity();
+		pass(60);
+		assertEquals(35 * 60_000, st.downtimeMs);
+		assertEquals(300_000, st.runMs);
+	}
+
 	@Test
 	void t9Stopped() {
 		fiveMinuteRun();
@@ -455,7 +490,7 @@ class RunTest {
 
 	/**
 	 * 3.000 zufällige Runs gegen eine unabhängige Buchführung: geschafft, gescheitert, verlassen, Reconnect, Absturz mit Neustart,
-	 * doppelte Mort-Zeile, EXTRA STATS geklickt, späte XP-Zeilen, lange Pausen, sofort der nächste Run.
+	 * doppelte Mort-Zeile, EXTRA STATS geklickt, späte XP-Zeilen, lange Pausen mit und ohne Lebenszeichen, sofort der nächste Run.
 	 */
 	@Test
 	void thousandsOfRandomRuns() {
@@ -463,7 +498,7 @@ class RunTest {
 		st.log = true;
 		String[] floors = {"M7", "M6", "F7", "M5"};
 		java.util.Map<String, int[]> count = new java.util.HashMap<>();
-		long running = 0, down = 0, sum = 0, idleFrom = -1, unseen = 0;
+		long running = 0, down = 0, sum = 0, idleFrom = -1, unseen = 0; // idleFrom: letztes Lebenszeichen seit dem letzten Run
 		int done = 0, sPlus = 0, failed = 0;
 		double xp = 0;
 		String[] lastBlock = null;
@@ -473,6 +508,11 @@ class RunTest {
 			for (int k = r.nextInt(2); k >= 0; k--) {
 				t.onWorldChange(now);
 				pass(1 + r.nextInt(r.nextInt(20) == 0 ? 1500 : 120));
+				if (idleFrom >= 0 && r.nextInt(3) == 0) {
+					t.onActivity();
+					down += Math.min(now - idleFrom, 600_000);
+					idleFrom = now;
+				}
 			}
 			t.onFloor(floor, server, now);
 			if (lastBlock != null && r.nextInt(5) == 0) end(lastBlock); // EXTRA STATS erst in der nächsten Lobby

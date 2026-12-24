@@ -14,7 +14,8 @@ import java.util.Set;
 /**
  * Gemessene Klassen-XP pro Run aus dem Endblock, je Floor und Klasse, getrennt nach „selbst gespielt“ und „Team Bonus“
  * (eigene Essence-Perks könnten nur auf eines wirken). Normalwerte sind immer ohne Event; das Event ist ein Faktor für alles.
- * <p>Unbekannte Events: zwei Runs in Folge ≥ 4 % über normal = Bonus, der erste normale Run beendet ihn.
+ * <p>Bekannt ist er vom Bürgermeister oder aus der Ansage im Chat. Sonst ist es ein Bonus, wenn ein Run mehr gibt, als auf M7
+ * ohne Event überhaupt möglich ist, oder wenn zwei Runs in Folge ≥ 4 % über normal liegen. Der erste normale Run beendet ihn.
  * Runs ohne Vergleichswert (erster auf einem Floor) ändern daran nichts.
  */
 public final class XpRates {
@@ -22,14 +23,22 @@ public final class XpRates {
 	static final double JUMP = 1.04;
 	/** Länger als jedes bekannte Event (7 Tage) → dauerhafte Verbesserung, wird zum Normalwert. */
 	static final long PERMANENT_MS = 8L * 24 * 3_600_000;
+	/**
+	 * Eigene Boni als Faktor auf den Tabellenwert: Hecatomb 4 %, Scarf-Accessory 6 %, Scarf-Attribut 20 %, Essence-Perk der Klasse
+	 * bis 10 %. Zusammen höchstens 1,40; wer auf Class Average 50 spielt, liegt fast immer zwischen 1,30 und 1,40.
+	 */
+	static final double USUAL = 1.36;
 
-	/** Ein Messwert. {@code event}: während eines Events, zählt nicht zum Normalwert, solange es normale gibt. */
+	/** Ein Messwert. {@code event}: während eines Events, {@code rough}: dessen Faktor ist nur geschätzt. */
 	public static final class Sample {
 		public double xp;
 		public double factor = 1;
-		public boolean event;
+		public boolean event, rough;
 		public long at;
 	}
+
+	/** Güte eines Messwerts. Der Normalwert kommt immer nur aus der besten vorhandenen. */
+	private static final int PLAIN = 0, KNOWN = 1, ROUGH = 2, NONE = 3;
 
 	/** „M7/HEALER“ und „M7/HEALER/T“ (Team Bonus) */
 	public Map<String, List<Sample>> samples = new HashMap<>();
@@ -37,11 +46,13 @@ public final class XpRates {
 	public Set<String> sPlusFloors = new HashSet<>();
 	/** gemessene Faktoren des laufenden Events */
 	public List<Double> ratios = new ArrayList<>();
-	/** Faktor, der beim letzten Run bekannt war (Bürgermeister) */
+	/** Faktor, der beim letzten Run bekannt war (Bürgermeister, Ansage) */
 	public double lastKnown = 1;
-	/** Beginn des unbekannten Events oder -1; {@code confirmed} ab dem zweiten Run */
+	/** Beginn des unbekannten Events oder -1; {@code confirmed}: sicher eins, {@code guessed}: sein Faktor ist nur geschätzt */
 	public long since = -1;
-	public boolean confirmed;
+	public boolean confirmed, guessed;
+	/** Mehr als Tabellenwert × so viel gibt es ohne Event nicht (1,40 und etwas Luft) */
+	public double most = 1.45;
 
 	private static final Map<String, Double> BASE = Map.ofEntries(Map.entry("F1", 110d), Map.entry("F2", 220d), Map.entry("F3", 560d),
 			Map.entry("F4", 1420d), Map.entry("F5", 2400d), Map.entry("F6", 4880d), Map.entry("F7", 28_000d), Map.entry("M1", 15_000d),
@@ -52,44 +63,85 @@ public final class XpRates {
 		return floor + "/" + c.name() + (team ? "/T" : "");
 	}
 
+	/** XP im Verhältnis zum Tabellenwert; 0 = Floor ohne sicheren Tabellenwert, alle außer M7. */
+	private static double relative(String floor, Collection<RunLines.Xp> xp) {
+		if (!floor.equals("M7")) return 0;
+		return xp.stream().filter(x -> x.amount() > 0).mapToDouble(x -> x.teamBonus() ? x.amount() * 4 : x.amount()).average().orElse(0) / BASE.get(floor);
+	}
+
+	/** Geschätzter Faktor eines Events, ohne das {@code relative} nicht möglich wäre (Hypixel nimmt runde Zahlen), sonst 1. */
+	private double guess(double relative) {
+		return relative > most ? Math.max(1.1, Math.round(relative / USUAL * 10) / 10.0) : 1;
+	}
+
+	/** Bis 0.3.7 galt ein Event, das schon beim ersten Run lief, als normal: solche Werte in alten Dateien richtig einordnen. */
+	public XpRates repair() {
+		samples.forEach((key, l) -> {
+			if (!key.startsWith("M7/")) return;
+			for (Sample s : l) {
+				double guess = guess(s.xp / s.factor * (key.endsWith("/T") ? 4 : 1) / BASE.get("M7"));
+				if (guess == 1) continue;
+				s.event = s.rough = true;
+				s.factor *= guess;
+			}
+		});
+		return this;
+	}
+
+	/** Steckt der angesagte Bonus in diesem Run nicht mehr drin, das Event ist also vorbei? Im Zweifel nein. */
+	public boolean without(double known, String floor, Collection<RunLines.Xp> xp, boolean sPlus) {
+		if (known <= 1 || floor == null || !sPlus) return false;
+		double relative = relative(floor, xp), ratio = ratio(floor, xp, true);
+		return relative > 0 && relative / known < 0.97 || ratio > 0 && ratio < Math.sqrt(known);
+	}
+
+	/** @param known Faktor laut Bürgermeister und Ansage */
 	public void addRun(String floor, Collection<RunLines.Xp> xp, boolean sPlus, double known, long now) {
 		if (floor == null || xp.isEmpty()) return;
 		if (!sPlus && sPlusFloors.contains(floor)) return;
 		if (sPlus && sPlusFloors.add(floor)) samples.keySet().removeIf(k -> k.startsWith(floor + "/"));
 
-		double ratio = ratio(floor, xp);
+		double ratio = ratio(floor, xp, confirmed), relative = relative(floor, xp), guess = guess(relative / known);
 		if (Math.abs(known - lastKnown) > 1e-6) {
-			ratios.clear();
-			if (since >= 0 && !confirmed) unmark(since);
-			since = -1;
-			confirmed = false;
+			endEvent();
 			lastKnown = known;
 		}
-		boolean event = known != 1;
-		if (event) {
+		boolean event = known != 1, rough = false;
+		double factor = known;
+		if (guess > 1) { // mehr, als es ohne (weiteres) Event gibt
+			event = true;
+			rough = guessed = ratio < 0;
+			factor = rough ? known * guess : ratio;
+			push(factor);
+			if (known == 1) {
+				if (since < 0) since = now;
+				confirmed = true;
+			}
+		} else if (event) {
 			if (ratio > 0) push(ratio);
 		} else if (ratio >= JUMP) {
 			event = true;
+			factor = ratio;
+			push(ratio);
+			guessed = false;
 			if (since < 0) since = now;
 			else confirmed = true;
-			push(ratio);
-		} else if (ratio < 0 && since >= 0) {
+		} else if (ratio < 0 && since >= 0 && !(guessed && relative > 0)) {
 			// nichts zum Vergleichen (neuer Floor): das Event läuft weiter, sein Anteil wird herausgerechnet
 			event = confirmed;
-			if (confirmed) ratio = factor(known);
+			rough = guessed;
+			if (confirmed) factor = factor(known);
 		} else {
 			if (since >= 0 && !confirmed) unmark(since); // einzelner Ausreißer war doch normal
-			since = -1;
-			confirmed = false;
-			ratios.clear();
+			endEvent();
 		}
-		double factor = known != 1 ? known : event ? ratio : 1;
 		for (RunLines.Xp x : xp) {
 			if (!(x.amount() > 0)) continue;
 			Sample s = new Sample();
 			s.xp = x.amount();
 			s.factor = factor;
 			s.event = event;
+			s.rough = rough;
 			s.at = now;
 			List<Sample> l = samples.computeIfAbsent(key(floor, x.clazz(), x.teamBonus()), k -> new ArrayList<>());
 			l.add(s);
@@ -99,17 +151,17 @@ public final class XpRates {
 			long start = since;
 			samples.values().forEach(l -> {
 				if (l.stream().anyMatch(s -> s.at >= start)) l.removeIf(s -> s.at < start);
-				l.forEach(s -> {
-					if (s.at >= start) {
-						s.event = false;
-						s.factor = 1;
-					}
-				});
+				l.stream().filter(s -> s.at >= start).forEach(XpRates::unmark);
 			});
-			since = -1;
-			confirmed = false;
-			ratios.clear();
+			most = Math.max(most, relative * 1.05);
+			endEvent();
 		}
+	}
+
+	private void endEvent() {
+		since = -1;
+		confirmed = guessed = false;
+		ratios.clear();
 	}
 
 	/** Bei langen Events zuerst alte Event-Werte verwerfen, damit der Normalwert erhalten bleibt. */
@@ -127,49 +179,63 @@ public final class XpRates {
 	}
 
 	private void unmark(long at) {
-		samples.values().forEach(l -> l.forEach(s -> {
-			if (s.at == at) {
-				s.event = false;
-				s.factor = 1;
-			}
-		}));
+		samples.values().forEach(l -> l.stream().filter(s -> s.at == at).forEach(XpRates::unmark));
 	}
 
-	/** Mittleres Verhältnis dieses Runs zum Normalwert, -1 = kein Vergleich möglich. */
-	private double ratio(String floor, Collection<RunLines.Xp> xp) {
+	private static void unmark(Sample s) {
+		s.event = s.rough = false;
+		s.factor = 1;
+	}
+
+	private static int quality(Sample s) {
+		return s.rough ? ROUGH : s.event ? KNOWN : PLAIN;
+	}
+
+	private static int quality(List<Sample> l) {
+		return l == null ? NONE : l.stream().mapToInt(XpRates::quality).min().orElse(NONE);
+	}
+
+	/**
+	 * Mittleres Verhältnis dieses Runs zum Normalwert, -1 = kein verlässlicher Vergleich.
+	 * @param known auch mit Werten vergleichen, aus denen der Bonus herausgerechnet ist (sonst bliebe das Ende eines Events auf einem
+	 *              Floor ohne andere Werte unbemerkt)
+	 */
+	private double ratio(String floor, Collection<RunLines.Xp> xp, boolean known) {
 		double sum = 0;
 		int n = 0;
 		for (RunLines.Xp x : xp) {
 			List<Sample> l = samples.get(key(floor, x.clazz(), x.teamBonus()));
-			// nur Event-Werte: mit herausgerechnetem Bonus vergleichen, sonst bliebe das Ende auf diesem Floor unbemerkt
-			if (l == null || l.isEmpty() || !confirmed && l.stream().allMatch(s -> s.event)) continue;
+			if (quality(l) > (known ? KNOWN : PLAIN)) continue;
 			sum += x.amount() / mean(l);
 			n++;
 		}
 		return n == 0 ? -1 : sum / n;
 	}
 
-	/** Normalwert: Mittel der letzten 10 Runs ohne Event; gibt es keine, herausgerechnet. -1 = keine Daten. */
+	/** Normalwert: Mittel der letzten 10 Runs der besten vorhandenen Güte, Event herausgerechnet. -1 = keine Daten. */
 	private static double mean(List<Sample> l) {
-		if (l == null || l.isEmpty()) return -1;
-		boolean plain = l.stream().anyMatch(s -> !s.event);
+		int best = quality(l);
+		if (best == NONE) return -1;
 		double sum = 0;
 		int n = 0;
 		for (int i = l.size() - 1; i >= 0 && n < WINDOW; i--) {
 			Sample s = l.get(i);
-			if (plain && s.event) continue;
+			if (quality(s) != best) continue;
 			sum += s.xp / s.factor;
 			n++;
 		}
 		return sum / n;
 	}
 
-	/** Aktueller Event-Faktor. {@code known}: laut Bürgermeister; ab zwei Runs gilt der gemessene Wert. */
+	/** Aktueller Event-Faktor. {@code known}: laut Bürgermeister und Ansage; ab zwei Runs gilt der gemessene Wert. */
 	public double factor(double known) {
-		boolean usable = Math.abs(known - lastKnown) < 1e-6 && ratios.size() >= 2;
-		double measured = usable ? ratios.stream().mapToDouble(d -> d).average().orElse(1) : 1;
-		if (known != 1) return usable ? measured : known;
-		return confirmed && usable ? measured : 1;
+		boolean current = Math.abs(known - lastKnown) < 1e-6 && (known != 1 ? ratios.size() >= 2 : confirmed);
+		return current ? ratios.stream().mapToDouble(d -> d).average().orElse(known) : known;
+	}
+
+	/** Normalwert nur geschätzt? Dann gab es auf dem Floor bisher nur Runs in einem Event mit unbekanntem Faktor. */
+	public boolean rough(String floor) {
+		return measured(floor) && samples.entrySet().stream().noneMatch(e -> e.getKey().startsWith(floor + "/") && quality(e.getValue()) < ROUGH);
 	}
 
 	public boolean measured(String floor) {
@@ -218,12 +284,12 @@ public final class XpRates {
 		return Math.max(0.8, Math.min(2.5, boost));
 	}
 
-	/** Direkt gemessen, sonst aus der anderen Art umgerechnet (25 %), sonst -1. */
+	/** Direkt gemessen, sonst (oder wenn nur das verlässlich ist) aus der anderen Art umgerechnet (25 %), sonst -1. */
 	private double own(String floor, DungeonClass c, boolean team) {
-		double direct = mean(samples.get(key(floor, c, team)));
-		if (direct > 0) return direct;
-		double other = mean(samples.get(key(floor, c, !team)));
-		return other > 0 ? (team ? other / 4 : other * 4) : -1;
+		List<Sample> direct = samples.get(key(floor, c, team)), other = samples.get(key(floor, c, !team));
+		if (quality(direct) < ROUGH || quality(direct) == ROUGH && quality(other) >= ROUGH) return mean(direct);
+		double v = mean(other);
+		return v > 0 ? (team ? v / 4 : v * 4) : -1;
 	}
 
 	public Map<DungeonClass, RtcaCalc.Rate> rates(String floor, double factor) {

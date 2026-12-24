@@ -1,22 +1,23 @@
 # Features
 
-## Fertig in 0.3.7
+## Fertig in 0.4.0
 | ID | Feature | Code |
 |---|---|---|
-| D1 | `Time 5h 10m (48m DT)` | `RunTracker`, `Stats` |
+| D1 | `Time 5h 10m (48:12 DT)`, Downtime auch vor dem ersten Run | `RunTracker`, `Stats` |
 | D2 | `Run Time AVG 4:41 PB 3:58` | `Stats`, `Records` |
 | D3 | `Runs 56 (12.8/h)` | `Stats` |
 | D4 | `S+ 86% (48/56)` | `Stats` |
 | D5 | `Profit 520M (119.1M/h)`: gekaufte Truhen − Kosten − Keys − Kismets, Archfiend Helmet | `ChestParser`, `ChestTracker`, `Valuer` |
-| D6 | `RTCA H 320`, mit Event `H 214 (+50%)` | `RtcaCalc`, `XpRates`, `ClassBook` |
-| D7 | Event-Erkennung, Marke neben dem Titel (`XP +50%` oder `Paul`) | `Mayor`, `MayorService`, `XpRates` |
+| D6 | `RTCA H 56 (1900)`: gespielte Klasse, ihre Runs, alle Runs bis Class Average 50, ohne Event | `RtcaCalc`, `XpRates`, `ClassBook` |
+| D7 | Event-Erkennung über Wahl, Chat-Ansage und Messung, Marken neben dem Titel (`XP +50%`, `Paul`) | `Mayor`, `MayorService`, `XpNotice`, `XpRates` |
 | D8 | Hover im Inventar: Profit, Runs, RTCA; Knöpfe Stop, Reset, Total, Stats; Titel klappt zu | `Panel`, `InventoryPanel` |
 | D9 | Session/Gesamt, Speichern 5 s nach Run oder Truhe, sonst alle 60 s und beim Beenden | `DungeonProfit` |
 | D10 | Einstellungsseite, HUD-Editor | `gui/` |
 | D11 | Dump inkl. der letzten 12 Menüs (bei offenem Menü kann man nichts tippen) | `DumpWriter` |
 | D12 | `/dgp sim`, `/dgp sim derpy`: Beispieldaten für Panel und Statistik-Fenster | `Simulation` |
 | D13 | **Statistik-Fenster** (Bilder des Nutzers vom 22.12.): Loot (alle Drops, jede Truhe mit Inhalt und Kosten im Hover), Runs (Zeiten-Diagramm, Splits mit Median und Bestzeit, jeder Run mit Klasse, Secrets, Crypts und Toden des Teams), Sessions (alle früheren, anklickbar), Rare (Drops ab 10M je Stück, „1 in N runs“, Runs seit dem letzten), Players (gemeinsame Runs, Durchschnitt, S+). Filter nach Floor und Zeitraum | `gui/StatsScreen`, `core/log/`, `core/run/Splits`, `config/SessionStore` |
-| D14 | Gewinn je Truhe neben dem Croesus- und Truhen-Menü, beste oben | `ChestProfit`, `hud/ChestPanel` |
+| D14 | Gewinn je Truhe neben dem Croesus- und Truhen-Menü, beste oben; im Menü verschiebbar | `ChestProfit`, `hud/ChestPanel`, `Spot` |
+| D15 | Healer-Alarm: `Name is low` bei rotem Leben, Amboss nur bei bereiter Ult | `HealerAlert`, `hud/AlertHud`, `mc/TabReader` |
 | O1 | Ungeöffnete Runs im Profit-Hover, rot ab 50 von 60; ab 55 Marke neben dem Titel | Tab-Liste `Unclaimed chests: N`, `TabLines` |
 | O2 | Klassen-XP, PBs und XP-Messung je SkyBlock-Profil | `DungeonProfit.onProfile`, Ordner `profiles/<Name>` |
 | O3 | Muster überschreibbar: `config.json` → `patterns` | `Patterns` |
@@ -24,6 +25,19 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.3.7 → 0.4.0
+Rückmeldung des Nutzers vom ersten Spielen auf Hypixel.
+- Behoben: RTCA zeigte während eines XP-Events zu wenige Runs (1251 statt 1900), weil das Event schon beim ersten gemessenen Run lief und als normal galt. Jetzt erkennt es die Ansage im Chat oder eine XP, die es ohne Event nicht gibt.
+- Geändert: Vorn steht die Klasse, die du spielst, mit ihren eigenen Runs, dahinter alle zusammen: `H 56 (1900)`. Vorher war es die Klasse mit den meisten fehlenden Runs.
+- Behoben: Downtime stand vor dem ersten Run still und blieb nach 10 min Party-Suche stehen. Sie zählt jetzt im Dungeon Hub von Anfang an, mit Sekunden, und pausiert erst 10 min nach dem letzten Lebenszeichen.
+- Behoben: Das Panel fehlte im Run, wenn man nur einen der zwei Schalter ausstellte. Jetzt gibt es eine Einstellung `Show panel` mit drei Stufen, alte Einstellungen werden übernommen.
+- Behoben: Kismets und Keys zählten zum höheren Verkaufsangebot, der Loot zum niedrigeren Kaufgebot. Jetzt gilt für beides dieselbe Preisart (`docs/PREISE.md`).
+- Behoben: Ein Klick auf unsere Knöpfe im Inventar mit einem Item am Mauszeiger warf das Item weg.
+- Neu: Kismets stehen in der Truhenliste in einer eigenen Spalte, der Profit-Hover nennt den Loot zusammen.
+- Neu: `Prices` kann ohne Steuer und Gebühren rechnen, wie Skyblocker und NoammAddons.
+- Neu: Healer-Alarm (D15), Truhen-Fenster verschiebbar (D14).
+- Neu: Dump mit Einstellungen, Tab-Liste in Anzeigereihenfolge.
 
 ### Änderungen 0.3.6 → 0.3.7
 Nur Leistung, Zahlen und Aussehen sind gleich. Gemessen im echten Client 26.3 im Container (`tools/e2e/perf.sh`), Statistik-Fenster mit 3.000 Runs; der Preisabruf außerhalb des Spiels mit einer nachgebauten Antwort in Originalgröße.

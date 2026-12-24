@@ -35,7 +35,7 @@ public final class SidebarReader {
 				PlayerTeam team = board.getPlayersTeam(e.owner());
 				name = PlayerTeam.formatNameForTeam(team, Component.literal(e.owner()));
 			}
-			lines.add(removeJunk(name.getString()));
+			lines.add(removeJunk(Texts.legacy(name)));
 		}
 		return lines;
 	}

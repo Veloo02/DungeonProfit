@@ -13,9 +13,11 @@
 - Entrance (E) zählt nicht.
 
 ## Zeit und Downtime
-- **Laufzeit** = G1 bis G4. **Downtime** = G4 bis zum nächsten G1 (Croesus, Party suchen, Warp, Ready-Phase).
-- Downtime läuft live mit, höchstens `E5` Minuten am Stück (Standard 10). Danach steht die Uhr, bis der nächste Run beginnt. So macht eine Essenspause die Session nicht kaputt.
-- `Time = Σ Laufzeit + Σ Downtime`. Vor dem ersten Run ist beides 0.
+- **Laufzeit** = G1 bis G4. **Downtime** = G4 bis zum nächsten G1 (Croesus, Party suchen, Warp, Ready-Phase), dazu die Zeit im Dungeon Hub oder Dungeon **vor** dem ersten Run.
+- Downtime läuft live mit und steht mit Sekunden im Panel: `Time 50m (5:12 DT)`.
+- Pause: `E5` Minuten (Standard 10) nach dem letzten Lebenszeichen steht die Uhr. Lebenszeichen = bewegen, umsehen, Menü öffnen oder eine Zeile `Party Finder > …`. Das nächste Lebenszeichen lässt sie weiterlaufen. So macht eine Essenspause die Session nicht kaputt, langes Suchen im Party Finder zählt aber ganz.
+- Bis 0.3.7 zählte vor dem ersten Run nichts, und nach 10 min Pause stand die Uhr bis zum nächsten Run, auch wenn man am Suchen war.
+- `Time = Σ Laufzeit + Σ Downtime`.
 - Folge: `Runs × AVG + DT ≈ Time`. Als Selbsttest im Dump ausgeben.
 - Stop-Knopf: Uhr und alle Buchungen stehen.
 - Neue Session nach `E6` Minuten ohne Dungeon-Aktivität. **Croesus öffnen ist Aktivität.**
@@ -36,6 +38,7 @@
 | Hover zeigt `N runs unopened` (Tab-Liste) | erklärt, warum Profit/h vor dem Öffnen niedrig ist |
 | Kosten immer aus der Lore lesen, nie fest eintragen | Mayor Paul (gerade im Amt) senkt sie um 20 % |
 | Kismet zählt beim Reroll, auch wenn die Truhe danach liegen bleibt | Feder ist weg |
+| Kismet und Key zum selben Preis wie der Loot (Instant Sell → höchste Kauforder) | Loot zum niedrigen und Kosten zum hohen Preis ergab fast immer ein Minus |
 | Key zählt, wenn er in den Kosten der gekauften Truhe steht | zweite Truhe je Run |
 | `DELETED` → Eintrag abziehen, `DOUBLED` → noch einmal dazu, bis 10 s nach oder 3 s vor dem Kauf | sonst liegt ein gelöschtes Handle mit 400M+ im Profit |
 | Preis beim Buchen einfrieren | wie GardenProfit |
@@ -49,6 +52,7 @@
 ## Protokoll (Statistik-Fenster)
 - Nur die Session schreibt jeden Run (`RunEntry`: Zeit, Floor, Dauer, Score, Klasse, Splits) und jede gekaufte Truhe (`ChestEntry`: Inhalt, Kosten) mit, höchstens 3.000. Das Gesamt bleibt eine Summe.
 - Summe aller Truhen-Einträge = Profit des Kassenbuchs. Jackpot, WOMP WOMP und nachgetragene Preise ändern auch den Eintrag. Geprüft mit 20.000 zufälligen Truhen (`ChestTest`).
+- In der Truhenliste und je Truhensorte steht der Gewinn **ohne** Kismet, das Kismet in einer eigenen Spalte: Es lag meist auf einer anderen Truhe des Runs, und eine kostenlose Wood-Truhe zeigte sonst −1,4M. Im Profit des Panels ist es abgezogen.
 - Kismet ohne Kauf: eigener Eintrag „not opened“. Kismet mit Kauf gehört zur gekauften Truhe, „rerolled“ nur, wenn es dieselbe war.
 - Floor einer Truhe: Titel des Run-Menüs bei Croesus, sonst Sidebar.
 - Bestzeit je Abschnitt: kleinster Wert aller geschafften Runs auf dem Floor, dauerhaft in `records.json`.

@@ -185,10 +185,10 @@ public final class Report {
 		return group(e -> e.played == null ? List.of() : List.of(e.played.label));
 	}
 
-	/** Truhensorten, nach Gewinn je Truhe. Kismets zählen zur gekauften Truhe. */
+	/** Truhensorten, nach Gewinn je Truhe, ohne Kismets: die stehen für sich in {@link #kismetCoins}. */
 	public List<Kind> kinds() {
 		Map<String, Kind> by = new HashMap<>();
-		for (ChestEntry e : chests) if (e.opened) by.merge(e.type, new Kind(e.type, 1, e.profit()), (a, b) -> new Kind(a.name(), a.count() + b.count(), a.profit() + b.profit()));
+		for (ChestEntry e : chests) if (e.opened) by.merge(e.type, new Kind(e.type, 1, e.ownProfit()), (a, b) -> new Kind(a.name(), a.count() + b.count(), a.profit() + b.profit()));
 		return by.values().stream().sorted(Comparator.comparingDouble(k -> -k.profit() / k.count())).toList();
 	}
 

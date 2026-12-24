@@ -5,6 +5,7 @@ import dev.dungeonprofit.command.DungeonProfitCommand;
 import dev.dungeonprofit.config.ConfigManager;
 import dev.dungeonprofit.gui.SettingsScreen;
 import dev.dungeonprofit.gui.StatsScreen;
+import dev.dungeonprofit.hud.AlertHud;
 import dev.dungeonprofit.hud.ChestPanel;
 import dev.dungeonprofit.hud.InventoryPanel;
 import dev.dungeonprofit.hud.PanelHud;
@@ -51,6 +52,7 @@ public class DungeonProfitClient implements ClientModInitializer {
 		menuKey = key("menu", category);
 		statsKey = key("stats", category);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), PanelHud::render);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("healer_alert"), AlertHud::render);
 		ChatHook.register();
 		InventoryPanel.register();
 		ChestPanel.register();

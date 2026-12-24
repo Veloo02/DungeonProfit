@@ -91,7 +91,25 @@ Fehlt der bekannte Satz (Hypixel ändert Texte), zählt bei Storm, Goldor und Ne
 | G30 | Menü `Dungeoneering`: Klassen in Slots 29–33, Level im Namen (arabisch oder römisch) | ✅ Skyblocker |
 | G31 | Fortschritt in der Lore dort. Annahme wie im Skills-Menü: `Progress to Level XLIV: 12.3%`, nächste Zeile `1,234,567/24M` | ❓ **wichtigster Punkt im Dump** |
 | G32 | Menüs `Dungeon Classes` (Slots 11–15) und `Ready Up` (29–33): `[Lvl 43] Healer`, nur ganze Level | ✅ Skyblocker, Wiki |
-| G33 | Tab-Widget `Dungeons:` im Dungeon Hub (Name ✅ SkyHanni, SkyblockAPI). Vermutete Zeilen: `Healer 43: 12.3%` oder `Healer 50: MAX` (`TabLines.classProgress`). Stimmt das, kennt RTCA die Level ohne geöffnetes Menü | ❓ im Dump unter „Tab list“ nachsehen |
+| G33 | Tab-Widget `Dungeons:` im Dungeon Hub: `Healer 26: 81.4%`, vermutlich `Healer 50: MAX` (`TabLines.classProgress`). Damit kennt RTCA das Level der gewählten Klasse ohne geöffnetes Menü | ✅ SkyBlockZH-Mitschnitt; `MAX` ❓ |
+| G34 | Klasse gewählt: `You have selected the Healer Dungeon Class!` | ✅ SkyBlockZH-Mitschnitt |
+
+## Event, Party Finder
+| ID | Signal | Status |
+|---|---|---|
+| G35 | `HOLIDAYS! Temporarily earn 30% more skill AND dungeon experience!`, nur beim Betreten von SkyBlock nach `Welcome to Hypixel SkyBlock!`; Name und Prozent wechseln (`docs/EVENTS.md`) | ✅ SkyBlockZH-Mitschnitt vom 26.11.2026 |
+| G36 | `Party Finder > …`, z. B. `Your party has been queued in the dungeon finder!` oder `Name joined the dungeon group! (Healer Level 45)`: Lebenszeichen für die Downtime | ✅ mehrere Mods |
+
+## Healer-Alarm (`core/HealerAlert`)
+Wunsch des Nutzers: wie der `Low Health Alert` von SkyHanni, der Amboss aber nur bei bereiter Ult. Nachgebaut, kein Code übernommen.
+| ID | Signal | Status |
+|---|---|---|
+| G40 | Mitspieler in der Sidebar: `[M] Name 7,361❤`, tot `[H] Name DEAD`, vor dem Start `[H] Name [Lv48]`. Steht die Zahl in Rot (`§c`), ist das Leben niedrig | ✅ SkyHanni, SkyBlockZH |
+| G41 | Eigene Ult in der Tab-Liste, Zeile unter dem eigenen Namen: ` Ultimate: Ready`, vor dem Start `N/A`, sonst die Restzeit (genaue Form ❓, nur `Ready` zählt) | ✅ zwei Mitschnitte |
+| G42 | Ult bereit: `Wish is ready to use! Press DROP to activate it!` und `Your Healer ULTIMATE Wish is now available!` | ✅ SkyBlockZH, Wortlaut mit `Wish` ❓ |
+| G43 | Ult benutzt: `Used Wish!` | ✅ SkyBlockZH, Wortlaut mit `Wish` ❓ |
+
+Meldung bei jeder neuen roten Zahl, 1 s lang, wie bei SkyHanni; der Amboss schlägt fünfmal alle 100 ms und beginnt höchstens einmal pro Sekunde neu. Die Tab-Liste hinkt hinterher, darum gilt 5 s nach einer Chatzeile nur der Chat. Selbst tot = Ult nicht bereit.
 
 ## Dump-Plan für den Nutzer
 Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `/dgp dump` tippen.
@@ -103,4 +121,4 @@ Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `
 5. `/dgp dump` **im Dungeon Hub** tippen und die Datei aus `config/dungeonprofit/dumps/` schicken. Dazu dein Klassenlevel laut Spiel, zum Vergleichen.
 
 ## Muster ohne Update ändern
-`config/dungeonprofit/config.json` → `"patterns": {"run.score": "…"}`, wirkt nach Neustart. IDs: `run.start`, `run.header`, `run.score`, `run.defeated`, `run.xp`, `run.cata`, `sidebar.floor`, `sidebar.server`, `chest.title`, `chest.runMenu`, `chest.croesus`, `chest.bought`, `chest.helmet`, `chest.kismet`, `chest.key`, `class.percent`, `class.fraction`, `tab.profile`, `tab.unclaimed`, `tab.class`, `tab.classProgress`, `tab.team`. Gruppenreihenfolge beibehalten; Fehlerhaftes wird ignoriert.
+`config/dungeonprofit/config.json` → `"patterns": {"run.score": "…"}`, wirkt nach Neustart. IDs: `run.start`, `run.header`, `run.score`, `run.defeated`, `run.xp`, `run.cata`, `sidebar.floor`, `sidebar.server`, `chest.title`, `chest.runMenu`, `chest.croesus`, `chest.bought`, `chest.helmet`, `chest.kismet`, `chest.key`, `class.percent`, `class.fraction`, `tab.profile`, `tab.unclaimed`, `tab.class`, `tab.classProgress`, `tab.team`, `tab.state`, `tab.ultimate`, `sidebar.mate`, `ult.ready`, `ult.used`, `chat.class`, `event.bonus`, `event.join`. Gruppenreihenfolge beibehalten; Fehlerhaftes wird ignoriert.

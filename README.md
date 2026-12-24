@@ -13,11 +13,12 @@ Nur Anzeige: Die Mod klickt nichts, tippt nichts und schickt nichts an den Serve
 Zum Ansehen ohne Run: `/dgp sim`, dann `/dgp stats`.
 
 ## Was es zeigt
-- **Panel** nach jedem Run und im Dungeon Hub: Zeit mit Downtime, Durchschnitt und Bestzeit, Runs pro Stunde, S+-Quote, Profit und RTCA (Runs bis Class Average 50). Events mit mehr XP, etwa Derpy, rechnet RTCA mit ein.
+- **Panel** nach jedem Run und im Dungeon Hub, auf Wunsch auch im Run: Zeit mit Downtime, Durchschnitt und Bestzeit, Runs pro Stunde, S+-Quote, Profit und RTCA (Runs bis Class Average 50). `H 56 (1900)` heißt: noch 56 Runs als Healer, 1900 mit allen Klassen zusammen. XP-Events wie Derpy sind darin nicht enthalten, der Hover zeigt die Zahl mit Event.
 - **Statistik-Fenster** `/dgp stats`: Loot, Runs mit Splits, frühere Sessions, seltene Drops und Mitspieler, filterbar nach Floor und Zeitraum.
-- **Croesus:** Gewinn je Truhe neben dem Menü, die beste oben.
+- **Croesus:** Gewinn je Truhe neben dem Menü, die beste oben. Mit der Maus verschiebbar, Mausrad ändert die Größe, Rechtsklick setzt zurück.
+- **Healer:** große Meldung, wenn ein Mitspieler wenig Leben hat. Den Amboss hörst du nur, wenn deine Ult bereit ist.
 
-Gerechnet wird mit Instant Sell im Bazaar (minus 1 %) und Lowest BIN im Auktionshaus (minus Gebühren für 14 Tage). Truhenpreis, Dungeon Chest Keys und Kismet Feathers gehen immer ab.
+Gerechnet wird mit Instant Sell im Bazaar (minus 1 %) und Lowest BIN im Auktionshaus (minus Gebühren für 14 Tage). Truhenpreis, Dungeon Chest Keys und Kismet Feathers gehen immer ab. Steuer und Gebühren lassen sich in den Einstellungen ausschalten.
 
 ## Befehle
 | Befehl | Wirkung |

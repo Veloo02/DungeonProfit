@@ -37,6 +37,14 @@ public final class TabLines {
 		return c == null ? null : new Player(m.group(1), c);
 	}
 
+	private static final Pattern STATE = Patterns.of("tab.state", "^\\[\\d+] (?:\\[[^]]+] )*(\\w+) .*\\(([^()]+)\\)$");
+
+	/** Text in der Klammer hinter dem Spieler {@code name}: „Healer XXIV“, „DEAD“ …; null = andere Zeile */
+	public static String state(String line, String name) {
+		Matcher m = STATE.matcher(line);
+		return m.matches() && m.group(1).equals(name) ? m.group(2) : null;
+	}
+
 	/** ❓ Zeile im Tab-Widget „Dungeons:“ des Dungeon Hub, vermutet wie bei den Skills: „Healer 43: 12.3%“ */
 	private static final Pattern PROGRESS = Patterns.of("tab.classProgress", "^(Healer|Mage|Berserk|Archer|Tank) (\\d+|[IVXLC]+): (?:([\\d.]+)%|MAX)$");
 

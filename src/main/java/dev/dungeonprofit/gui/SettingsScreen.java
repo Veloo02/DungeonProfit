@@ -44,12 +44,15 @@ public class SettingsScreen extends Screen {
 		Config c = DungeonProfit.config();
 		int w = Math.min(170, (width - 24) / 2), left = width / 2 - w - 4, right = width / 2 + 4, y = 26, row = 21;
 		button(left, y, w, "Tracker: " + onOff(c.enabled), k -> k.enabled = !k.enabled);
-		button(left, y += row, w, "Price source: §e" + (c.sellOffer ? "Sell Offer" : "Instant Sell"), k -> k.sellOffer = !k.sellOffer);
+		button(left, y += row, w, "Prices: §e" + (c.sellOffer ? "Sell Offer" : "Instant Sell") + (c.fees ? " after tax" : " before tax"), k -> {
+			if (!k.fees) k.sellOffer = !k.sellOffer;
+			k.fees = !k.fees;
+		});
 		button(left, y += row, w, "Per hour: §e" + (c.perHourWithDowntime ? "With downtime" : "Runs only"), k -> k.perHourWithDowntime = !k.perHourWithDowntime);
 		button(left, y += row, w, "Downtime stops after: §e" + c.downtimeCapMinutes + " min", k -> k.downtimeCapMinutes = next(CAP, k.downtimeCapMinutes));
 		button(left, y += row, w, "New session after: §e" + (c.newSessionMinutes == 0 ? "never" : c.newSessionMinutes + " min"), k -> k.newSessionMinutes = next(NEW, k.newSessionMinutes));
 		button(left, y += row, w, "RTCA floor: §e" + (c.rtcaFloor.isEmpty() ? "Auto" : c.rtcaFloor), k -> k.rtcaFloor = FLOORS.get((FLOORS.indexOf(k.rtcaFloor) + 1) % FLOORS.size()));
-		button(left, y += row, w, "Only in dungeons + hub: " + onOff(c.onlyInDungeons), k -> k.onlyInDungeons = !k.onlyInDungeons);
+		button(left, y += row, w, "Show panel: §e" + c.show.label, k -> k.show = k.show.next());
 		button(left, y += row, w, "Chest profit in Croesus: " + onOff(c.chestProfit), k -> k.chestProfit = !k.chestProfit);
 		int ry = 26;
 		for (String[] r : ROWS) {
@@ -58,8 +61,8 @@ public class SettingsScreen extends Screen {
 			});
 			ry += row;
 		}
+		button(right, ry, w, "Healer low HP alert: " + onOff(c.healerAlert), k -> k.healerAlert = !k.healerAlert);
 		action(right, ry + row, w, "Open statistics", () -> minecraft.gui.setScreen(new StatsScreen(-1)));
-		button(right, ry, w, "Hide during runs: " + onOff(c.hideDuringRun), k -> k.hideDuringRun = !k.hideDuringRun);
 		int bw = (2 * w + 8 - 12) / 4, by = y + row + 8;
 		action(left, by, bw, "Edit position", () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
 		action(left + bw + 4, by, bw, "Reset session", () -> {

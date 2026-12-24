@@ -62,12 +62,14 @@ public final class ChestEntry {
 		return s;
 	}
 
-	public double cost() {
-		return coins + keyCost + kismetCost;
+	/** Gewinn der Truhe selbst; das Kismet davor lag oft auf einer anderen Truhe des Runs */
+	public double ownProfit() {
+		return loot() - coins - keyCost;
 	}
 
+	/** samt Kismet, die Summe über alle Einträge ist der Profit der Session */
 	public double profit() {
-		return loot() - cost();
+		return ownProfit() - kismetCost;
 	}
 
 	/** Alle Preise bekannt? */

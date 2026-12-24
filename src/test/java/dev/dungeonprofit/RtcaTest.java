@@ -32,16 +32,16 @@ class RtcaTest {
 
 	@Test
 	void vectorsR1toR6() {
-		var r1 = RtcaCalc.calc(levels(50, 50, 45, 50, 50), rates(350_000), null);
+		var r1 = RtcaCalc.calc(levels(50, 50, 45, 50, 50), rates(350_000));
 		assertEquals(1121, r1.runs());
-		assertEquals(HEALER, r1.next());
-		var r2 = RtcaCalc.calc(levels(42, 45, 38.5, 47, 40), rates(350_000), null);
+		assertEquals(1121, r1.plays().get(HEALER));
+		var r2 = RtcaCalc.calc(levels(42, 45, 38.5, 47, 40), rates(350_000));
 		assertEquals(3164, r2.runs());
-		assertEquals(List.of(791L, 440L, 983L, 29L, 920L), List.copyOf(r2.plays().values()));
-		assertEquals(4071, RtcaCalc.calc(levels(0, 0, 0, 0, 0), rates(350_000), null).runs());
-		assertNull(RtcaCalc.calc(levels(50, 51, 50, 55, 50), rates(350_000), null).next());
-		assertEquals(2908, RtcaCalc.calc(levels(44, 44, 44, 44, 44), rates(385_000, 385_000, 350_000, 385_000, 350_000), null).runs());
-		assertEquals(39357, RtcaCalc.calc(levels(30, 30, 30, 30, 30), rates(36_000), null).runs());
+		assertEquals(List.of(791L, 440L, 984L, 29L, 920L), List.copyOf(r2.plays().values())); // zusammen genau 3164
+		assertEquals(4071, RtcaCalc.calc(levels(0, 0, 0, 0, 0), rates(350_000)).runs());
+		assertEquals(0, RtcaCalc.calc(levels(50, 51, 50, 55, 50), rates(350_000)).runs());
+		assertEquals(2908, RtcaCalc.calc(levels(44, 44, 44, 44, 44), rates(385_000, 385_000, 350_000, 385_000, 350_000)).runs());
+		assertEquals(39357, RtcaCalc.calc(levels(30, 30, 30, 30, 30), rates(36_000)).runs());
 	}
 
 	/** Gegenprobe: Schritt für Schritt immer die Klasse mit der meisten Rest-XP spielen (so rechnen Bot und FishMod). */
@@ -61,7 +61,7 @@ class RtcaTest {
 				for (int k = 0; k < 5; k++) left[k] -= k == b ? m[k] : m[k] / 4;
 				sim++;
 			}
-			long n = RtcaCalc.calc(xp, rates(m), null).runs();
+			long n = RtcaCalc.calc(xp, rates(m)).runs();
 			assertTrue(n <= sim && sim - n <= 2, n + " vs " + sim);
 		}
 	}
@@ -70,7 +70,7 @@ class RtcaTest {
 	void missingClassGivesNull() {
 		var xp = levels(50, 50, 45, 50, 50);
 		xp.remove(TANK);
-		assertNull(RtcaCalc.calc(xp, rates(350_000), null));
+		assertNull(RtcaCalc.calc(xp, rates(350_000)));
 	}
 
 	static void run(XpRates r, double main, double known, long at) {
@@ -82,16 +82,81 @@ class RtcaTest {
 	@Test
 	void mainAndTeamBonus() {
 		XpRates r = new XpRates();
-		r.addRun("M7", List.of(new dev.dungeonprofit.core.run.RunLines.Xp(ARCHER, 167_885.8, true)), true, 1, 0);
-		assertEquals(671_543.2, r.main("M7", ARCHER), 0.01);
-		assertEquals(167_885.8, r.off("M7", ARCHER), 0.01);
-		assertEquals(671_543.2, r.main("M7", HEALER), 0.01); // unbekannte Klasse → Mittel der bekannten
+		r.addRun("M7", List.of(new dev.dungeonprofit.core.run.RunLines.Xp(ARCHER, 95_000.5, true)), true, 1, 0);
+		assertEquals(380_002, r.main("M7", ARCHER), 0.01);
+		assertEquals(95_000.5, r.off("M7", ARCHER), 0.01);
+		assertEquals(380_002, r.main("M7", HEALER), 0.01); // unbekannte Klasse → Mittel der bekannten
 		assertFalse(r.measured("M6"));
-		assertEquals(100_000 * 671_543.2 / 300_000, r.main("M6", HEALER), 0.01); // Tabellenwert × eigene Boni aus M7
+		assertEquals(380_002 / 3.0, r.main("M6", HEALER), 0.01); // Tabellenwert × eigene Boni aus M7
 		// eigener Perk wirkt nur auf selbst gespielt: beide Werte bleiben getrennt
-		r.addRun("M7", List.of(new dev.dungeonprofit.core.run.RunLines.Xp(ARCHER, 700_000, false)), true, 1, 1);
-		assertEquals(700_000, r.main("M7", ARCHER), 0.01);
-		assertEquals(167_885.8, r.off("M7", ARCHER), 0.01);
+		r.addRun("M7", List.of(new dev.dungeonprofit.core.run.RunLines.Xp(ARCHER, 390_000, false)), true, 1, 1);
+		assertEquals(390_000, r.main("M7", ARCHER), 0.01);
+		assertEquals(95_000.5, r.off("M7", ARCHER), 0.01);
+	}
+
+	/** Event läuft schon beim allerersten Run (Nutzer, 23.12.2026: 620k als Healer, 155k Team Bonus): mehr als 300k × 1,40 gibt es ohne Event nicht. */
+	@Test
+	void eventAlreadyRunningAtFirstRun() {
+		XpRates r = new XpRates();
+		run(r, 620_000, 1, 0);
+		assertEquals(620_000 / 1.5, r.main("M7", HEALER), 1);
+		assertEquals(155_000 / 1.5, r.off("M7", MAGE), 1);
+		assertEquals(1.5, r.factor(1), 0.01); // sofort, nicht erst beim zweiten
+		assertTrue(r.rough("M7"));
+		for (int i = 1; i < 30; i++) run(r, 620_000, 1, i);
+		assertEquals(620_000 / 1.5, r.main("M7", HEALER), 1);
+		run(r, 408_000, 1, 30); // Event vorbei: ab jetzt zählt der echte Wert
+		assertEquals(1, r.factor(1), 1e-9);
+		assertEquals(408_000, r.main("M7", HEALER), 1);
+		assertFalse(r.rough("M7"));
+	}
+
+	/** Alle Boni voll (+40 %) ist noch kein Event. */
+	@Test
+	void fullBoostsAreNoEvent() {
+		XpRates r = new XpRates();
+		for (int i = 0; i < 3; i++) run(r, 420_000, 1, i);
+		assertEquals(420_000, r.main("M7", HEALER), 1);
+		assertEquals(1, r.factor(1), 1e-9);
+		assertFalse(r.rough("M7"));
+	}
+
+	/** Bis 0.3.7 stand ein Event vom ersten Run als Normalwert in xprates.json. */
+	@Test
+	void oldFileWithEventRunsAsNormal() {
+		XpRates r = new XpRates();
+		r.sPlusFloors.add("M7");
+		for (DungeonClass c : DungeonClass.values()) {
+			List<XpRates.Sample> l = new ArrayList<>();
+			for (int i = 0; i < 10; i++) {
+				XpRates.Sample s = new XpRates.Sample();
+				s.xp = c == HEALER ? 620_000 : 155_000;
+				s.at = i;
+				l.add(s);
+			}
+			r.samples.put("M7/" + c.name() + (c == HEALER ? "" : "/T"), l);
+		}
+		r.repair();
+		assertEquals(620_000 / 1.5, r.main("M7", HEALER), 1);
+		assertEquals(155_000 / 1.5, r.off("M7", MAGE), 1);
+		run(r, 620_000, 1, 20);
+		assertEquals(1.5, r.factor(1), 0.01);
+		run(r, 410_000, 1, 21);
+		assertEquals(410_000, r.main("M7", HEALER), 1);
+	}
+
+	/** Bonus angesagt: der Normalwert ist genau, auch ohne einen Run ohne Event. */
+	@Test
+	void announcedFactorIsExact() {
+		XpRates r = new XpRates();
+		for (int i = 0; i < 3; i++) run(r, 408_000 * 1.5, 1.5, i);
+		assertEquals(408_000, r.main("M7", HEALER), 1);
+		assertEquals(1.5, r.factor(1.5), 1e-9);
+		assertFalse(r.rough("M7"));
+		// weniger Boni als „voll“: ohne die Ansage läge die Schätzung daneben
+		XpRates low = new XpRates();
+		run(low, 330_000 * 1.5, 1.5, 0);
+		assertEquals(330_000, low.main("M7", HEALER), 1);
 	}
 
 	@Test
@@ -121,17 +186,17 @@ class RtcaTest {
 	@Test
 	void unknownEventDetectedAndEnds() {
 		XpRates r = new XpRates();
-		for (int i = 0; i < 6; i++) run(r, 350_000, 1, i);
-		run(r, 525_000, 1, 7);
-		assertEquals(1, r.factor(1), 1e-9); // ein Ausreißer reicht nicht
-		run(r, 525_000, 1, 8);
-		assertEquals(1.5, r.factor(1), 1e-6);
-		assertEquals(350_000, r.main("M7", HEALER), 1);
-		for (int i = 0; i < 60; i++) run(r, 525_000, 1, 9 + i); // langes Event verdrängt den Normalwert nicht
-		assertEquals(1.5, r.factor(1), 1e-6);
-		run(r, 350_000, 1, 100);
+		for (int i = 0; i < 6; i++) run(r, 330_000, 1, i);
+		run(r, 396_000, 1, 7);
+		assertEquals(1, r.factor(1), 1e-9); // ein Ausreißer reicht nicht, so viel ginge auch ohne Event
+		run(r, 396_000, 1, 8);
+		assertEquals(1.2, r.factor(1), 1e-6);
+		assertEquals(330_000, r.main("M7", HEALER), 1);
+		for (int i = 0; i < 60; i++) run(r, 396_000, 1, 9 + i); // langes Event verdrängt den Normalwert nicht
+		assertEquals(1.2, r.factor(1), 1e-6);
+		run(r, 330_000, 1, 100);
 		assertEquals(1, r.factor(1), 1e-9);
-		assertEquals(350_000, r.main("M7", HEALER), 1);
+		assertEquals(330_000, r.main("M7", HEALER), 1);
 	}
 
 	/** Event vorbei, während eine andere Klasse gespielt wird: alte Klassen dürfen nicht erhöht bleiben. */

@@ -32,8 +32,10 @@ public final class RunTracker {
 	/** Floor und Server des laufenden Runs (nach dem Verlassen zeigt die Sidebar schon den nächsten) */
 	private String runFloor, runServer;
 	private long startMs, blockMs, leftMs = -1, lastTick = -1;
-	private boolean afterRun;
-	private long gapMs;
+	/** Es gab schon einen Run in dieser Session; {@code here}: im Dungeon oder Dungeon Hub, dort läuft die Uhr auch davor */
+	private boolean afterRun, here;
+	/** Downtime seit dem letzten Run, und wie viel davon seit dem letzten Lebenszeichen des Spielers */
+	private long gapMs, idleMs;
 	/** Zeit seit dem Verlassen eines laufenden Runs; zählt als Downtime, bis der Spieler zurückkommt */
 	private long awayMs;
 	/** letzter Weltwechsel, und Server des zuletzt beendeten Runs (dessen EXTRA STATS sind kein neues Ende) */
@@ -41,8 +43,8 @@ public final class RunTracker {
 	private String endedServer;
 	/** Anfang des Runs nicht gesehen: Spiel mitten im Run gestartet */
 	private boolean lateStart;
-	/** Downtime, die bis zum Ende eines solchen Runs gezählt wurde */
-	private long lateGapMs;
+	/** {@code gapMs} und {@code idleMs} am Ende eines solchen Runs */
+	private long lateGapMs, lateIdleMs;
 	/** „☠ Defeated …“-Zeile des letzten Runs: kommt sie in der nächsten Lobby noch einmal, war es EXTRA STATS aus dem Verlauf */
 	private String lastDefeated;
 	private long lastDefeatedMs;
@@ -103,7 +105,7 @@ public final class RunTracker {
 				fail(now);
 			} else if (leftMs >= 0) { // zurück im selben Run
 				if (awayMs > 0) clock.add(awayMs, -gapMs);
-				awayMs = gapMs = 0;
+				awayMs = gapMs = idleMs = 0;
 				leftMs = -1;
 			}
 		}
@@ -128,7 +130,7 @@ public final class RunTracker {
 			runFloor = floor;
 			runServer = server;
 			leftMs = -1;
-			awayMs = gapMs = 0;
+			awayMs = gapMs = idleMs = 0;
 			splits.start(now);
 			secrets = crypts = deaths = -1;
 			party = new LinkedHashMap<>();
@@ -144,7 +146,8 @@ public final class RunTracker {
 			state = State.RUNNING;
 			lateStart = true;
 			lateGapMs = gapMs;
-			gapMs = 0;
+			lateIdleMs = idleMs;
+			gapMs = idleMs = 0;
 			startMs = joinedMs;
 			runFloor = floor;
 			runServer = server;
@@ -182,7 +185,7 @@ public final class RunTracker {
 				run = null;
 				state = State.RUNNING;
 				endedServer = endedBefore;
-				gapMs = 0;
+				gapMs = idleMs = 0;
 				oldBlockUntil = now + SAME_BLOCK_MS;
 				return;
 			}
@@ -192,6 +195,7 @@ public final class RunTracker {
 				state = State.IDLE;
 				lateStart = false;
 				gapMs = lateGapMs;
+				idleMs = lateIdleMs;
 				return;
 			}
 			lastDefeated = line;
@@ -237,6 +241,25 @@ public final class RunTracker {
 		if (state != State.IDLE && leftMs < 0) party.put(p.name(), p.clazz());
 	}
 
+	/** @param here im Dungeon oder Dungeon Hub */
+	public void onArea(boolean here) {
+		this.here = here;
+	}
+
+	/** Lebenszeichen: Spieler bewegt sich, benutzt ein Menü oder bekommt Mitspieler vom Party Finder. */
+	public void onActivity() {
+		idleMs = 0;
+	}
+
+	/** Steht die Uhr, weil der Spieler zu lange nichts getan hat? */
+	public boolean paused() {
+		return idleMs >= downtimeCapMs;
+	}
+
+	public long downtimeCap() {
+		return downtimeCapMs;
+	}
+
 	/** Jeden Tick, auch im Ladebildschirm. */
 	public void tick(long now) {
 		long d = lastTick < 0 ? 0 : now - lastTick;
@@ -246,9 +269,10 @@ public final class RunTracker {
 		if (state == State.RUNNING && leftMs >= 0 && now - leftMs >= LEAVE_MS) fail(now);
 		if (stopped) return;
 		if (state == State.RUNNING && leftMs < 0) clock.add(d, 0);
-		else if (state != State.IDLE || afterRun) {
+		else if (state != State.IDLE || afterRun || here) {
 			if (state == State.RUNNING) awayMs += d;
-			long add = Math.min(d, Math.max(0, downtimeCapMs - gapMs));
+			long add = Math.min(d, Math.max(0, downtimeCapMs - idleMs));
+			idleMs += add;
 			gapMs += add;
 			if (add > 0) clock.add(0, add);
 		}
@@ -283,15 +307,15 @@ public final class RunTracker {
 		// verlassen: der Run endete mit dem Weltwechsel, die Zeit danach steht schon als Downtime da
 		run.endedAt = leftMs >= 0 ? leftMs : now;
 		run.millis = run.endedAt - startMs;
-		if (leftMs < 0) gapMs = 0;
+		if (leftMs < 0) gapMs = idleMs = 0;
 		awayMs = 0;
 		splits.reset();
 		finish();
 	}
 
-	/** Neue Session: keine Downtime vor dem ersten Run. */
+	/** Neue Session: vor dem ersten Run zählt Downtime nur im Dungeon Hub. */
 	public void resetGap() {
 		afterRun = false;
-		gapMs = 0;
+		gapMs = idleMs = 0;
 	}
 }

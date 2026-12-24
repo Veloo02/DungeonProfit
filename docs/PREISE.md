@@ -32,6 +32,12 @@ Quellen: hypixelskyblock.minecraft.wiki/w/Auction_House, skykings.net/tools/tax-
 | Feather Falling VII | 29.068 | 0 |
 | Recombobulator 3000 | 9.894.099 | 9.760.008 |
 
+## Kismet, Key und der Vergleich mit anderen Mods (24.12.2026)
+- **Kismet Feather und Dungeon Chest Key** zählen mit derselben Preisart wie der Loot: bei `Instant Sell` die höchste Kauforder, bei `Sell Offer` das niedrigste Verkaufsangebot. Bis 0.3.7 galt immer das Verkaufsangebot.
+- Knopf `Prices` in den Einstellungen: `after tax` (Standard, Wunsch des Nutzers vom 22.12.) zieht Bazaar-Steuer und AH-Gebühren ab, `before tax` nicht. So rechnen Skyblocker und NoammAddons. Er wirkt nur auf neue Truhen, gebuchte Preise bleiben.
+- Nachgerechnet an einer Bedrock-Truhe des Nutzers: Skyblocker −444.347, wir −463.900. Truhe 2.400.000, Loot 1.955.653; der Unterschied ist genau die 1 % Bazaar-Steuer (19.557).
+- Sein Minus über 10 Runs: Loot 25,65M − Truhen 12,4M − **9 Kismets 13,5M** = −0,3M. Ohne Kismets wären es +13,3M. Eine andere Mod zeigte +0,25M: Steuer und AH-Gebühr erklären 315k der 528k Abstand, den Rest macht vermutlich ein anderer Kismet-Preis.
+
 ## Fallen bei den IDs
 1. **Doppelte Namen (hier behoben, in GardenProfit 0.2.35 noch drin):** Die Items-API führt `SHADOW_FURY` und `STARRED_SHADOW_FURY` unter demselben Namen. Das alte `setNames` nahm irgendeine davon. Regel: IDs mit `STARRED_` beim Namen→ID-Aufbau **überspringen**. Betroffen u. a. Bonzo's Mask, Shadow Fury, Shadow Assassin Helmet/Leggings/Cloak, Adaptive Helmet/Leggings/Boots.
 2. **Nicht über den Namen auffindbar**, feste Zuordnung nötig:

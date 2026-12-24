@@ -186,4 +186,23 @@ class ReportTest {
 		// Bedrock: 1000 − 100 und 0 − 1; Obsidian: 5700 − 50. Das Kismet ohne Kauf ist keine Truhe
 		assertEquals(List.of(new Report.Kind("Obsidian", 1, 5650), new Report.Kind("Bedrock", 2, 899)), r.kinds());
 	}
+
+	/** Eine Wood-Truhe ist umsonst und nie ein Verlust: das Kismet auf Bedrock davor steht extra. */
+	@Test
+	void kismetIsShownApartFromTheChest() {
+		Stats s = session(0);
+		ChestEntry wood = chest(8 * MIN, "M7", 0, "Essence", 40, 91_000);
+		wood.type = "Wood";
+		wood.key = true;
+		wood.keyCost = 1_000;
+		wood.kismetCost = 1_500_000;
+		s.chestLog.add(wood);
+		assertEquals(90_000, wood.ownProfit());
+		assertEquals(-1_410_000, wood.profit());
+		Report r = new Report(List.of(s), null, 0);
+		assertEquals(new Report.Kind("Wood", 1, 90_000), r.kinds().getFirst());
+		assertEquals(2, r.kismets);
+		double chests = r.kinds().stream().mapToDouble(Report.Kind::profit).sum();
+		assertEquals(r.profit(), chests - r.kismetCoins, 1e-6);
+	}
 }

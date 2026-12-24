@@ -3,10 +3,15 @@ package dev.dungeonprofit.core.chest;
 import dev.dungeonprofit.core.price.PriceSource;
 import dev.dungeonprofit.core.price.Quote;
 
-/** Bewertet Drops und Kosten. Einnahmen: Bazaar nach gewählter Preisart minus Steuer, sonst Lowest BIN minus AH-Gebühren. */
+/**
+ * Bewertet Drops und Kosten. Einnahmen: Bazaar nach gewählter Preisart minus Steuer, sonst Lowest BIN minus AH-Gebühren.
+ * Kismet und Key zählen mit derselben Preisart: Loot zum niedrigen und Kosten zum hohen Preis ergäbe fast immer ein Minus.
+ */
 public final class Valuer {
 	private final PriceSource prices;
 	public boolean sellOffer;
+	/** false = rohe Marktpreise ohne Bazaar-Steuer und AH-Gebühren, so rechnen z. B. Skyblocker und NoammAddons */
+	public boolean fees = true;
 	public double bazaarTax = 0.01;
 	/** Steuer beim Abholen, 4 % unter Derpy („QUAD TAXES!!!“) */
 	public double claimTax = 0.01;
@@ -23,9 +28,9 @@ public final class Valuer {
 		boolean bazaar = !Double.isNaN(q.sellOffer()) || !Double.isNaN(q.instantSell());
 		if (bazaar) {
 			double v = sellOffer ? q.sellOffer() : q.instantSell();
-			return Quote.ok(v) ? v * (1 - bazaarTax) : 0;
+			return !Quote.ok(v) ? 0 : fees ? v * (1 - bazaarTax) : v;
 		}
-		return Quote.ok(q.lowestBin()) ? afterAuctionFees(q.lowestBin()) : Double.NaN;
+		return !Quote.ok(q.lowestBin()) ? Double.NaN : fees ? afterAuctionFees(q.lowestBin()) : q.lowestBin();
 	}
 
 	/**
@@ -42,9 +47,10 @@ public final class Valuer {
 		return prices.updatedAt();
 	}
 
-	/** Kaufpreis (Kismet, Key) oder 0. */
+	/** Preis von Kismet oder Key: bei Instant Sell die höchste Kauforder, ohne die oder bei Sell Offer das niedrigste Verkaufsangebot. 0 = kein Preis. */
 	public double cost(String key) {
 		Quote q = prices.quote(key);
+		if (!sellOffer && Quote.ok(q.instantSell())) return q.instantSell();
 		return Quote.ok(q.instantBuy()) ? q.instantBuy() : Quote.ok(q.lowestBin()) ? q.lowestBin() : 0;
 	}
 }

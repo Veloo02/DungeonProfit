@@ -15,6 +15,30 @@ import java.util.Locale;
 public final class Panel {
 	public enum Tone {TEXT, LABEL, MUTED, GOOD, BAD, WARN, GOLD, ACCENT}
 
+	/** Wo das Panel zu sehen ist. */
+	public enum Show {
+		/** nach einem Run bis zum Start des nächsten und im Dungeon Hub */
+		AFTER_RUNS("After runs + hub"),
+		/** auch im laufenden Run */
+		DUNGEONS("Dungeons + hub"),
+		ALWAYS("Everywhere");
+
+		public final String label;
+
+		Show(String label) {
+			this.label = label;
+		}
+
+		public Show next() {
+			return values()[(ordinal() + 1) % values().length];
+		}
+
+		/** @param running auch noch bis zu 10 min nach dem Verlassen eines Runs (Reconnect), im Hub zählt das nicht */
+		public boolean visible(boolean inDungeon, boolean inHub, boolean running) {
+			return this == ALWAYS || inHub || inDungeon && (this == DUNGEONS || !running);
+		}
+	}
+
 	public record Seg(String text, Tone tone) {
 	}
 
@@ -33,7 +57,7 @@ public final class Panel {
 		List<Row> out = new ArrayList<>();
 		String floor = t.shownFloor();
 		int runs = st.runs();
-		out.add(new Row("time", "Time", List.of(s(hm(st.totalMs()), Tone.TEXT), s(" (" + hm(st.downtimeMs) + " DT)", Tone.MUTED))));
+		out.add(new Row("time", "Time", List.of(s(hm(st.totalMs()), Tone.TEXT), s(" (" + (st.downtimeMs < 500 ? "0:00" : clock(st.downtimeMs)) + " DT)", Tone.MUTED))));
 		out.add(new Row("runtime", "Run Time", List.of(s("AVG ", Tone.MUTED), s(clock(st.average(floor)), Tone.TEXT),
 				s(" PB " + (openPb(t, floor) ? "<" : ""), Tone.MUTED), s(clock(t.records.get(floor)), Tone.GOLD))));
 		out.add(new Row("runs", "Runs", List.of(s(Integer.toString(runs), Tone.TEXT), s(" (" + rate(st.perHour(runs, withDowntime)) + "/h)", Tone.MUTED))));
@@ -59,16 +83,27 @@ public final class Panel {
 		if (!t.classes.complete()) return List.of(s("open Dungeoneering", Tone.WARN));
 		Tracker.Rtca r = t.rtca(now);
 		if (r == null) return List.of(s("play a run", Tone.MUTED));
-		if (r.now().next() == null) return List.of(s("done", Tone.GOOD));
-		List<Seg> out = new ArrayList<>();
-		out.add(s(r.now().next().letter() + " ", Tone.ACCENT));
-		out.add(s((r.estimated() ? "~" : "") + r.now().runs(), Tone.TEXT));
-		if (bonus(r) > 0) out.add(s(" (+" + bonus(r) + "%)", Tone.GOOD));
+		long all = r.normal().runs();
+		if (all == 0) return List.of(s("done", Tone.GOOD));
+		String about = r.estimated() ? "~" : "";
+		DungeonClass me = t.classes.played;
+		if (me == null) return List.of(s(about + all, Tone.TEXT));
+		long own = r.normal().plays().get(me);
+		List<Seg> out = new ArrayList<>(List.of(s(me.letter() + " ", Tone.ACCENT)));
+		if (done(t, me)) out.addAll(List.of(s("done", Tone.GOOD), s(" (" + about + all + ")", Tone.MUTED)));
+		else {
+			out.add(s(about + own, Tone.TEXT));
+			if (own != all) out.add(s(" (" + all + ")", Tone.MUTED));
+		}
 		return out;
 	}
 
-	private static long bonus(Tracker.Rtca r) {
-		return Math.round((r.bonus() - 1) * 100);
+	private static boolean done(Tracker t, DungeonClass c) {
+		return t.classes.xp.get(c) >= ClassXp.LEVEL_50;
+	}
+
+	private static long percent(double factor) {
+		return Math.round((factor - 1) * 100);
 	}
 
 	/** Hypixel behält höchstens 60 ungeöffnete Runs, danach verfällt der älteste. */
@@ -84,31 +119,25 @@ public final class Panel {
 		return out;
 	}
 
-	/** Kleine Marke neben dem Titel: Truhen-Limit, aktives Event oder leer. */
-	public static Seg badge(Tracker t, long now) {
-		if (t.unclaimed >= CHEST_WARN) return s(t.unclaimed + "/" + CHEST_LIMIT + " chests", Tone.BAD);
-		Tracker.Rtca r = t.rtca(now);
-		if (r != null && bonus(r) > 0) return s("XP +" + bonus(r) + "%", Tone.GOOD);
-		Mayor m = t.mayor(now);
-		if (m.classXpFactor() > 1) return s("XP +" + Math.round((m.classXpFactor() - 1) * 100) + "%", Tone.GOOD);
-		if (m.cheaperChests()) return s(m.name(), Tone.GOLD);
-		return null;
-	}
-
-	/**
-	 * Panel sichtbar? Nach einem Run bis zum Start des nächsten und im Dungeon Hub.
-	 * Im Hub auch dann, wenn ein verlassener Run noch bis zu 10 min auf einen Reconnect wartet.
-	 */
-	public static boolean visible(boolean onlyInDungeons, boolean hideDuringRun, boolean inDungeon, boolean inHub, boolean running) {
-		if (inHub) return true;
-		if (hideDuringRun && running) return false;
-		return inDungeon || !onlyInDungeons;
+	/** Kleine Marken neben dem Titel: Truhen-Limit, sonst laufendes XP-Event und Paul. */
+	public static List<Seg> badge(Tracker t, long now) {
+		if (t.unclaimed >= CHEST_WARN) return List.of(s(t.unclaimed + "/" + CHEST_LIMIT + " chests", Tone.BAD));
+		List<Seg> out = new ArrayList<>();
+		long xp = percent(t.bonus(now).factor());
+		if (xp > 0) out.add(s("XP +" + xp + "%", Tone.GOOD));
+		if (t.mayor(now).cheaperChests()) out.add(s(t.mayor(now).name(), Tone.GOLD));
+		return out;
 	}
 
 	/** Hover: Zeilen als {links, rechts} mit Farben; leer = kein Hover. */
 	public static List<Row> tooltip(String id, Tracker t, Stats st, boolean withDowntime, long now) {
 		List<Row> out = new ArrayList<>();
 		switch (id) {
+			case "time" -> {
+				line(out, "In runs", hm(st.runMs), Tone.TEXT);
+				line(out, "Downtime" + (t.runs.paused() ? " (paused)" : ""), hm(st.downtimeMs), Tone.TEXT);
+				line(out, "Counts after runs and in the hub", "stops after " + t.runs.downtimeCap() / 60_000 + " min AFK", Tone.MUTED);
+			}
 			case "profit" -> profit(st, t.mayor(now), t.unclaimed, out);
 			case "runs", "runtime", "splus" -> {
 				for (var e : st.floors.entrySet()) {
@@ -140,6 +169,7 @@ public final class Panel {
 			else rest += e.getValue().coins;
 		}
 		if (top.size() > 10) line(out, "+" + (top.size() - 10) + " more", Fmt.shortNumber(rest), Tone.GOOD);
+		if (!top.isEmpty()) line(out, "Loot", Fmt.shortNumber(st.revenue()), Tone.TEXT);
 		if (st.chests > 0) line(out, st.chests + "x Chest costs", "-" + Fmt.shortNumber(st.chestCoins), Tone.BAD);
 		if (st.keys > 0) line(out, st.keys + "x Dungeon Chest Key", "-" + Fmt.shortNumber(st.keyCoins), Tone.BAD);
 		if (st.kismets > 0) line(out, st.kismets + "x Kismet Feather", "-" + Fmt.shortNumber(st.kismetCoins), Tone.BAD);
@@ -159,22 +189,17 @@ public final class Panel {
 			return;
 		}
 		line(out, "Class Average", String.format(Locale.ROOT, "%.2f", t.classes.average()), Tone.TEXT);
-		for (DungeonClass c : DungeonClass.values()) {
-			double lvl = ClassXp.levelOf(t.classes.xp.get(c));
-			long n = r.now().plays().get(c);
-			line(out, c.label + String.format(Locale.ROOT, " %.2f", lvl), lvl >= 50 ? "done" : n + " runs", lvl >= 50 ? Tone.GOOD : c == r.now().next() ? Tone.ACCENT : Tone.TEXT);
-		}
-		if (r.now().next() == null) return;
+		for (DungeonClass c : DungeonClass.values())
+			line(out, c.label + String.format(Locale.ROOT, " %.2f", ClassXp.levelOf(t.classes.xp.get(c))), done(t, c) ? "done" : r.normal().plays().get(c) + " runs",
+					done(t, c) ? Tone.GOOD : c == t.classes.played ? Tone.ACCENT : Tone.TEXT);
+		long all = r.normal().runs();
+		if (all == 0) return;
+		line(out, "All classes", all + " runs", Tone.TEXT);
 		line(out, "XP per run (" + r.floor() + ")", Fmt.shortNumber(r.mainXp()) + ", others " + Fmt.shortNumber(r.mainXp() / 4), Tone.TEXT);
-		if (bonus(r) > 0) {
-			Mayor m = t.mayor(now);
-			String name = m.classXpFactor() > 1 ? m.name() : "XP event";
-			String left = m.classXpFactor() > 1 && r.unknown() <= 1 ? ", " + left(t.mayorUntil() - now) + " left" : "";
-			line(out, name + left, "+" + bonus(r) + "%", Tone.GOOD);
-			line(out, "Without event", r.normal().runs() + " runs", Tone.MUTED);
-		}
+		Tracker.Bonus b = t.bonus(now);
+		if (percent(b.factor()) > 0) line(out, "With " + b.name() + " +" + percent(b.factor()) + "%" + (b.until() > 0 ? ", " + left(b.until() - now) + " left" : ""), r.event().runs() + " runs", Tone.GOOD);
 		double perHour = st.perHour(st.runs(), withDowntime);
-		if (perHour > 0) line(out, "At your pace", Math.round(r.now().runs() / perHour) + "h", Tone.MUTED);
+		if (perHour > 0) line(out, "At your pace", Math.round(all / perHour) + "h", Tone.MUTED);
 	}
 
 	static String hm(long ms) {

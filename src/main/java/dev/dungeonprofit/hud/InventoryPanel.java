@@ -6,7 +6,6 @@ import dev.dungeonprofit.config.Config;
 import dev.dungeonprofit.core.Panel;
 import dev.dungeonprofit.gui.StatsScreen;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -53,14 +52,13 @@ public final class InventoryPanel {
 					}
 				}
 			});
-			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
+			OwnMouse.register(screen, e -> {
 				for (int[] b : List.copyOf(BUTTONS)) {
-					if (event.x() >= b[0] && event.x() < b[2] && event.y() >= b[1] && event.y() < b[3]) {
-						click(b[4]);
-						return false;
-					}
+					if (!Ui.inside(e.x(), e.y(), b[0], b[1], b[2], b[3])) continue;
+					click(b[4]);
+					return true;
 				}
-				return true;
+				return false;
 			});
 		});
 	}

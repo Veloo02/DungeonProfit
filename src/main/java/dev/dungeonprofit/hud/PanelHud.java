@@ -25,7 +25,7 @@ public final class PanelHud {
 	static final List<Hit> HITS = new ArrayList<>();
 	private static boolean errorLogged;
 	private static Lines lines = Lines.NONE;
-	private static Panel.Seg badge;
+	private static List<Panel.Seg> badge = List.of();
 	private static long builtAt;
 	private static Object builtFor;
 
@@ -38,7 +38,7 @@ public final class PanelHud {
 	static boolean visible() {
 		Config c = DungeonProfit.config();
 		return c != null && Minecraft.getInstance().player != null && (Simulation.active()
-				|| Panel.visible(c.onlyInDungeons, c.hideDuringRun, MenuReader.dungeonArea(), MenuReader.dungeonHub(), DungeonProfit.realTracker().runs.running()));
+				|| c.show.visible(MenuReader.dungeonArea(), MenuReader.dungeonHub(), DungeonProfit.realTracker().runs.running()));
 	}
 
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
@@ -81,7 +81,7 @@ public final class PanelHud {
 		boolean stopped = t.runs.stopped();
 		String title = (cfg.collapsed ? "▶ " : "▼ ") + (cfg.showTotal ? "Dungeons Total" : "Dungeons") + (stopped ? " (stopped)" : "");
 		String floor = t.shownFloor() == null ? "" : t.shownFloor();
-		int head = font.width(title) + (badge == null ? 0 : 6 + font.width(badge.text())) + GAP + font.width(floor);
+		int head = font.width(title) + badge.stream().mapToInt(b -> 6 + font.width(b.text())).sum() + GAP + font.width(floor);
 		int w = Math.max(MIN_W, cfg.collapsed ? head : Math.max(head, lines.width));
 		int h = cfg.collapsed ? LH : LH + 4 + lines.height();
 		Minecraft mc = Minecraft.getInstance();
@@ -95,7 +95,11 @@ public final class PanelHud {
 		g.pose().translate(x, y);
 		g.pose().scale(s, s);
 		g.text(font, title, 0, 0, stopped ? Theme.WARN : Theme.TEXT_3, true);
-		if (badge != null) g.text(font, badge.text(), font.width(title) + 6, 0, Theme.of(badge.tone()), true);
+		int bx = font.width(title) + 6;
+		for (Panel.Seg b : badge) {
+			g.text(font, b.text(), bx, 0, Theme.of(b.tone()), true);
+			bx += font.width(b.text()) + 6;
+		}
 		g.text(font, floor, w - font.width(floor), 0, Theme.TEXT_3, true);
 		if (!cfg.collapsed) {
 			g.fill(0, LH, w, LH + 1, Theme.HAIR);

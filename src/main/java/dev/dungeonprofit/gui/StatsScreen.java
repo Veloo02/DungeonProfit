@@ -140,7 +140,9 @@ public class StatsScreen extends Screen {
 		mates = tab == PLAYERS ? report.mates() : List.of();
 		hours = hours(report);
 		costs = costs(report);
-		kinds = report.kinds().stream().map(k -> new Line(k.name() + " (" + k.count() + ")", chestColor(k.name()), signed(k.profit() / k.count()), money(k.profit()))).toList();
+		kinds = new ArrayList<>();
+		for (Report.Kind k : report.kinds()) kinds.add(new Line(k.name() + " (" + k.count() + ")", chestColor(k.name()), signed(k.profit() / k.count()), money(k.profit())));
+		if (report.kismets > 0) add(kinds, "Kismet Feather (" + report.kismets + ")", "-" + coins(report.kismetCoins / report.kismets), Theme.BAD);
 		byFloor = groups(report.byFloor());
 		byClass = groups(report.byClass());
 	}
@@ -363,16 +365,23 @@ public class StatsScreen extends Screen {
 			if (hover && d.priced() && d.amount() > 1) tip.add(new Line("Each", Theme.TEXT_2, coins(d.coins() / d.amount()), Theme.TEXT));
 			if (hover && d.priced() && r.loot > 0) tip.add(new Line("Share of loot", Theme.TEXT_2, percent(d.coins() / r.loot), Theme.TEXT));
 		});
-		rows(1, x2, top, w, bottom, "CHESTS", Integer.toString(r.opened), r.chests.size(), "Nothing here yet.", (i, x, ry, end, hover) -> {
+		boolean kismets = r.kismets > 0;
+		rows(1, x2, top, w, bottom, "CHESTS · " + r.opened, kismets ? "" : "profit", r.chests.size(), "Nothing here yet.", (i, x, ry, end, hover) -> {
 			ChestEntry e = r.chests.get(i);
 			g.text(font, Fmt.age(now - e.at), x, ry, Theme.TEXT_3, true);
 			g.text(font, text(e.floor), x + 26, ry, Theme.TEXT_2, true);
 			g.text(font, text(e.type), x + 46, ry, chestColor(e.type), true);
-			String tags = (e.rerolled ? " · rerolled" : "") + (e.key ? " · key" : "") + (e.opened ? "" : ", not opened");
-			g.text(font, tags, x + 46 + font.width(text(e.type)), ry, Theme.TEXT_3, true);
-			Ui.right(g, font, signed(e.profit()) + (e.complete() ? "" : " ?"), end, ry, money(e.profit()));
+			String tags = !e.opened ? " · not opened" : (e.rerolled ? " · rerolled" : "") + (e.key ? " · key" : "");
+			int tx = x + 46 + font.width(text(e.type));
+			g.text(font, Ui.cut(font, tags, end - 84 - tx), tx, ry, Theme.TEXT_3, true);
+			if (e.kismetCost > 0) Ui.right(g, font, "-" + coins(e.kismetCost), end - 50, ry, Theme.BAD);
+			if (e.opened) Ui.right(g, font, signed(e.ownProfit()) + (e.complete() ? "" : " ?"), end, ry, money(e.ownProfit()));
 			if (hover) chestTip(e);
 		});
+		if (kismets) {
+			Ui.right(g, font, "kismet", x2 + w - PAD - 50, top + 5, Theme.TEXT_3);
+			Ui.right(g, font, "chest", x2 + w - PAD, top + 5, Theme.TEXT_3);
+		}
 	}
 
 	private void chestTip(ChestEntry e) {
@@ -381,6 +390,7 @@ public class StatsScreen extends Screen {
 		if (e.opened) tip.add(new Line("Chest", Theme.TEXT_2, "-" + coins(e.coins), Theme.BAD));
 		if (e.key) tip.add(new Line("Dungeon Chest Key", Theme.TEXT_2, "-" + coins(e.keyCost), Theme.BAD));
 		if (e.kismetCost > 0 || e.kismetUnpriced) tip.add(new Line("Kismet Feather", Theme.TEXT_2, "-" + coins(e.kismetCost), Theme.BAD));
+		if (e.opened) tip.add(new Line("Profit", Theme.TEXT_2, signed(e.profit()) + (e.complete() ? "" : " ?"), money(e.profit())));
 	}
 
 	private static String percent(double v) {

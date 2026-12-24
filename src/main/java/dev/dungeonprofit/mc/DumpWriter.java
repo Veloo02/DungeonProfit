@@ -82,17 +82,15 @@ public final class DumpWriter {
 		StringBuilder b = new StringBuilder("DungeonProfit Dump ").append(LocalDateTime.now()).append("  version ").append(DungeonProfitClient.modVersion()).append('\n');
 		b.append("\n== State ==\nfloor=").append(t.runs.floor()).append(" running=").append(t.runs.running()).append(" stopped=").append(t.runs.stopped())
 				.append("\nmayor=").append(t.mayor(now)).append(" until=").append(java.time.Instant.ofEpochMilli(t.mayorUntil()))
-				.append("\nrtca=").append(t.rtca(now)).append("\nprices=").append(DungeonProfit.PRICES.known()).append(' ').append(DungeonProfit.PRICES.lastError())
+				.append("\nbonus=").append(t.bonus(now)).append("\nrtca=").append(t.rtca(now)).append("\nprices=").append(DungeonProfit.PRICES.known()).append(' ').append(DungeonProfit.PRICES.lastError())
 				.append(" BIN=").append(DungeonProfit.PRICES.binSourceUsed()).append('\n');
+		b.append("\n== Settings ==\n").append(ConfigManager.GSON.toJson(DungeonProfit.config())).append('\n');
 		b.append("\n== Session ==\n").append(ConfigManager.GSON.toJson(t.session)).append("\n\n== Classes ==\n").append(ConfigManager.GSON.toJson(t.classes))
 				.append("\n\n== XP samples ==\n").append(ConfigManager.GSON.toJson(t.rates)).append('\n');
 		b.append("\n== Sidebar ==\n");
 		for (String l : SidebarReader.rawLines(mc)) b.append(l).append('\n');
 		b.append("\n== Tab list ==\n");
-		if (mc.getConnection() != null) for (var p : mc.getConnection().getListedOnlinePlayers()) {
-			Component n = p.getTabListDisplayName();
-			if (n != null) b.append(Texts.legacy(n)).append('\n');
-		}
+		for (Component l : TabReader.lines(mc)) b.append(Texts.legacy(l)).append('\n');
 		SEEN.forEach((title, body) -> b.append("\n== Menu: ").append(title).append(" ==\n").append(body));
 		b.append("\n== Chat ==\n");
 		for (String l : LINES) b.append(l).append('\n');

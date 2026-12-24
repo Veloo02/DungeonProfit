@@ -17,6 +17,14 @@ public final class Ui {
 		g.fill(x2 - 1, y1 + 1, x2, y2 - 1, line);
 	}
 
+	/** Nur der Rahmen, 1 px. */
+	public static void frame(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {
+		g.fill(x1, y1, x2, y1 + 1, color);
+		g.fill(x1, y2 - 1, x2, y2, color);
+		g.fill(x1, y1 + 1, x1 + 1, y2 - 1, color);
+		g.fill(x2 - 1, y1 + 1, x2, y2 - 1, color);
+	}
+
 	/** Rechtsbündig bis {@code right}. */
 	public static void right(GuiGraphicsExtractor g, Font font, String s, int right, int y, int color) {
 		g.text(font, s, right - font.width(s), y, color, true);

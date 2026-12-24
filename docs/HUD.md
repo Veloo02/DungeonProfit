@@ -6,7 +6,9 @@ Screenshots aus dem Dev-Client mit Simulationsdaten (oben: Derpy-Event und Profi
 
 - Wunsch des Nutzers: Zeilen Time, Run Time, Runs, S+, Profit, RTCA; **Design wie der Blaze-Tracker**.
 - Farben aus BlazeUtils `hud/Theme` (`hud/Theme.java`): Label #B4B4BC, Wert #F4F4F5, Zusätze #7C7C86, gut #4ADE80, schlecht #F87171, Gold (PB, Paul) #FACC15, Akzent (RTCA-Klasse) #FF6A1A, Haarlinie Weiß 14 %.
-- Titelzeile: `▼ Dungeons`, Event-Marke, rechts der Floor. Klick klappt zu (nur im Inventar).
+- Zeilen: `Time 50m (5:12 DT)`, `Run Time AVG 4:31 PB <3:55`, `Runs 10 (13.3/h)`, `S+ 90% (9/10)`, `Profit`, `RTCA H 56 (1900)` (gespielte Klasse, ihre Runs, alle Runs).
+- Sichtbar laut `Show panel`: `After runs + hub` (Standard), `Dungeons + hub` (auch im Run) oder `Everywhere`. Bis 0.3.7 waren das zwei Schalter; wer einen davon ausschaltete, sah das Panel im Run trotzdem nicht.
+- Titelzeile: `▼ Dungeons`, Event-Marken, rechts der Floor. Klick klappt zu (nur im Inventar).
 - Knöpfe Stop/Resume, Reset (zweimal), Total/Session nur im Inventar.
 - `<` vor der PB = nur eine Obergrenze: Hypixel meldete für die schnellste Zeit seit der Installation keinen `(NEW RECORD!)`, die echte Bestzeit ist also schneller. `/dgp pb M7 3:58` trägt sie ein, der nächste Rekord setzt sie von selbst.
 - `?` hinter dem Profit = ein Drop hat keinen Preis, `~` vor RTCA = Schätzung.
@@ -30,5 +32,9 @@ Beispieldaten aus `/dgp sim`. Regeln:
 - Balken hinter den Drops = Anteil am Loot. Diagramm = Abstand zum Median, oben langsamer (grau), unten schneller (grün), Bestzeit golden.
 - `gui/StatsScreen` zeichnet nur, gerechnet wird in `core/log/Report` (einmal pro Sekunde).
 
+## Healer-Alarm
+`Name is low` groß im oberen Fünftel, darunter das Leben. Nur als Healer im Dungeon, Schalter `Healer low HP alert`. Regeln: `docs/SIGNALE.md`.
+
 ## Gewinn je Truhe bei Croesus
+Direkt im geöffneten Menü verschiebbar: ziehen, Mausrad = Größe, Rechtsklick = wieder automatisch neben dem Menü. Gespeichert wird der Abstand zur Bildschirmmitte (`core/Spot`), so bleibt der Abstand zum Menü auch bei anderer Fenster- oder GUI-Größe.
 ![Croesus](screenshot-croesus.png)

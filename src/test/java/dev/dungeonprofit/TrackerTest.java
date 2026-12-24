@@ -41,6 +41,16 @@ class TrackerTest {
 		for (DungeonClass c : DungeonClass.values()) t.classes.set(c, ClassXp.xpAt(c == DungeonClass.HEALER ? healer : 50), true);
 	}
 
+	String badge() {
+		return Panel.badge(t, now).stream().map(Panel.Seg::text).collect(Collectors.joining(" | "));
+	}
+
+	/** Wert der Hover-Zeile mit dieser Beschriftung oder null. */
+	String hover(String id, String label) {
+		return Panel.tooltip(id, t, t.session, true, now).stream().filter(r -> r.label().equals(label)).findFirst()
+				.map(r -> r.value().stream().map(Panel.Seg::text).collect(Collectors.joining())).orElse(null);
+	}
+
 	String row(String id) {
 		return Panel.rows(t, t.session, true, now).stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow()
 				.value().stream().map(Panel.Seg::text).collect(Collectors.joining());
@@ -68,23 +78,26 @@ class TrackerTest {
 		t.records.set("M7", 238_000);
 		assertEquals("AVG 4:40 PB 3:58", row("runtime"));
 		assertEquals("100% (6/6)", row("splus"));
-		assertEquals("32m (5m DT)", row("time"));
+		assertEquals("32m (5:00 DT)", row("time"));
+		assertEquals("27m", hover("time", "In runs")); // 27:59, der allererste Tick zählt nicht
 		// 116,25 Mio. − 6 × 350k = 114,15 Mio. → 327
 		assertEquals("H 327", row("rtca"));
-		assertNull(Panel.badge(t, now));
+		assertEquals("", badge());
 		assertTrue(t.classes.average() < 50);
 	}
 
+	/** Die Zeile zeigt immer die Zahl ohne Event (es dauert keine hundert Runs), der Hover auch die mit. */
 	@Test
-	void derpyShrinksRtcaAndEndsWithTerm() {
+	void derpyIsOnlyInBadgeAndHover() {
 		levels(49);
 		for (int i = 0; i < 6; i++) run(350_000);
 		t.setMayor(DERPY, now + 3_600_000);
-		assertEquals("H 218 (+50%)", row("rtca"));
-		assertEquals("XP +50%", Panel.badge(t, now).text());
-		assertTrue(Panel.tooltip("rtca", t, t.session, true, now).stream().anyMatch(r -> r.label().equals("Without event") && r.value().getFirst().text().equals("327 runs")));
+		assertEquals("H 327", row("rtca"));
+		assertEquals("XP +50%", badge());
+		assertEquals("218 runs", hover("rtca", "With Derpy +50%, 1h left"));
 		now += 3_600_001;
 		assertEquals("H 327", row("rtca"));
+		assertEquals("", badge());
 	}
 
 	@Test
@@ -93,9 +106,133 @@ class TrackerTest {
 		for (int i = 0; i < 6; i++) run(350_000);
 		run(525_000);
 		run(525_000);
-		assertTrue(row("rtca").endsWith("(+50%)"), row("rtca"));
+		assertEquals("XP +50%", badge());
+		assertNotNull(hover("rtca", "With XP event +50%"));
 		run(350_000);
-		assertFalse(row("rtca").contains("%"));
+		assertEquals("", badge());
+	}
+
+	static final String HOLIDAYS = "HOLIDAYS! Temporarily earn 50% more skill AND dungeon experience!", WELCOME = "Welcome to Hypixel SkyBlock!";
+
+	/** Fehlende XP so, dass NoammAddons bei 408k pro Run seine Zahlen vom 23.12.2026 zeigt: 1900 (Arch 507 | Bers 657 | Heal 56 | Mage 680). */
+	void userLevels() {
+		int[] plays = {507, 657, 56, 680, 0};
+		for (DungeonClass c : DungeonClass.values()) {
+			int n = plays[c.ordinal()];
+			t.classes.set(c, ClassXp.LEVEL_50 - (n == 0 ? 0 : 408_000 * (n + (1900 - n) / 4.0)), true);
+		}
+	}
+
+	/** Gemeldet am 23.12.2026: „M 1251“, richtig wäre Healer und rund 1900. Das Event lief schon beim ersten Run. */
+	@Test
+	void userCaseHealerDuringHolidayEvent() {
+		for (int i = 0; i < 10; i++) run(620_000);
+		userLevels();
+		assertEquals("H ~55 (1877)", row("rtca")); // Normalwert nur geschätzt
+		assertEquals("XP +50%", badge());
+		chat(WELCOME);
+		chat(HOLIDAYS); // nach dem nächsten Betreten steht das Event fest
+		assertEquals("XP +50%", badge());
+		assertEquals("1252 runs", hover("rtca", "With Holidays +50%"));
+		assertEquals("673 runs", hover("rtca", String.format(java.util.Locale.ROOT, "Mage %.2f", ClassXp.levelOf(t.classes.xp.get(DungeonClass.MAGE)))));
+		assertEquals("1877 runs", hover("rtca", "All classes"));
+	}
+
+	/** Mit der Ansage von Anfang an ist die Zahl genau. */
+	@Test
+	void announcedEventFromTheStart() {
+		chat(WELCOME);
+		chat(HOLIDAYS);
+		for (int i = 0; i < 3; i++) run(612_000);
+		userLevels();
+		assertEquals("H 56 (1900)", row("rtca"));
+		assertEquals("1268 runs", hover("rtca", "With Holidays +50%"));
+		// Event endet, während der Spieler online bleibt: der erste normale Run räumt die Ansage weg
+		run(408_000);
+		assertEquals("", badge());
+		assertNull(hover("rtca", "With Holidays +50%"));
+		run(408_000);
+		assertEquals(408_000, t.rates.main("M7", DungeonClass.HEALER), 1);
+	}
+
+	/** Beim nächsten Betreten fehlt die Zeile: Event vorbei. */
+	@Test
+	void joinWithoutNoticeEndsEvent() {
+		levels(49);
+		run(350_000);
+		chat(HOLIDAYS);
+		now += 1000;
+		chat(WELCOME); // Reihenfolge egal
+		assertEquals("XP +50%", badge());
+		now += 3_600_000;
+		chat(WELCOME);
+		assertEquals("", badge());
+	}
+
+	@Test
+	void onlyHypixelAnnouncesEvents() {
+		levels(49);
+		run(350_000);
+		for (String l : List.of("[312] [MVP+] Someone: HOLIDAYS! Temporarily earn 50% more skill AND dungeon experience!",
+				"Party > Someone: Temporarily earn 50% more skill AND dungeon experience!", "Gain +20% more Dungeons class experience.",
+				"HOLIDAYS! Temporarily earn 30% more skill experience!")) {
+			chat(l);
+			assertEquals("", badge(), l);
+		}
+		chat("Temporarily earn 20% more skill and dungeon experience!");
+		assertEquals("XP +20%", badge());
+	}
+
+	/** Die Klasse steht schon im Run in der Tab-Liste und bleibt danach gemerkt, je Profil. */
+	@Test
+	void playedClassFromTabList() {
+		for (DungeonClass c : DungeonClass.values()) t.classes.set(c, ClassXp.xpAt(48), true);
+		t.rates.addRun("M7", List.of(new RunLines.Xp(DungeonClass.MAGE, 350_000, false)), true, 1, 0);
+		t.rtcaFloor = "M7";
+		assertEquals("1495", row("rtca")); // noch keine Klasse gesehen
+		t.onOwnClass(ClassMenuParser.parse("Healer 48", List.of()));
+		assertEquals("H 299 (1495)", row("rtca"));
+		chat("You have selected the Tank Dungeon Class!");
+		assertEquals("T 299 (1495)", row("rtca"));
+		t.classes.set(DungeonClass.TANK, ClassXp.xpAt(50), true);
+		assertEquals("T done (1368)", row("rtca"));
+		var gson = new com.google.gson.Gson();
+		assertEquals(DungeonClass.TANK, gson.fromJson(gson.toJson(t.classes), ClassBook.class).played);
+	}
+
+	/** Nach dem Update kennt die Mod die Klasse aus den schon gespeicherten Runs. */
+	@Test
+	void playedClassFromSavedRuns() {
+		run(350_000);
+		var again = new Tracker(t.session, t.total, null, null, null, new Valuer(k -> Quote.NONE));
+		assertEquals(DungeonClass.HEALER, again.classes.played);
+	}
+
+	/** Zeit im Hub gehört zur neuen Session, nicht zu der von gestern. */
+	@Test
+	void hubStartsNewSessionAfterLongBreak() {
+		run(350_000);
+		long before = t.session.totalMs();
+		var old = t.session;
+		now += 5 * 3_600_000;
+		t.onArea(true, false, now); // nur eingeloggt, noch nichts getan
+		assertSame(old, t.session);
+		t.onArea(true, true, now);
+		assertNotSame(old, t.session);
+		assertEquals(now, t.session.startedMs);
+		for (int i = 0; i < 65; i++) t.tick(now += 1000);
+		assertEquals("1m (1:04 DT)", row("time")); // der erste Tick nach der Pause zählt nicht
+		assertEquals(before, old.totalMs());
+		// nur im Hub gestanden, nichts gespielt: nächstes Mal wieder bei null
+		now += 5 * 3_600_000;
+		t.onArea(true, true, now);
+		assertEquals(0, t.session.totalMs());
+		// Party Finder: Uhr läuft weiter, auch ohne Bewegung
+		for (int i = 0; i < 9; i++) {
+			chat("Party Finder > Someone joined the dungeon group! (Healer Level 45)");
+			for (int k = 0; k < 300; k++) t.tick(now += 1000);
+		}
+		assertEquals(45 * 60, Math.round(t.session.downtimeMs / 1000.0), 1);
 	}
 
 	@Test
@@ -185,7 +322,9 @@ class TrackerTest {
 	@Test
 	void paulBadge() {
 		t.setMayor(PAUL, now + 1000);
-		assertEquals("Paul", Panel.badge(t, now).text());
+		assertEquals("Paul", badge());
+		chat(HOLIDAYS); // beides zugleich, wie im Dezember 2026
+		assertEquals("XP +50% | Paul", badge());
 	}
 
 	@Test
@@ -240,24 +379,61 @@ class TrackerTest {
 		assertEquals(Panel.Tone.BAD, Panel.tooltip("profit", t, t.session, true, now).getFirst().value().getFirst().tone());
 	}
 
+	/** Der Hover rechnet vor: Loot − Truhen − Kismets = Profit. */
 	@Test
-	void panelOnlyBetweenRunsAndInHub() {
-		assertFalse(Panel.visible(true, true, true, false, true)); // im Run
-		assertTrue(Panel.visible(true, true, true, false, false)); // nach dem Run, noch im Dungeon
-		assertTrue(Panel.visible(true, true, true, true, false)); // Dungeon Hub
-		assertTrue(Panel.visible(true, true, true, true, true)); // Run verlassen, im Hub
-		assertFalse(Panel.visible(true, true, false, false, false)); // andere Insel
-		assertTrue(Panel.visible(true, false, true, false, true)); // Schalter aus: auch im Run
-		assertFalse(Panel.visible(false, true, false, false, true));
+	void profitHoverAddsUp() {
+		t.session.addDrop("Recombobulator 3000", 1, 9_820_000);
+		t.session.addDrop("Wither Essence", 799, 1_530_000);
+		t.session.chests = 10;
+		t.session.chestCoins = 12_400_000;
+		for (int i = 0; i < 9; i++) t.session.addKismet(1_480_000);
+		assertEquals("11.35M", hover("profit", "Loot"));
+		assertEquals("-12.4M", hover("profit", "10x Chest costs"));
+		assertEquals("-13.32M", hover("profit", "9x Kismet Feather"));
+		assertEquals("-14.37M (–/h)", row("profit"));
+	}
+
+	@Test
+	void panelVisibility() {
+		for (Panel.Show s : Panel.Show.values()) {
+			assertEquals(s != Panel.Show.AFTER_RUNS, s.visible(true, false, true), s + " im Run");
+			assertTrue(s.visible(true, false, false), s + " nach dem Run, noch im Dungeon");
+			assertTrue(s.visible(true, true, false), s + " im Dungeon Hub");
+			assertTrue(s.visible(true, true, true), s + " Run verlassen, im Hub");
+			assertEquals(s == Panel.Show.ALWAYS, s.visible(false, false, false), s + " andere Insel");
+			assertEquals(s == Panel.Show.ALWAYS, s.visible(false, false, true), s + " Run verlassen, andere Insel");
+		}
+	}
+
+	/**
+	 * Gemeldet am 23.12.2026: „Only in dungeons + hub“ ausgeschaltet, im Run trotzdem kein Panel, weil ein zweiter Schalter
+	 * („Hide during runs“) noch an war. Jetzt ist es eine Einstellung; die beiden alten Schalter werden einmal übernommen.
+	 */
+	@Test
+	void oldVisibilitySwitchesAreTakenOver() {
+		var gson = new com.google.gson.Gson();
+		java.util.function.Function<String, Panel.Show> load = json -> {
+			var c = gson.fromJson(json, dev.dungeonprofit.config.Config.class);
+			c.fill();
+			assertFalse(gson.toJson(c).contains("hideDuringRun"));
+			return c.show;
+		};
+		assertEquals(Panel.Show.AFTER_RUNS, load.apply("{}"));
+		assertEquals(Panel.Show.AFTER_RUNS, load.apply("{\"onlyInDungeons\":true,\"hideDuringRun\":true}"));
+		assertEquals(Panel.Show.ALWAYS, load.apply("{\"onlyInDungeons\":false,\"hideDuringRun\":true}"));
+		assertEquals(Panel.Show.ALWAYS, load.apply("{\"onlyInDungeons\":false,\"hideDuringRun\":false}"));
+		assertEquals(Panel.Show.DUNGEONS, load.apply("{\"onlyInDungeons\":true,\"hideDuringRun\":false}"));
+		assertEquals(Panel.Show.DUNGEONS, load.apply("{\"show\":\"DUNGEONS\"}"));
+		assertEquals(Panel.Show.AFTER_RUNS, load.apply("{\"show\":\"???\"}"));
 	}
 
 	@Test
 	void chestLimitBadge() {
 		t.setMayor(PAUL, now + 1000);
 		t.unclaimed = 54;
-		assertEquals("Paul", Panel.badge(t, now).text());
+		assertEquals("Paul", badge());
 		t.unclaimed = 55;
-		assertEquals("55/60 chests", Panel.badge(t, now).text());
+		assertEquals("55/60 chests", badge());
 	}
 
 	/** Neue Session, erster Run scheitert auf M5: das Panel bleibt beim zuletzt geschafften Floor. */

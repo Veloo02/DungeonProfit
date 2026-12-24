@@ -1,5 +1,6 @@
 package dev.dungeonprofit.core.text;
 
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -21,6 +22,21 @@ public final class Text {
 	public static String stripFormatting(String raw) {
 		if (raw == null) return "";
 		return FORMAT_CODES.matcher(raw).replaceAll("");
+	}
+
+	/** Farbe des Zeichens an Stelle {@code index} von {@link #stripFormatting}: 0–9, a–f, „#“ = Hex-Farbe, „r“ = keine. */
+	public static char colorAt(String raw, int index) {
+		char color = 'r';
+		int end = 0, seen = 0;
+		Matcher m = FORMAT_CODES.matcher(raw);
+		while (m.find()) {
+			seen += m.start() - end;
+			if (seen > index) break;
+			end = m.end();
+			char c = Character.toLowerCase(raw.charAt(m.start() + 1));
+			if ("0123456789abcdef#r".indexOf(c) >= 0) color = c;
+		}
+		return color;
 	}
 
 	/**

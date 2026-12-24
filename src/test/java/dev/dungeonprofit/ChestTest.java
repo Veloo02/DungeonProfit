@@ -257,6 +257,32 @@ class ChestTest {
 		assertEquals(20_000_000 - 400_000 - 55_200 - 800_000, v.afterAuctionFees(20_000_000), 0.01);
 	}
 
+	/** Bild des Nutzers vom 24.12.2026: dieselbe Bedrock-Truhe zeigt Skyblocker mit -444,347 und wir mit -463.9k. Es fehlt genau die Steuer. */
+	@Test
+	void sameChestAsSkyblocker() {
+		Valuer v = new Valuer(k -> new Quote(2_000_000, 1_955_653, 2_000_000, Double.NaN, Double.NaN));
+		List<ChestOffer> menu = List.of(offer("Bedrock", "2,400,000 Coins", "Precursor Gear"));
+		assertEquals(-463_903.53, ChestProfit.of(menu, v).getFirst().profit(), 0.01);
+		v.fees = false;
+		assertEquals(-444_347, ChestProfit.of(menu, v).getFirst().profit(), 0.01);
+		Valuer bin = new Valuer(k -> new Quote(Double.NaN, Double.NaN, Double.NaN, 400_000_000, Double.NaN));
+		bin.fees = false;
+		assertEquals(400_000_000, bin.income("x"));
+	}
+
+	/** Loot zum niedrigen und Kismet zum hohen Preis machte jede Rechnung doppelt schlecht. */
+	@Test
+	void kismetHasTheSamePriceTypeAsTheLoot() {
+		Valuer v = new Valuer(k -> new Quote(1_503_000, 1_480_000, 1_503_000, Double.NaN, Double.NaN));
+		assertEquals(1_480_000, v.cost("KISMET_FEATHER"));
+		v.sellOffer = true;
+		assertEquals(1_503_000, v.cost("KISMET_FEATHER"));
+		// ohne Kauforder ist es nicht umsonst
+		assertEquals(1_503_000, new Valuer(k -> new Quote(1_503_000, 0, 1_503_000, Double.NaN, Double.NaN)).cost("KISMET_FEATHER"));
+		assertEquals(1_600_000, new Valuer(k -> new Quote(Double.NaN, Double.NaN, Double.NaN, 1_600_000, Double.NaN)).cost("KISMET_FEATHER"));
+		assertEquals(0, new Valuer(k -> Quote.NONE).cost("KISMET_FEATHER"));
+	}
+
 	/** Truhenpreis und Key gehen immer ab, auch wenn kein Item einen Preis hat. */
 	@Test
 	void chestPriceIsAlwaysSubtracted() {

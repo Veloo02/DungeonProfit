@@ -8,8 +8,8 @@ import java.util.Map;
  * auf Level 50 kommt und Σ x[c] ≤ N gilt. Exakt per Binärsuche. Annahme: Party mit allen fünf Klassen.
  */
 public final class RtcaCalc {
-	/** @param runs insgesamt nötige Runs, @param plays davon je Klasse selbst gespielt, @param next Klasse mit den meisten nötigen Runs (null = fertig) */
-	public record Result(long runs, Map<DungeonClass, Long> plays, DungeonClass next) {
+	/** @param runs insgesamt nötige Runs (0 = fertig), @param plays davon je Klasse selbst gespielt, zusammen {@code runs} */
+	public record Result(long runs, Map<DungeonClass, Long> plays) {
 	}
 
 	/** XP pro Run: selbst gespielt / als Team Bonus. */
@@ -20,7 +20,7 @@ public final class RtcaCalc {
 	}
 
 	/** @return null, wenn eine Klasse ohne XP-Stand oder brauchbare Rate ist */
-	public static Result calc(Map<DungeonClass, Double> xp, Map<DungeonClass, Rate> rates, DungeonClass tieBreak) {
+	public static Result calc(Map<DungeonClass, Double> xp, Map<DungeonClass, Rate> rates) {
 		Map<DungeonClass, Double> need = new EnumMap<>(DungeonClass.class);
 		boolean done = true;
 		for (DungeonClass c : DungeonClass.values()) {
@@ -36,7 +36,7 @@ public final class RtcaCalc {
 		if (done) {
 			Map<DungeonClass, Long> zero = new EnumMap<>(DungeonClass.class);
 			for (DungeonClass c : DungeonClass.values()) zero.put(c, 0L);
-			return new Result(0, zero, null);
+			return new Result(0, zero);
 		}
 		long lo = 0, hi = 1;
 		while (total(plays(hi, need, rates)) > hi) hi *= 2;
@@ -46,12 +46,10 @@ public final class RtcaCalc {
 			else lo = mid + 1;
 		}
 		Map<DungeonClass, Long> plays = plays(lo, need, rates);
-		DungeonClass next = null;
-		for (DungeonClass c : DungeonClass.values()) {
-			if (need.get(c) <= 0) continue;
-			if (next == null || plays.get(c) > plays.get(next) || plays.get(c).equals(plays.get(next)) && c == tieBreak) next = c;
-		}
-		return new Result(lo, plays, next);
+		// durch das Aufrunden bleiben ein paar Runs übrig: die spielt man mit der Klasse, die am meisten braucht
+		DungeonClass most = java.util.Collections.max(plays.entrySet(), Map.Entry.comparingByValue()).getKey();
+		plays.merge(most, lo - total(plays), Long::sum);
+		return new Result(lo, plays);
 	}
 
 	private static Map<DungeonClass, Long> plays(long n, Map<DungeonClass, Double> need, Map<DungeonClass, Rate> rates) {

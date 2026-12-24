@@ -4,7 +4,9 @@ import dev.dungeonprofit.core.chest.ChestOffer;
 import dev.dungeonprofit.core.chest.ChestTracker;
 import dev.dungeonprofit.core.chest.Valuer;
 import dev.dungeonprofit.core.event.Mayor;
+import dev.dungeonprofit.core.event.XpNotice;
 import dev.dungeonprofit.core.rtca.ClassBook;
+import dev.dungeonprofit.core.rtca.ClassMenuParser;
 import dev.dungeonprofit.core.rtca.DungeonClass;
 import dev.dungeonprofit.core.rtca.RtcaCalc;
 import dev.dungeonprofit.core.rtca.XpRates;
@@ -13,12 +15,25 @@ import dev.dungeonprofit.core.run.Run;
 import dev.dungeonprofit.core.run.RunLines;
 import dev.dungeonprofit.core.run.RunTracker;
 import dev.dungeonprofit.core.run.Stats;
+import dev.dungeonprofit.core.text.Patterns;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Verbindet alles: Chat/Menü/Ticks hinein, Zahlen für das Panel heraus. Nur im Client-Thread benutzen. */
 public final class Tracker {
-	/** @param bonus Faktor aller aktiven XP-Boni, @param unknown davon unbekannter Anteil (nur gemessen) */
-	public record Rtca(RtcaCalc.Result now, RtcaCalc.Result normal, double bonus, double unknown, double mainXp, String floor, boolean estimated) {
+	/**
+	 * @param normal ohne Event, @param event als bliebe das laufende bis zum Schluss
+	 * @param mainXp XP pro Run als gespielte Klasse ohne Event, @param estimated Klassen-Level oder XP pro Run sind nur geschätzt
+	 */
+	public record Rtca(RtcaCalc.Result normal, RtcaCalc.Result event, double mainXp, String floor, boolean estimated) {
 	}
+
+	/** Laufender Bonus auf Klassen-XP. @param factor 1 = keiner, @param until Ende in ms, 0 = unbekannt */
+	public record Bonus(String name, double factor, long until) {
+	}
+
+	private static final Pattern SELECTED = Patterns.of("chat.class", "^You have selected the (\\w+) Dungeon Class!$");
 
 	public Stats session, total;
 	/** je SkyBlock-Profil, siehe {@link #setProfile} */
@@ -36,7 +51,8 @@ public final class Tracker {
 	public final RunTracker runs;
 	private Mayor mayor = Mayor.NONE;
 	private long mayorUntil;
-	private DungeonClass lastPlayed;
+	public final XpNotice notice = new XpNotice();
+	public final HealerAlert alert = new HealerAlert();
 	/** null = zuletzt geschaffter Floor */
 	public String rtcaFloor;
 	public long newSessionMs = 60 * 60_000;
@@ -51,9 +67,7 @@ public final class Tracker {
 		this.session = session != null ? session : new Stats();
 		this.session.log = true;
 		this.total = total != null ? total : new Stats();
-		this.records = records != null ? records : new Records();
-		this.classes = classes != null ? classes : new ClassBook();
-		this.rates = rates != null ? rates : new XpRates();
+		use(records, classes, rates);
 		this.valuer = valuer;
 		this.chests = new ChestTracker(valuer);
 		this.chests.floor = this::chestFloor;
@@ -67,11 +81,16 @@ public final class Tracker {
 
 	/** Profilwechsel: Klassen, Bestzeiten und XP-Messung austauschen (null = leer). */
 	public void setProfile(Records r, ClassBook c, XpRates x) {
+		use(r, c, x);
+		unclaimed = -1;
+	}
+
+	private void use(Records r, ClassBook c, XpRates x) {
 		records = r != null ? r : new Records();
 		classes = c != null ? c : new ClassBook();
-		rates = x != null ? x : new XpRates();
-		lastPlayed = null;
-		unclaimed = -1;
+		rates = (x != null ? x : new XpRates()).repair();
+		// Datei von vor 0.4.0: die Klasse steht erst in den letzten Runs
+		if (classes.played == null) session.runLog.stream().map(e -> e.played).filter(java.util.Objects::nonNull).reduce((a, b) -> b).ifPresent(p -> classes.played = p);
 	}
 
 	public void setMayor(Mayor m, long until) {
@@ -88,9 +107,32 @@ public final class Tracker {
 		return mayorUntil;
 	}
 
+	/** Bekannter Faktor auf Klassen-XP: Bürgermeister und Ansage im Chat, 1 = keiner. */
+	private double knownBonus(long at) {
+		return mayor(at).classXpFactor() * notice.factor();
+	}
+
+	public Bonus bonus(long at) {
+		Mayor m = mayor(at);
+		boolean term = m.classXpFactor() != 1, event = notice.factor() != 1;
+		String name = term && event ? m.name() + " + " + notice.name() : term ? m.name() : event ? notice.name() : "XP event";
+		return new Bonus(name, rates.factor(knownBonus(at)), term && !event ? mayorUntil : 0);
+	}
+
+	/** Eigene Klasse aus der Tab-Liste, dort nur mit ganzem Level. */
+	public void onOwnClass(ClassMenuParser.Reading r) {
+		classes.read(r);
+		classes.played = r.clazz();
+	}
+
 	/** @param raw Zeile mit Farbcodes, @param clean dieselbe nach Text.clean */
 	public void onChat(String raw, String clean, long at) {
 		now = at;
+		notice.onChat(clean, at);
+		alert.onChat(clean, at);
+		if (clean.startsWith("Party Finder > ")) runs.onActivity();
+		Matcher m = SELECTED.matcher(clean);
+		if (m.matches() && DungeonClass.of(m.group(1)) != null) classes.played = DungeonClass.of(m.group(1));
 		// auch am Ende: nach einem Neustart mitten im Run fehlt der Anfang
 		if (RunLines.start(clean) || RunLines.score(clean) != null) activity(at);
 		runs.onChat(clean, at);
@@ -98,6 +140,13 @@ public final class Tracker {
 			activity(at);
 			unsaved = true;
 		}
+	}
+
+	/** Zweimal pro Sekunde. @param here im Dungeon oder Dungeon Hub, @param active Spieler bewegt sich oder benutzt ein Menü */
+	public void onArea(boolean here, boolean active, long at) {
+		if (here && active && !runs.stopped()) activity(at);
+		runs.onArea(here);
+		if (active) runs.onActivity();
 	}
 
 	public void onChestMenu(ChestOffer offer, Boolean rerolled, long at) {
@@ -128,6 +177,7 @@ public final class Tracker {
 	}
 
 	public void onWorldChange(long at) {
+		alert.reset();
 		runs.onWorldChange(at);
 		otherRun();
 	}
@@ -147,7 +197,7 @@ public final class Tracker {
 	/** Dungeon-Aktivität; nach langer Pause beginnt vorher eine neue Session. */
 	private void activity(long at) {
 		boolean pause = newSessionMs > 0 && session.lastActivityMs > 0 && at - session.lastActivityMs > newSessionMs;
-		if (pause && !session.isEmpty()) resetSession();
+		if (pause) resetSession();
 		if (pause || session.startedMs == 0) session.startedMs = at;
 		session.lastActivityMs = at;
 	}
@@ -175,10 +225,12 @@ public final class Tracker {
 		}
 		if (r.completed && unclaimed >= 0) unclaimed++; // bis die Tab-Liste im Hub den echten Wert zeigt
 		records.add(r);
-		if (r.played != null) lastPlayed = r.played;
-		double known = mayor(now).classXpFactor();
+		if (r.played != null) classes.played = r.played;
 		r.xp.values().forEach(x -> classes.gain(x.clazz(), x.amount()));
-		if (r.completed) rates.addRun(r.floor, r.xp.values(), r.sPlus(), known, now);
+		if (!r.completed) return;
+		// zu Ende gegangen, während der Spieler auf SkyBlock war: dann kommt keine neue Ansage
+		if (notice.factor() != 1 && rates.without(knownBonus(now), r.floor, r.xp.values(), r.sPlus())) notice.clear();
+		rates.addRun(r.floor, r.xp.values(), r.sPlus(), knownBonus(now), now);
 	}
 
 	public String shownFloor() {
@@ -197,13 +249,10 @@ public final class Tracker {
 	public Rtca rtca(long at) {
 		String floor = rtcaFloor != null ? rtcaFloor : shownFloor();
 		if (floor == null || !classes.complete()) return null;
-		double known = mayor(at).classXpFactor();
-		double factor = rates.factor(known);
-		RtcaCalc.Result with = RtcaCalc.calc(classes.xp, rates.rates(floor, factor), lastPlayed);
-		RtcaCalc.Result normal = RtcaCalc.calc(classes.xp, rates.rates(floor, 1), lastPlayed);
-		if (with == null || normal == null) return null;
+		RtcaCalc.Result normal = RtcaCalc.calc(classes.xp, rates.rates(floor, 1)), event = RtcaCalc.calc(classes.xp, rates.rates(floor, bonus(at).factor()));
+		if (normal == null || event == null) return null;
 		double main = 0;
-		for (DungeonClass c : DungeonClass.values()) main += rates.main(floor, c) * factor / DungeonClass.values().length;
-		return new Rtca(with, normal, factor, known > 1 ? 1 : factor, main, floor, !rates.measured(floor) || !classes.exact());
+		for (DungeonClass c : DungeonClass.values()) main += rates.main(floor, c) / DungeonClass.values().length;
+		return new Rtca(normal, event, main, floor, !rates.measured(floor) || rates.rough(floor) || !classes.exact());
 	}
 }

@@ -7,6 +7,8 @@ import java.util.Map;
 public final class ClassBook {
 	public Map<DungeonClass, Double> xp = new EnumMap<>(DungeonClass.class);
 	public Map<DungeonClass, Boolean> exact = new EnumMap<>(DungeonClass.class);
+	/** zuletzt gewählte Klasse, null = noch nie gesehen */
+	public DungeonClass played;
 
 	public void read(ClassMenuParser.Reading r) {
 		if (r == null) return;

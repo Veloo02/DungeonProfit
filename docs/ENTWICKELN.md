@@ -37,6 +37,9 @@ Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbr
 `tools/e2e/play9.sh 26.3 0.170.0+26.3` (nach `play.sh`): kaputte Session-Dateien. Erwartet: 0 Fehler, „Spiel läuft noch“.
 `tools/e2e/play10.sh 26.3 0.170.0+26.3` (nach `play.sh`): Spiel mitten im Run schließen, neu starten, Run beenden. Erwartet: ein Run mehr, auch nach dem zweiten Endblock.
 `tools/e2e/play11.sh 26.3 0.170.0+26.3` (nach `play.sh`): Statistik-Fenster über Taste, Einstellungen und Inventar-Knopf öffnen.
+`tools/e2e/play12.sh 26.3` (nach `play.sh`): Healer-Alarm. Sidebar mit Mitspielern (`t:mates`, `t:hp_low0` …), Tab-Liste einer Party (`/tabparty Healer Ready`), gezählt werden die Ambossschläge im Log (`TON block.anvil.land`). Erwartet: ohne bereite Ult 0, sonst 5 je Meldung.
+`tools/e2e/play13.sh 26.3` (nach `play.sh`): Klick auf unsere Flächen mit einem Item am Mauszeiger (erwartet: `ITEM NOCH DA`; bis 0.3.7 flog es weg), Truhen-Fenster ziehen, vergrößern, zurücksetzen.
+`tools/e2e/play14.sh 26.3` (nach `play.sh`): Downtime im Hub vor dem ersten Run, `Show panel` im laufenden Run, XP-Event aus dem Chat.
 `tools/e2e/perf.sh 26.3 0.170.0+26.3` (nach `play.sh`): Zeit und neuer Speicher je Bild und je Tick, für Panel, Menüs und jeden Reiter im Statistik-Fenster. Misst über `/perf` in der Test-Mod. Für viele Runs vorher eine große Session-Datei nach `run/config/dungeonprofit/sessions/` legen.
 `drive.sh` verschiebt ein vorhandenes `run/` nach `run-old-*`.
 
@@ -65,11 +68,13 @@ core/           reines Java, JUnit
   chest/        ChestParser (Lore), ChestTracker (Kauf, Kismet, Key, Helm), ChestProfit (Vorschau), Valuer
   log/          RunEntry, ChestEntry (Protokoll einer Session), Report (Auswertung für das Fenster)
   rtca/         ClassXp, RtcaCalc, XpRates, ClassBook, ClassMenuParser
-  event/        Mayor (Perks, Amtszeit)
+  event/        Mayor (Perks, Amtszeit), XpNotice (Ansage im Chat)
+  HealerAlert   Mitspieler mit rotem Leben, Ult bereit?, Takt des Ambosses
+  Spot          Platz des Truhen-Fensters
   price/        aus GardenProfit; Feed (Preisantworten im Vorbeigehen lesen)
   text/         Text, Fmt, Patterns (überschreibbare Muster), TabLines
-mc/             Keys (26.2/26.3), ChatHook, MenuReader, SidebarReader, PriceService, MayorService, DumpWriter, Simulation
-hud/            PanelHud, InventoryPanel, ChestPanel, Lines (fertige Zeilen für alle drei), Theme, Ui
+mc/             Keys (26.2/26.3), ChatHook, MenuReader, SidebarReader, TabReader (Anzeigereihenfolge), PriceService, MayorService, DumpWriter, Simulation
+hud/            PanelHud, InventoryPanel, ChestPanel, AlertHud (Healer-Alarm), OwnMouse, Lines (fertige Zeilen für alle Panels), Theme, Ui
 gui/            SettingsScreen, HudEditorScreen, StatsScreen
 config/         Config, ConfigManager, SessionStore (sessions/)
 command/
@@ -77,6 +82,7 @@ command/
 - Alles läuft im Client-Thread; nur Preise und Wahl-API laden im Hintergrund.
 - `PanelHud.build` und der Hover rechnen höchstens 4× pro Sekunde, `ChestPanel` bei neuem Inhalt und 1× pro Sekunde. Dabei entstehen fertige `Lines`: Schreibrichtung und Breite eines Textes zu bestimmen kostet mehr als ihn zu zeichnen.
 - Reiter Loot: etwa 80 % der Zeit je Bild ist Minecrafts Textausgabe (JFR-Profil 24.12.2026). Im eigenen Code ist dort kaum noch etwas zu holen.
+- Eigene Klickflächen in fremden Menüs immer über `hud/OwnMouse`: Wer nur das Drücken abfängt, lässt Minecraft beim Loslassen das Item am Mauszeiger wegwerfen.
 - Speichern: `ConfigManager.save` übergibt an `core/SaveQueue` (eigener Thread). Neues Feld in `Stats` oder `ChestEntry` → auch in `copy()` eintragen, sonst fehlt es in der Datei (`SaveTest` prüft das für einfache Felder; neue Listen und Maps dort ergänzen).
 - `ChatHook` hört in einer frühen Phase zu, weil Odin und Devonian End- und Truhenblock ausblenden. Nachgelesen am 22.12.2026: NoammAddons und FishMod blenden erst später im Chatfenster aus, SkyHanni und Skyblocker in der Standard-Phase. Keine davon verschluckt eine Zeile, die wir brauchen, schon als Paket.
 

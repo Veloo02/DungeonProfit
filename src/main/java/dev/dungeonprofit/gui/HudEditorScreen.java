@@ -3,6 +3,8 @@ package dev.dungeonprofit.gui;
 import dev.dungeonprofit.DungeonProfit;
 import dev.dungeonprofit.config.Config;
 import dev.dungeonprofit.hud.PanelHud;
+import dev.dungeonprofit.hud.Theme;
+import dev.dungeonprofit.hud.Ui;
 import dev.dungeonprofit.mc.Keys;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -33,11 +35,7 @@ public class HudEditorScreen extends Screen {
 		var font = Minecraft.getInstance().font;
 		PanelHud.drawSafely(g, font, DungeonProfit.config());
 		int[] b = PanelHud.bounds;
-		int col = dragging || inside(mx, my) ? 0xFFFACC15 : 0x88FFFFFF;
-		g.fill(b[0] - 2, b[1] - 2, b[2] + 2, b[1] - 1, col);
-		g.fill(b[0] - 2, b[3] + 1, b[2] + 2, b[3] + 2, col);
-		g.fill(b[0] - 2, b[1] - 1, b[0] - 1, b[3] + 1, col);
-		g.fill(b[2] + 1, b[1] - 1, b[2] + 2, b[3] + 1, col);
+		Ui.frame(g, b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2, dragging || inside(mx, my) ? Theme.GOLD : 0x88FFFFFF);
 		String help = "Drag · scroll = size (" + String.format(java.util.Locale.ROOT, "%.2f", DungeonProfit.config().hudScale)
 				+ "x) · right-click = default · arrows = 1 px · ESC";
 		g.text(font, help, (width - font.width(help)) / 2, height - 30, 0xFFE5E5E5, true);

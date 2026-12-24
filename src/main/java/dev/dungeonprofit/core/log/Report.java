@@ -27,14 +27,10 @@ public final class Report {
 	public record Rare(ChestEntry chest, ChestEntry.Drop drop, int runsAgo) {
 	}
 
-	/** Geschaffte Runs mit einer Gemeinsamkeit (Mitspieler, Floor, eigene Klasse), neueste zuerst, nie leer. */
-	public record Group(String name, List<RunEntry> runs) {
-		public long average() {
-			return runs.stream().mapToLong(e -> e.ms).sum() / runs.size();
-		}
-
-		public double sPlusRate() {
-			return runs.stream().filter(RunEntry::sPlus).count() / (double) runs.size();
+	/** Geschaffte Runs mit einer Gemeinsamkeit (Mitspieler, Floor, eigene Klasse), neueste zuerst, nie leer. @param average in ms */
+	public record Group(String name, List<RunEntry> runs, long average, double sPlusRate) {
+		Group(String name, List<RunEntry> runs) {
+			this(name, runs, runs.stream().mapToLong(e -> e.ms).sum() / runs.size(), Report.sPlusRate(runs));
 		}
 	}
 
@@ -53,6 +49,10 @@ public final class Report {
 	public double loot, chestCoins, keyCoins, kismetCoins;
 	/** Anzahl gekaufter Truhen, dabei benutzter Keys und aller Kismets */
 	public int opened, keys, kismets;
+	// Aus den geschafften Runs, hier einmal gerechnet: das Fenster fragt in jedem Bild danach
+	private final long average, median, best;
+	private final double sPlusRate, averageScore;
+	private final String splitFloor;
 
 	/** @param floor null = alle, @param since frühester Zeitpunkt */
 	public Report(Collection<Stats> from, String floor, long since) {
@@ -74,6 +74,13 @@ public final class Report {
 		runs.sort(Comparator.comparingLong((RunEntry e) -> e.at).reversed());
 		chests.sort(Comparator.comparingLong((ChestEntry e) -> e.at).reversed());
 		done = runs.stream().filter(e -> e.ok).toList();
+		List<Long> ms = done.stream().map(e -> e.ms).toList();
+		average = ms.isEmpty() ? -1 : ms.stream().mapToLong(m -> m).sum() / ms.size();
+		median = ms.isEmpty() ? -1 : median(ms);
+		best = ms.isEmpty() ? -1 : Collections.min(ms);
+		sPlusRate = done.isEmpty() ? Double.NaN : sPlusRate(done);
+		averageScore = done.stream().filter(e -> e.score > 0).mapToInt(e -> e.score).average().orElse(Double.NaN);
+		splitFloor = done.stream().filter(e -> e.floor != null && !e.splits.isEmpty()).map(e -> e.floor).findFirst().orElse(null);
 		for (ChestEntry e : chests) {
 			loot += e.loot();
 			chestCoins += e.coins;
@@ -106,24 +113,28 @@ public final class Report {
 
 	/** -1 ohne geschafften Run, ebenso {@link #median} und {@link #best} */
 	public long average() {
-		return done.isEmpty() ? -1 : done.stream().mapToLong(e -> e.ms).sum() / done.size();
+		return average;
 	}
 
 	public long median() {
-		return done.isEmpty() ? -1 : median(done.stream().map(e -> e.ms).toList());
+		return median;
 	}
 
 	public long best() {
-		return done.stream().mapToLong(e -> e.ms).min().orElse(-1);
+		return best;
 	}
 
 	/** Anteil 0–1 der geschafften Runs, NaN ohne */
 	public double sPlusRate() {
-		return done.isEmpty() ? Double.NaN : done.stream().filter(RunEntry::sPlus).count() / (double) done.size();
+		return sPlusRate;
+	}
+
+	private static double sPlusRate(List<RunEntry> runs) {
+		return runs.stream().filter(RunEntry::sPlus).count() / (double) runs.size();
 	}
 
 	public double averageScore() {
-		return done.stream().filter(e -> e.score > 0).mapToInt(e -> e.score).average().orElse(Double.NaN);
+		return averageScore;
 	}
 
 	/** Durchschnitt je geschafftem Run, NaN = nie gesehen */
@@ -183,7 +194,7 @@ public final class Report {
 
 	/** Floor, dessen Abschnitte gezeigt werden: der zuletzt geschaffte mit Splits, null = keiner */
 	public String splitFloor() {
-		return done.stream().filter(e -> !e.splits.isEmpty()).map(e -> e.floor).findFirst().orElse(null);
+		return splitFloor;
 	}
 
 	public List<Split> splits(String floor) {

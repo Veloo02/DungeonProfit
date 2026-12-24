@@ -109,6 +109,17 @@ class ReportTest {
 		assertEquals(List.of(new Report.Split("Maxor", 14_000, 13_000), new Report.Split("Storm", 40_000, 40_000)), r.splits("M7"));
 	}
 
+	/** Kommt nur in einer von Hand verstellten Datei vor: ein Run ohne Floor darf das Fenster nicht schließen. */
+	@Test
+	void runWithoutFloor() {
+		Stats s = session(0);
+		s.runLog.add(run(40 * MIN, null, 5 * MIN, 300, "S+", true, "Maxor", 15_000));
+		Report r = new Report(List.of(s), null, 0);
+		assertEquals(4, r.done.size());
+		assertEquals("F7", r.splitFloor());
+		assertNull(new Report(List.of(s), null, 40 * MIN).splitFloor());
+	}
+
 	@Test
 	void emptyIsHarmless() {
 		Report r = new Report(List.of(new Stats()), null, 0);

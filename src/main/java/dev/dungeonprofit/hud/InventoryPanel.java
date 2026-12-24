@@ -25,7 +25,7 @@ public final class InventoryPanel {
 	private static final List<int[]> BUTTONS = new ArrayList<>();
 	private static long confirmUntil;
 	private static boolean errorLogged;
-	private static List<Panel.Row> tip = List.of();
+	private static Lines tip = Lines.NONE;
 	private static String tipId = "";
 	private static Object tipFor;
 	private static long tipAt;
@@ -45,7 +45,7 @@ public final class InventoryPanel {
 					buttons(g, mc.font, cfg);
 					for (PanelHud.Hit hit : PanelHud.HITS)
 						if (mx >= hit.x1() && mx < hit.x2() && my >= hit.y1() && my < hit.y2())
-							tooltip(g, mc.font, tip(hit.id(), cfg), mx, my, s.width, s.height);
+							tooltip(g, mc.font, tip(mc.font, hit.id(), cfg), mx, my, s.width, s.height);
 				} catch (Exception e) {
 					if (!errorLogged) {
 						errorLogged = true;
@@ -66,11 +66,11 @@ public final class InventoryPanel {
 	}
 
 	/** Wie das Panel höchstens 4× pro Sekunde neu rechnen. */
-	private static List<Panel.Row> tip(String id, Config cfg) {
+	private static Lines tip(Font font, String id, Config cfg) {
 		long now = System.currentTimeMillis();
 		Object stats = DungeonProfit.shown();
 		if (!id.equals(tipId) || stats != tipFor || now - tipAt >= 250) {
-			tip = Panel.tooltip(id, DungeonProfit.tracker(), DungeonProfit.shown(), cfg.perHourWithDowntime, DungeonProfit.now());
+			tip = new Lines(font, Panel.tooltip(id, DungeonProfit.tracker(), DungeonProfit.shown(), cfg.perHourWithDowntime, DungeonProfit.now()));
 			tipId = id;
 			tipFor = stats;
 			tipAt = now;
@@ -98,11 +98,9 @@ public final class InventoryPanel {
 		}
 	}
 
-	private static void tooltip(GuiGraphicsExtractor g, Font font, List<Panel.Row> lines, int mx, int my, int sw, int sh) {
-		if (lines.isEmpty()) return;
-		int w = 0;
-		for (Panel.Row r : lines) w = Math.max(w, font.width(r.label()) + PanelHud.GAP + PanelHud.width(font, r.value()));
-		int bw = w + 8, bh = lines.size() * PanelHud.LH + 7;
+	private static void tooltip(GuiGraphicsExtractor g, Font font, Lines lines, int mx, int my, int sw, int sh) {
+		if (lines.rows.isEmpty()) return;
+		int bw = lines.width + 8, bh = lines.height() + 7;
 		// das Spielermodell im Inventar würde den Kasten überdecken → links davon bleiben, notfalls kleiner zeichnen
 		int invLeft = (sw - 176) / 2 - 2, invRight = (sw + 176) / 2 + 2;
 		boolean right = mx >= sw / 2;
@@ -116,12 +114,7 @@ public final class InventoryPanel {
 		g.fill(0, 0, bw, bh, Theme.TOOLTIP_BG);
 		g.fill(0, 0, bw, 1, Theme.TOOLTIP_LINE);
 		g.fill(0, bh - 1, bw, bh, Theme.TOOLTIP_LINE);
-		int ly = 4;
-		for (Panel.Row r : lines) {
-			g.text(font, r.label(), 4, ly, Theme.TEXT_2, true);
-			PanelHud.segs(g, font, r.value(), bw - 4 - PanelHud.width(font, r.value()), ly);
-			ly += PanelHud.LH;
-		}
+		lines.draw(g, font, 4, bw - 4, 4);
 		g.pose().popMatrix();
 	}
 

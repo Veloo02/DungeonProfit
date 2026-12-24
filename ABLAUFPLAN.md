@@ -5,7 +5,7 @@ Start-Prompt und Einrichtung stehen in `UEBERGABE.md` Abschnitt 1. Hier stehen d
 ## Phase 1 – Prüfen (ohne Nutzer)
 | Schritt | Fertig, wenn |
 |---|---|
-| Java 25 einrichten, `tools/beide.sh` | 119 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
+| Java 25 einrichten, `tools/beide.sh` | 124 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
 | Code gegen `docs/` lesen, Fehler suchen; besonders `RunTracker`, `ChestTracker`, `XpRates` | jeder gefundene Fehler hat erst einen roten, dann grünen Test |
 | GitHub Actions | baut die Jar |
 | `tools/e2e` in beiden Versionen | wie `docs/screenshot-26.3.png`: 1 Run, 1 Kismet, Profit ~737M (Preise ändern sich), RTCA 296 |

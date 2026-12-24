@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.function.ToDoubleFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -255,9 +256,12 @@ public final class ChestTracker {
 	public boolean reprice(Stats... books) {
 		boolean changed = false;
 		double kismetCost = valuer.cost("KISMET_FEATHER"), keyCost = valuer.cost("DUNGEON_CHEST_KEY");
+		// Hunderte Drops, aber nur ein paar verschiedene Namen: jeden einmal suchen
+		Map<String, Double> known = new HashMap<>();
+		ToDoubleFunction<String> price = name -> known.computeIfAbsent(name, n -> valuer.income(ChestParser.keyOf(n)));
 		for (Stats s : books) {
 			for (String name : List.copyOf(s.unpriced.keySet())) {
-				double each = valuer.income(ChestParser.keyOf(name));
+				double each = price.applyAsDouble(name);
 				if (Double.isNaN(each)) continue;
 				s.addDrop(name, 0, each * s.unpriced.remove(name));
 				changed = true;
@@ -272,15 +276,15 @@ public final class ChestTracker {
 				s.keysUnpriced = 0;
 				changed = true;
 			}
-			for (ChestEntry e : s.chestLog) if (!e.complete()) reprice(e, kismetCost, keyCost);
+			for (ChestEntry e : s.chestLog) if (!e.complete()) reprice(e, price, kismetCost, keyCost);
 		}
-		if (kismet != null) reprice(kismet, kismetCost, keyCost);
+		if (kismet != null) reprice(kismet, price, kismetCost, keyCost);
 		return changed;
 	}
 
-	private void reprice(ChestEntry e, double kismetCost, double keyCost) {
+	private static void reprice(ChestEntry e, ToDoubleFunction<String> price, double kismetCost, double keyCost) {
 		for (ChestEntry.Drop d : e.drops) {
-			double each = d.unpriced ? valuer.income(ChestParser.keyOf(d.name)) : Double.NaN;
+			double each = d.unpriced ? price.applyAsDouble(d.name) : Double.NaN;
 			if (Double.isNaN(each)) continue;
 			d.coins = each * d.amount;
 			d.unpriced = false;

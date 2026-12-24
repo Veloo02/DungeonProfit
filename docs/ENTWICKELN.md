@@ -23,6 +23,7 @@ python3 tools/e2e/gen.py                  # Datapack erzeugen
 tools/e2e/drive.sh 26.3 0.170.0+26.3      # Client starten (Pakete siehe unten)
 tools/e2e/play.sh 26.3                    # Welt anlegen und Ablauf spielen, Bilder in /tmp/e-26.3
 ```
+Ohne Zugang zu `api.hypixel.net` vorher `eval "$(python3 tools/e2e/api.py)"`: nachgebaute Preis- und Wahl-API, nur für Java sichtbar. Danach prüft `python3 tools/e2e/api.py check run/config/dungeonprofit/session.json` jeden gebuchten Drop, Key und jedes Kismet gegen ihre Preise.
 Klickpunkte gelten für 1280×720 bei GUI-Größe 2. `JAVA_HOME` muss auf Java 25 zeigen. Alles nacheinander: `tools/e2e/alle.sh "26.3 0.170.0+26.3" "26.2 0.161.2+26.2"`.
 
 Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbruch, gescheiterter Run. Erwartet: M7 1 Run + 1 failed, M5 1 failed, 2 Truhen, 1 Key, 1 Kismet, Floor bleibt M7.
@@ -36,6 +37,7 @@ Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbr
 `tools/e2e/play9.sh 26.3 0.170.0+26.3` (nach `play.sh`): kaputte Session-Dateien. Erwartet: 0 Fehler, „Spiel läuft noch“.
 `tools/e2e/play10.sh 26.3 0.170.0+26.3` (nach `play.sh`): Spiel mitten im Run schließen, neu starten, Run beenden. Erwartet: ein Run mehr, auch nach dem zweiten Endblock.
 `tools/e2e/play11.sh 26.3 0.170.0+26.3` (nach `play.sh`): Statistik-Fenster über Taste, Einstellungen und Inventar-Knopf öffnen.
+`tools/e2e/perf.sh 26.3 0.170.0+26.3` (nach `play.sh`): Zeit und neuer Speicher je Bild und je Tick, für Panel, Menüs und jeden Reiter im Statistik-Fenster. Misst über `/perf` in der Test-Mod. Für viele Runs vorher eine große Session-Datei nach `run/config/dungeonprofit/sessions/` legen.
 `drive.sh` verschiebt ein vorhandenes `run/` nach `run-old-*`.
 
 ## Dump von Hypixel prüfen
@@ -64,16 +66,17 @@ core/           reines Java, JUnit
   log/          RunEntry, ChestEntry (Protokoll einer Session), Report (Auswertung für das Fenster)
   rtca/         ClassXp, RtcaCalc, XpRates, ClassBook, ClassMenuParser
   event/        Mayor (Perks, Amtszeit)
-  price/        aus GardenProfit
+  price/        aus GardenProfit; Feed (Preisantworten im Vorbeigehen lesen)
   text/         Text, Fmt, Patterns (überschreibbare Muster), TabLines
 mc/             Keys (26.2/26.3), ChatHook, MenuReader, SidebarReader, PriceService, MayorService, DumpWriter, Simulation
-hud/            PanelHud, InventoryPanel, ChestPanel, Theme, Ui
+hud/            PanelHud, InventoryPanel, ChestPanel, Lines (fertige Zeilen für alle drei), Theme, Ui
 gui/            SettingsScreen, HudEditorScreen, StatsScreen
 config/         Config, ConfigManager, SessionStore (sessions/)
 command/
 ```
 - Alles läuft im Client-Thread; nur Preise und Wahl-API laden im Hintergrund.
-- `PanelHud.build` und der Hover rechnen höchstens 4× pro Sekunde, `ChestPanel` bei neuem Inhalt und 1× pro Sekunde.
+- `PanelHud.build` und der Hover rechnen höchstens 4× pro Sekunde, `ChestPanel` bei neuem Inhalt und 1× pro Sekunde. Dabei entstehen fertige `Lines`: Schreibrichtung und Breite eines Textes zu bestimmen kostet mehr als ihn zu zeichnen.
+- Reiter Loot: etwa 80 % der Zeit je Bild ist Minecrafts Textausgabe (JFR-Profil 24.12.2026). Im eigenen Code ist dort kaum noch etwas zu holen.
 - Speichern: `ConfigManager.save` übergibt an `core/SaveQueue` (eigener Thread). Neues Feld in `Stats` oder `ChestEntry` → auch in `copy()` eintragen, sonst fehlt es in der Datei (`SaveTest` prüft das für einfache Felder; neue Listen und Maps dort ergänzen).
 - `ChatHook` hört in einer frühen Phase zu, weil Odin und Devonian End- und Truhenblock ausblenden. Nachgelesen am 22.12.2026: NoammAddons und FishMod blenden erst später im Chatfenster aus, SkyHanni und Skyblocker in der Standard-Phase. Keine davon verschluckt eine Zeile, die wir brauchen, schon als Paket.
 

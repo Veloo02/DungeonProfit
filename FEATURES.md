@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.3.6
+## Fertig in 0.3.7
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48m DT)` | `RunTracker`, `Stats` |
@@ -24,6 +24,24 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.3.6 → 0.3.7
+Nur Leistung, Zahlen und Aussehen sind gleich. Gemessen im echten Client 26.3 im Container (`tools/e2e/perf.sh`), Statistik-Fenster mit 3.000 Runs; der Preisabruf außerhalb des Spiels mit einer nachgebauten Antwort in Originalgröße.
+
+| | 0.3.6 | 0.3.7 |
+|---|---|---|
+| Panel im Spiel, je Bild | 13,5 µs, 52 KB | 6,0 µs, 15 KB |
+| Inventar mit Hover, je Bild | 19,2 µs, 70 KB | 9,7 µs, 29 KB |
+| Fenster, Reiter Runs, je Bild | 1.287 µs | 271 µs |
+| Fenster, Reiter Players, je Bild | 833 µs | 306 µs |
+| Bazaar-Antwort lesen, im Dungeon jede Minute (Hintergrund) | 36 ms, 63 MB | 23 ms, 4 MB |
+
+- Schneller: Die Preisantworten werden im Vorbeigehen gelesen (`core/price/Feed`) statt erst ganz als Baum aufgebaut.
+- Schneller: Schreibrichtung und Breite der Panel-Texte werden nur bei neuem Text bestimmt (`hud/Lines`), Durchschnitt, Median und Quoten einmal je Auswertung (`Report`).
+- Schneller: Fehlende Preise nachtragen schlägt jedes Item nur einmal nach.
+- Behoben: Ein Run ohne Floor in einer von Hand geänderten Datei schloss das Statistik-Fenster.
+- Geprüft: 400 zufällige Kassenbücher und 20.000 zufällige Preisantworten ergeben dasselbe wie mit 0.3.6.
+- Repo: `tools/e2e/api.py` stellt eine Preis-API nach, damit laufen die Tests im Client auch ohne Zugang zu Hypixel mit Preisen.
 
 ### Änderungen 0.3.5 → 0.3.6
 Nur Leistung, Zahlen und Aussehen sind gleich. Gemessen außerhalb des Spiels im Container, Session mit 300 Runs und 300 Truhen.

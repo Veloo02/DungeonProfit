@@ -1,16 +1,16 @@
 package dev.dungeonprofit.mc;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import dev.dungeonprofit.DungeonProfit;
 import dev.dungeonprofit.config.ConfigManager;
 import dev.dungeonprofit.core.price.Body;
+import dev.dungeonprofit.core.price.Feed;
 import dev.dungeonprofit.core.price.ItemIndex;
 import dev.dungeonprofit.core.price.PriceSource;
 import dev.dungeonprofit.core.price.Quote;
-import dev.dungeonprofit.core.text.Text;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -122,19 +122,11 @@ public final class PriceService implements PriceSource {
 		try {
 			boolean needItems = idToName.isEmpty() || System.currentTimeMillis() - itemsLoadedAt > ITEMS_EVERY_MS;
 			lastAttempt = System.currentTimeMillis();
-			CompletableFuture<String> bz = get(BAZAAR), items = needItems ? get(ITEMS) : null;
+			CompletableFuture<Reader> bz = get(BAZAAR), items = needItems ? get(ITEMS) : null;
 			if (items != null) {
-				Map<String, String> names = new HashMap<>();
-				Map<String, Double> npcs = new HashMap<>();
-				for (JsonElement el : JsonParser.parseString(items.get(20, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonArray("items")) {
-					JsonObject o = el.getAsJsonObject();
-					if (!o.has("name") || !o.has("id")) continue;
-					String id = o.get("id").getAsString();
-					names.put(id, Text.clean(o.get("name").getAsString()));
-					if (o.has("npc_sell_price")) npcs.put(id, o.get("npc_sell_price").getAsDouble());
-				}
-				setNames(names);
-				idNpc = npcs;
+				Feed.Items i = Feed.items(items.get(20, TimeUnit.SECONDS));
+				setNames(i.names());
+				idNpc = i.npc();
 				itemsLoadedAt = System.currentTimeMillis();
 			}
 			Map<String, double[]> raw = new HashMap<>();
@@ -149,18 +141,8 @@ public final class PriceService implements PriceSource {
 				double bin = e.getValue();
 				raw.put(e.getKey(), new double[]{Double.NaN, Double.NaN, Double.NaN, bin, Double.NaN});
 			}
-			JsonObject products = JsonParser.parseString(bz.get(15, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonObject("products");
-			for (Map.Entry<String, JsonElement> e : products.entrySet()) {
-				JsonObject product = e.getValue().getAsJsonObject();
-				JsonObject qs = product.getAsJsonObject("quick_status");
-				if (qs == null) continue;
-				// Orderbuch statt quick_status (Nutzer 20.12.: Werte immer etwas daneben, z. B. Cropie 24.164 statt 25.001):
-				// quick_status ist ein Mittel über die obersten 2 % – „Sell Sacks Now“ nimmt die beste echte Order.
-				// sell_summary = Kauforders (Instant Sell, höchste zuerst), buy_summary = Verkaufsangebote (niedrigste zuerst)
-				double offer = top(product, "buy_summary");
-				double instant = top(product, "sell_summary");
-				if (!(offer > 0) && qs.has("buyPrice")) offer = qs.get("buyPrice").getAsDouble();
-				if (!(instant > 0) && qs.has("sellPrice")) instant = qs.get("sellPrice").getAsDouble();
+			for (Map.Entry<String, double[]> e : Feed.bazaar(bz.get(15, TimeUnit.SECONDS)).entrySet()) {
+				double offer = e.getValue()[0], instant = e.getValue()[1];
 				double[] a = raw.computeIfAbsent(e.getKey(), k -> new double[]{Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN});
 				a[0] = offer;
 				a[1] = instant;
@@ -192,28 +174,13 @@ public final class PriceService implements PriceSource {
 		}
 	}
 
-	/** Erster Eintrag einer Orderliste (pricePerUnit) oder NaN. */
-	private static double top(JsonObject product, String list) {
-		try {
-			var arr = product.getAsJsonArray(list);
-			if (arr == null || arr.isEmpty()) return Double.NaN;
-			return arr.get(0).getAsJsonObject().get("pricePerUnit").getAsDouble();
-		} catch (Exception ex) {
-			return Double.NaN;
-		}
-	}
-
 	/** Lowest BIN laden: Quellen der Reihe nach, bis eine eine brauchbare Liste liefert (aus BlazeUtils). */
 	private Map<String, Double> fetchBins(StringBuilder errors) {
 		for (int k = 0; k < LOWEST_BIN_SOURCES.size(); k++) {
 			int idx = (binSource + k) % LOWEST_BIN_SOURCES.size();
 			String url = LOWEST_BIN_SOURCES.get(idx);
 			try {
-				JsonObject o = JsonParser.parseString(get(url).get(15, TimeUnit.SECONDS)).getAsJsonObject();
-				Map<String, Double> m = new HashMap<>();
-				for (Map.Entry<String, JsonElement> e : o.entrySet()) {
-					if (e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isNumber()) m.put(e.getKey(), e.getValue().getAsDouble());
-				}
+				Map<String, Double> m = Feed.bins(get(url).get(15, TimeUnit.SECONDS));
 				if (m.size() < 100) throw new IllegalStateException("only " + m.size() + " entries");
 				binSource = idx;
 				binSourceUsed = URI.create(url).getHost();
@@ -228,13 +195,16 @@ public final class PriceService implements PriceSource {
 		return null;
 	}
 
-
-	private CompletableFuture<String> get(String url) {
+	private CompletableFuture<Reader> get(String url) {
 		HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(15))
 				.header("User-Agent", "DungeonProfit (Minecraft mod)").header("Accept-Encoding", "gzip").GET().build();
 		return http.sendAsync(req, HttpResponse.BodyHandlers.ofByteArray()).thenApply(r -> {
 			if (r.statusCode() != 200) throw new IllegalStateException("HTTP " + r.statusCode());
-			return Body.text(r.body(), r.headers().firstValue("Content-Encoding").orElse(""));
+			try {
+				return Body.reader(r.body(), r.headers().firstValue("Content-Encoding").orElse(""));
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
 		});
 	}
 

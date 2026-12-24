@@ -24,7 +24,7 @@ public final class PanelHud {
 	/** Flächen der Zeilen für den Hover. */
 	static final List<Hit> HITS = new ArrayList<>();
 	private static boolean errorLogged;
-	private static List<Panel.Row> rows = List.of();
+	private static Lines lines = Lines.NONE;
 	private static Panel.Seg badge;
 	private static long builtAt;
 	private static Object builtFor;
@@ -63,7 +63,7 @@ public final class PanelHud {
 	}
 
 	/** RTCA-Rechnung und Texte höchstens 4× pro Sekunde, nicht in jedem Frame. */
-	private static void build(Config cfg) {
+	private static void build(Font font, Config cfg) {
 		long real = System.currentTimeMillis();
 		Object key = DungeonProfit.shown();
 		if (key == builtFor && real - builtAt < 250) return;
@@ -71,33 +71,19 @@ public final class PanelHud {
 		builtFor = key;
 		var t = DungeonProfit.tracker();
 		long now = DungeonProfit.now();
-		rows = Panel.rows(t, DungeonProfit.shown(), cfg.perHourWithDowntime, now).stream().filter(r -> !cfg.hiddenRows.contains(r.id())).toList();
+		lines = new Lines(font, Panel.rows(t, DungeonProfit.shown(), cfg.perHourWithDowntime, now).stream().filter(r -> !cfg.hiddenRows.contains(r.id())).toList());
 		badge = Panel.badge(t, now);
 	}
 
-	static int width(Font font, List<Panel.Seg> segs) {
-		int w = 0;
-		for (Panel.Seg s : segs) w += font.width(s.text());
-		return w;
-	}
-
-	static void segs(GuiGraphicsExtractor g, Font font, List<Panel.Seg> segs, int x, int y) {
-		for (Panel.Seg s : segs) {
-			g.text(font, s.text(), x, y, Theme.of(s.tone()), true);
-			x += font.width(s.text());
-		}
-	}
-
 	public static void draw(GuiGraphicsExtractor g, Font font, Config cfg) {
-		build(cfg);
+		build(font, cfg);
 		var t = DungeonProfit.tracker();
 		boolean stopped = t.runs.stopped();
 		String title = (cfg.collapsed ? "▶ " : "▼ ") + (cfg.showTotal ? "Dungeons Total" : "Dungeons") + (stopped ? " (stopped)" : "");
 		String floor = t.shownFloor() == null ? "" : t.shownFloor();
 		int head = font.width(title) + (badge == null ? 0 : 6 + font.width(badge.text())) + GAP + font.width(floor);
-		int w = Math.max(MIN_W, head);
-		if (!cfg.collapsed) for (Panel.Row r : rows) w = Math.max(w, font.width(r.label()) + GAP + width(font, r.value()));
-		int h = cfg.collapsed ? LH : LH + 4 + rows.size() * LH;
+		int w = Math.max(MIN_W, cfg.collapsed ? head : Math.max(head, lines.width));
+		int h = cfg.collapsed ? LH : LH + 4 + lines.height();
 		Minecraft mc = Minecraft.getInstance();
 		float s = cfg.hudScale;
 		int x = Math.max(0, Math.min(Math.round(mc.getWindow().getGuiScaledWidth() - w * s), cfg.hudX));
@@ -114,9 +100,8 @@ public final class PanelHud {
 		if (!cfg.collapsed) {
 			g.fill(0, LH, w, LH + 1, Theme.HAIR);
 			int ly = LH + 4;
-			for (Panel.Row r : rows) {
-				g.text(font, r.label(), 0, ly, Theme.TEXT_2, true);
-				segs(g, font, r.value(), w - width(font, r.value()), ly);
+			lines.draw(g, font, 0, w, ly);
+			for (Panel.Row r : lines.rows) {
 				HITS.add(new Hit(r.id(), x, y + Math.round((ly - 1) * s), bounds[2], y + Math.round((ly + LH - 1) * s)));
 				ly += LH;
 			}

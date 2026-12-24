@@ -600,7 +600,7 @@ public class StatsScreen extends Screen {
 	private void players(int x1, int x2, int y, int top, int bottom, int w, long now) {
 		Report r = report;
 		Report.Group shown = mates.stream().filter(m -> m.name().equals(mate)).findFirst().orElse(mates.isEmpty() ? null : mates.getFirst());
-		double plus = shown == null ? Double.NaN : shown.runs().stream().filter(RunEntry::sPlus).count() / (double) shown.runs().size();
+		double plus = shown == null ? Double.NaN : shown.sPlusRate();
 		cards(x1, y, x2 + w, new Card("Players", Integer.toString(mates.size()), Theme.TEXT), new Card("Selected", shown == null ? "–" : shown.name(), Theme.ACCENT),
 				new Card("Runs together", shown == null ? "–" : Integer.toString(shown.runs().size()), Theme.TEXT),
 				new Card("Average together", shown == null ? "–" : Panel.clock(shown.average()), Theme.TEXT), new Card("S+ together", percent(plus), Theme.TEXT));

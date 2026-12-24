@@ -17,6 +17,7 @@ public class TabMod implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		Perf.register();
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !hide);
 		ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("hidechat").executes(x -> {
 			hide = !hide;

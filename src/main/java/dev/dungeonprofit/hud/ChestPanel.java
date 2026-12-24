@@ -14,7 +14,7 @@ import java.util.List;
 /** Gewinn je Truhe rechts neben dem Croesus- und Truhen-Menü. Zeichnet nur, klickt nie. */
 public final class ChestPanel {
 	private static boolean errorLogged;
-	private static List<Panel.Row> rows = List.of();
+	private static Lines lines = Lines.NONE;
 	private static List<ChestOffer> builtFor = List.of();
 	private static long builtAt;
 
@@ -27,7 +27,7 @@ public final class ChestPanel {
 			ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
 				if (!DungeonProfit.config().chestProfit) return;
 				try {
-					draw(g, mc.font, rows(), s.width, s.height, cs.getMenu().slots.size());
+					draw(g, mc.font, lines(mc.font), s.width, s.height, cs.getMenu().slots.size());
 				} catch (Exception e) {
 					if (!errorLogged) {
 						errorLogged = true;
@@ -39,7 +39,7 @@ public final class ChestPanel {
 	}
 
 	/** Preise suchen und rechnen nur bei neuem Inhalt, sonst einmal pro Sekunde, nicht in jedem Bild. */
-	private static List<Panel.Row> rows() {
+	private static Lines lines(Font font) {
 		var t = DungeonProfit.tracker();
 		long now = System.currentTimeMillis();
 		if (t.menu != builtFor) {
@@ -48,15 +48,14 @@ public final class ChestPanel {
 		}
 		if (now - builtAt >= 1000) {
 			builtAt = now;
-			rows = Panel.chests(t);
+			lines = new Lines(font, Panel.chests(t));
 		}
-		return rows;
+		return lines;
 	}
 
-	private static void draw(GuiGraphicsExtractor g, Font font, List<Panel.Row> rows, int sw, int sh, int slots) {
-		if (rows.isEmpty()) return;
-		int w = font.width("Chest profit");
-		for (Panel.Row r : rows) w = Math.max(w, font.width(r.label()) + PanelHud.GAP + PanelHud.width(font, r.value()));
+	private static void draw(GuiGraphicsExtractor g, Font font, Lines lines, int sw, int sh, int slots) {
+		if (lines.rows.isEmpty()) return;
+		int w = Math.max(font.width("Chest profit"), lines.width);
 		// Truhenmenüs sind 176 breit und 114 + 18 je Reihe hoch, immer mittig
 		int x = (sw + 176) / 2 + 6, y = (sh - 114 - 18 * Math.max(1, (slots - 36) / 9)) / 2 + 6;
 		float scale = Math.max(0.5f, Math.min(1f, (sw - x - 2) / (float) w));
@@ -65,12 +64,7 @@ public final class ChestPanel {
 		g.pose().scale(scale, scale);
 		g.text(font, "Chest profit", 0, 0, Theme.TEXT_3, true);
 		g.fill(0, PanelHud.LH, w, PanelHud.LH + 1, Theme.HAIR);
-		int ly = PanelHud.LH + 4;
-		for (Panel.Row r : rows) {
-			g.text(font, r.label(), 0, ly, Theme.TEXT_2, true);
-			PanelHud.segs(g, font, r.value(), w - PanelHud.width(font, r.value()), ly);
-			ly += PanelHud.LH;
-		}
+		lines.draw(g, font, 0, w, PanelHud.LH + 4);
 		g.pose().popMatrix();
 	}
 }

@@ -1,6 +1,7 @@
 # Preise
 
 Geprüft am 22.12.2026 gegen Bazaar-API, Items-API und Lowest-BIN-Liste mit 131 Dungeon-Drops.
+Am 24.12.2026 den neuen Leser (`core/price/Feed`, seit 0.3.7) mit den echten Antworten gegengerechnet: 2263 Bazaar-Produkte, 5962 Namen, 2520 NPC-Preise, 5180 BINs, keine Abweichung.
 
 ## Quellen
 | Quelle | Status |
@@ -36,7 +37,7 @@ Quellen: hypixelskyblock.minecraft.wiki/w/Auction_House, skykings.net/tools/tax-
 - **Kismet Feather und Dungeon Chest Key** zählen mit derselben Preisart wie der Loot: bei `Instant Sell` die höchste Kauforder, bei `Sell Offer` das niedrigste Verkaufsangebot. Bis 0.3.7 galt immer das Verkaufsangebot.
 - Knopf `Prices` in den Einstellungen: `after tax` (Standard, Wunsch des Nutzers vom 22.12.) zieht Bazaar-Steuer und AH-Gebühren ab, `before tax` nicht. So rechnen Skyblocker und NoammAddons. Er wirkt nur auf neue Truhen, gebuchte Preise bleiben.
 - Nachgerechnet an einer Bedrock-Truhe des Nutzers: Skyblocker −444.347, wir −463.900. Truhe 2.400.000, Loot 1.955.653; der Unterschied ist genau die 1 % Bazaar-Steuer (19.557).
-- Sein Minus über 10 Runs: Loot 25,65M − Truhen 12,4M − **9 Kismets 13,5M** = −0,3M. Ohne Kismets wären es +13,3M. Eine andere Mod zeigte +0,25M: Steuer und AH-Gebühr erklären 315k der 528k Abstand, den Rest macht vermutlich ein anderer Kismet-Preis.
+- Sein Minus über 10 Runs: Loot 25,65M − Truhen 12,4M − **9 Kismets 13,5M** = −0,3M. Ohne Kismets wären es +13,3M. Eine andere Mod zeigte +0,25M: Steuer und AH-Gebühr erklären 315k der 528k Abstand, den Rest macht vermutlich ein anderer Kismet-Preis. Am 24.12. lagen Kauforder (1.454.321) und Verkaufsangebot (1.531.819) 77k auseinander; mit der neuen Rechnung ergäben dieselben 10 Runs etwa +0,4M.
 
 ## Fallen bei den IDs
 1. **Doppelte Namen (hier behoben, in GardenProfit 0.2.35 noch drin):** Die Items-API führt `SHADOW_FURY` und `STARRED_SHADOW_FURY` unter demselben Namen. Das alte `setNames` nahm irgendeine davon. Regel: IDs mit `STARRED_` beim Namen→ID-Aufbau **überspringen**. Betroffen u. a. Bonzo's Mask, Shadow Fury, Shadow Assassin Helmet/Leggings/Cloak, Adaptive Helmet/Leggings/Boots.

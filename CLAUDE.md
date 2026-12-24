@@ -6,7 +6,7 @@ Eigenes Repo, Mod-ID `dungeonprofit`, Paket `dev.dungeonprofit`. `Veloo02/Garden
 ## Stand 0.4.0 (24.12.2026) – ZUERST LESEN
 - **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 158 JUnit-Tests grün.
 - **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien, Healer-Alarm (Ambossschläge gezählt), Truhen-Fenster ziehen, Downtime im Hub, XP-Event. Ganzer Ablauf zuletzt mit 0.4.0 in 26.2 und 26.3, Preise aus der nachgebauten API (`tools/e2e/api.py`).
-- Live geprüft: Bazaar-, BIN- und Wahl-API. Paul erkannt, Amtszeit bis 26.12.2026 20:15 MEZ.
+- Live geprüft (24.12.2026, 0.4.0): Bazaar-, Items-, BIN- und Wahl-API. Paul erkannt, Amtszeit bis 26.12.2026 20:15 MEZ.
 - **Der Nutzer spielt die Mod seit Dezember 2026 auf Hypixel.** Seine Bilder bestätigen Run-Erkennung, Zeiten, S+ und Truhen (auf den Coin gleich mit Skyblocker). Was ihm falsch vorkam, ist in 0.4.0 behoben (`FEATURES.md`). Ein Dump fehlt weiter; was unbelegt ist, trägt ❓ in `docs/SIGNALE.md`.
 - Nicht neu anfangen: auf diesem Stand weiterbauen. Reihenfolge in `ABLAUFPLAN.md`.
 

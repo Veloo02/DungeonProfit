@@ -48,7 +48,8 @@ def chat(lines):
 
 # Wort im Chat → Muster, von denen eines passen sollte
 NEAR = {"Experience": ["run.xp", "run.cata"], "Team Score": ["run.score"], "☠ Defeated": ["run.defeated"], "CHEST REWARDS": ["chest.bought"],
-        "Kismet Feather": ["chest.kismet"], "Chest Key": ["chest.key"], "WOMP WOMP": ["chest.helmet"], "JACKPOT": ["chest.helmet"], "Mort: Here, I found": ["run.start"]}
+        "Kismet Feather": ["chest.kismet"], "Chest Key": ["chest.key"], "WOMP WOMP": ["chest.helmet"], "JACKPOT": ["chest.helmet"], "Mort: Here, I found": ["run.start"], "Wish is": ["ult.ready"], "ULTIMATE": ["ult.ready"], "Used Wish": ["ult.used"],
+        "dungeon experience": ["event.bonus"], "Dungeon Class!": ["chat.class"]}
 # Ende je Abschnitt eines M7-Runs, wie in core/run/Splits
 SPLITS = [("Blood rush", "The BLOOD DOOR has been opened!"), ("Camp", "[BOSS] The Watcher: You have proven yourself"), ("Portal", "[BOSS] Maxor:"),
           ("Maxor", "[BOSS] Storm: Pathetic Maxor"), ("Storm", "[BOSS] Goldor: Who dares trespass"), ("Terminals", "The Core entrance is opening"),
@@ -72,6 +73,10 @@ def main():
     print("\n## Fast passend, aber nicht erkannt")
     odd = [c for _, _, c in log if any(w in c and not any(pat[k].search(c) for k in ks) for w, ks in NEAR.items())]
     print("\n".join(dict.fromkeys(odd)) or "nichts")
+
+    print("\n## Healer-Alarm")
+    print("Mitspieler in der Sidebar:", *[x for x in sec.get("Sidebar", []) if re.search(r"\[[AMBHT]] ", clean(x))] or ["keine"], sep="\n  ")
+    print("Ult-Zeilen der Tab-Liste:", *[f"{a}  →  {b}" for a, b in zip(tab, tab[1:]) if b.startswith("Ultimate:")] or ["keine"], sep="\n  ")
 
     print("\n## Truhenblöcke")
     for i, (_, _, c) in enumerate(log):

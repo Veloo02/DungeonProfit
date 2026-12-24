@@ -20,6 +20,9 @@ end=["","                    Master Mode The Catacombs - Floor VII","",'["",{"te
 RUNS=40
 for k in range(RUNS): w(f'end_{k}',tell(*[l.replace("04m 41s","04m %02ds"%(41-k)) for l in end]))
 w('end',[f"execute if score r n matches {k+1} run function t:end_{k}" for k in range(RUNS)])
+# Run in einem angesagten Event: Hypixel nennt es nur beim Betreten von SkyBlock
+w('event',tell("Welcome to Hypixel SkyBlock!",'["",{"text":"HOLIDAYS! ","color":"gold","bold":true},{"text":"Temporarily earn ","color":"aqua"},{"text":"50%","color":"green"},{"text":" more skill AND dungeon experience!","color":"aqua"}]'))
+w('end_event',tell(*[l.replace("04m 41s","03m 59s").replace("+372,000","+620,000").replace("+93,000","+155,000") for l in end]))
 w('buy',tell("  BEDROCK CHEST REWARDS",'["    ",{"text":"Necron\'s Handle","color":"gold"}]',"    Wither Essence x90",""))
 w('jackpot',tell('[{"text":"JACKPOT! ","color":"green","bold":true},{"text":"You just ","color":"yellow"},{"text":"DOUBLED","color":"green"},{"text":" a ","color":"yellow"},{"text":"Necron\'s Handle","color":"gold"},{"text":"!","color":"yellow"}]'))
 def item(slot,name,lore,id="minecraft:chest"):
@@ -45,6 +48,17 @@ sidebar('hub',"m99Z"," ⏣ Dungeon Hub")
 sidebar('f7b',"m77CD"," ⏣ The Catacombs (M7)")
 sidebar('m5',"m55EF"," ⏣ The Catacombs (M5)")
 w('fail',tell("","                    Master Mode The Catacombs - Floor V","","                          Team Score: 120 (D)","                    +20,000 Catacombs Experience","                    +10,000 Healer Experience"))
+# Mitspieler in der Sidebar: „Anna“ aus Präfix + Emoji + Suffix wie bei Hypixel, „Ben“ als eine Zeile
+w('mates',["scoreboard players set f s 5","scoreboard players set 🍫 s 4","team remove m1","team add m1","team join m1 🍫",'team modify m1 prefix "§e[M] §bAn"',"function t:hp_ok"])
+hp=lambda anna,ben:['team modify m1 suffix "§bna %s§c❤"'%anna,"scoreboard players display name f s "+'["",{"text":"[T] ","color":"yellow"},{"text":"Ben ","color":"aqua"},{"text":"%s","color":"%s"},{"text":"❤","color":"red"}]'%ben]
+w('hp_ok',hp("§a7,361",("19,504","green")))
+for k in range(8): w(f'hp_low{k}',hp("§c§l%d"%(790-k),("9,504","yellow")))
+w('hp_dead',hp("§cDEAD",("9,504","yellow")))
+w('ult_used',tell('["",{"text":"Used ","color":"green"},{"text":"Wish","color":"gold"},{"text":"!","color":"green"}]'))
+w('ult_ready',tell('["",{"text":"Wish","color":"gold"},{"text":" is ready to use! Press ","color":"green"},{"text":"DROP","color":"gold","bold":true},{"text":" to activate it!","color":"green"}]'))
+w('queue',tell("Party Finder > Your party has been queued in the dungeon finder!"))
+w('gift',["clear @a","kill @e[type=item]","give @p diamond"])
+w('where',["execute as @p if items entity @s container.* minecraft:diamond run say ITEM NOCH DA","execute if entity @e[type=item] run say ITEM WEGGEWORFEN"])
 # Croesus-Run mit drei Truhen: Gewinn je Truhe neben dem Menü
 pre=lambda cost,*items:["Contents",*items,"","Cost",*cost,"","Click to view!"]
 H='[{"text":"Necron\'s Handle","color":"gold"}]'

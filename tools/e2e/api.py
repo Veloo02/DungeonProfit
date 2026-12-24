@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 D = "/tmp/e2e-api"
 HOSTS = ["api.hypixel.net", "hysky.de", "lb.tricked.dev"]
-# ID: (bestes Kaufgebot = Instant Sell, bestes Angebot = Sell Offer und Kaufpreis)
+# ID: (bestes Kaufgebot = Instant Sell, so zählen auch Kismet und Key; bestes Angebot = Sell Offer)
 BAZAAR = {"ESSENCE_WITHER": (2000, 2100), "ESSENCE_UNDEAD": (900, 1000), "RECOMBOBULATOR_3000": (9700000, 9800000), "KISMET_FEATHER": (1400000, 1500000),
           "DUNGEON_CHEST_KEY": (400000, 430000), "ENCHANTMENT_ULTIMATE_SOUL_EATER_1": (3000000, 3100000)}
 BIN = {"NECRON_HANDLE": 409000000, "SHADOW_WARP_SCROLL": 250000000}
@@ -90,8 +90,8 @@ def check(files):
         except (ValueError, KeyError): log = None
         if log is None or any(not d.get("name") for e in log for d in e.get("drops") or []): print("übersprungen, absichtlich kaputt (play8):", f); continue
         for e in log:
-            want = [(d["name"], d["coins"], income(d["name"]) * d["amount"]) for d in e["drops"]] + [("Key", e["keyCost"], BAZAAR["DUNGEON_CHEST_KEY"][1] * e["key"])]
-            if e["kismetCost"]: want.append(("Kismet", e["kismetCost"], BAZAAR["KISMET_FEATHER"][1]))
+            want = [(d["name"], d["coins"], income(d["name"]) * d["amount"]) for d in e["drops"]] + [("Key", e["keyCost"], BAZAAR["DUNGEON_CHEST_KEY"][0] * e["key"])]
+            if e["kismetCost"]: want.append(("Kismet", e["kismetCost"], BAZAAR["KISMET_FEATHER"][0]))
             for name, got, right in want:
                 drops += 1
                 if abs(got - right) > 1: wrong += 1; print(f"FALSCH {f}: {name} {got:,.0f} statt {right:,.0f}")

@@ -7,17 +7,35 @@ Ziel: **alle fünf** Klassen auf 50. Level über 50 gleichen niedrigere Klassen 
 - Pro Run bekommt die gespielte Klasse volle XP. Jede andere Klasse, die **ein Mitspieler** spielt, gibt dir **25 %** davon (`Team Bonus`). Beleg: 671.543 Berserk → 4 × 167.885,8. ✅
 - Fehlt eine Klasse in der Party, gibt es für sie nichts. Doppelte Klassen bringen keinen zweiten Bonus. ✅ (Forum)
 
+## So rechnet Hypixel
+`XP = Tabellenwert × Score/300 × (1 + Boni) × Tagesbonus × Event` ✅ geprüft an 32 Zeilen aus einem öffentlichen Chat-Log auf GitHub (November 2024, F3, F4 und F7), stimmt auf vier Stellen.
+
+| Teil | Wert |
+|---|---|
+| Tabellenwert | F1 110, F2 220, F3 560, F4 1.420, F5 2.400, F6 4.880, F7 28.000, M1 15.000, M2 20.000, M3 35.000, M4 55.000, M5 70.000, M6 100.000, M7 300.000 (FishMod = Bot; Wiki nennt F7 30k) |
+| Boni, werden addiert | Hecatomb bis 4 % (2 %, bei S+ doppelt), Scarf-Accessory 2/4/6 %, Shard „Catacombs Graduate“ bis 20 %, Essence-Perk der Klasse 2 % je Stufe bis 10 % |
+| Tagesbonus | ×1,4 für die ersten fünf geschafften Runs des Tages (`docs/EVENTS.md`) |
+| Event | ×1,3 in den Holidays, ×1,5 bei Derpy |
+
+- **Der Essence-Perk zählt nur für die Klasse, die du selbst spielst**, nicht im Team Bonus. Er heißt Toxophilite (Archer), Unbridled Rage (Berserk), Heart of Gold (Healer), Cold Efficiency (Mage) und Diamond in the Rough (Tank).
+- Der Team Bonus ist deshalb für alle Klassen gleich: ein Viertel des Werts ohne Perk.
+- Auf F1–F6 geben auch die Secrets Bonus-XP (0,5 % je Prozentpunkt über der Vorgabe), dort schwankt der Wert.
+
 ## XP pro Run: messen statt schätzen
-Andere Rechner schätzen aus Basis-XP × Boni (Hecatomb, Scarf-Accessory, Essence-Perks, Catacombs-Graduate-Attribut, Mayor). **Der Endblock nennt die echten Zahlen für jede Klasse**, also nehmen wir die (`XpRates`):
-- Je Floor und Klasse getrennt „selbst gespielt“ und „Team Bonus“, je bis zu 40 Runs; Normalwert = Mittel der letzten 10 ohne Event. Sobald es einen S+-Run gibt, zählen nur S+-Runs.
-- Fehlt eine der beiden Arten: aus der anderen mit 25 % umgerechnet. Fehlt die Klasse ganz: Mittel der übrigen.
-- Floor noch nie gespielt → Tabellenwert mit `~`: F1 110, F2 220, F3 560, F4 1.420, F5 2.400, F6 4.880, F7 28.000, M1 15.000, M2 20.000, M3 35.000, M4 55.000, M5 70.000, M6 100.000, M7 300.000 (FishMod = Bot; Wiki nennt F7 30k). Dazu kommen die eigenen Boni, abgelesen am schwersten schon gemessenen Floor (begrenzt auf 0,8–2,5).
+Andere Rechner schätzen die Boni. **Der Endblock nennt die echten Zahlen**, also nehmen wir die (`XpRates`):
+- Ein Wert je Run und Floor (Team Bonus × 4), höchstens 40. Normalwert = Mittel der letzten 10 ohne Event, der Tagesbonus ist immer herausgerechnet. Sobald es einen S+-Run gibt, zählen nur S+-Runs.
+- Dazu ein Faktor je Klasse für den Essence-Perk: selbst gespielt ÷ (Team Bonus × 4), sobald du die Klasse einmal gespielt hast.
+- Muss eine Klasse noch auf 50 und du hast sie nie selbst gespielt, rechnet die Mod ohne Perk. Die Zahl trägt dann ein `~`, der Hover nennt die Klassen: `Not measured yet  Archer, Mage`. Ein Run mit jeder davon genügt.
+- Floor noch nie gespielt → Tabellenwert mit `~`, dazu die eigenen Boni, abgelesen am schwersten schon gemessenen Floor (begrenzt auf 0,8–2,5).
 - Events: `docs/EVENTS.md`.
 
-**Obergrenze ohne Event (nur M7, dort ist der Tabellenwert sicher):** Eigene Boni auf die 300.000 sind Hecatomb 4 %, Scarf-Accessory 6 %, Scarf-Attribut 20 % und der Essence-Perk der Klasse bis 10 %, zusammen höchstens ×1,40. Gibt ein Run mehr als ×1,45, läuft ein Event, auch wenn es der erste gemessene Run ist. Fehlt ein Vergleichswert, wird der Faktor geschätzt: gemessen ÷ 1,36, gerundet auf 10 % (wer auf Class Average 50 spielt, liegt fast immer zwischen ×1,30 und ×1,40). Die Zahl trägt dann ein `~`, bis ein Run ohne Event da ist.
-Beispiel (Nutzer, Dezember 2026): 620.000 XP als Healer ÷ 1,36 = Event +50 %, normal 413.333 → `H ~55 (1877)`. NoammAddons zeigte für denselben Spieler 1900. Bis 0.3.7 galten die 620.000 als normal, daher 1251.
+**Obergrenze ohne Event (F7 und M1–M7):** Ohne Perk sind es höchstens ×1,30. Gibt ein Run mehr als ×1,36, umgerechnet auf Score 300 und ohne Tagesbonus, läuft ein Event, auch wenn es der erste gemessene Run ist. Fehlt ein Vergleichswert, wird sein Faktor geschätzt: gemessen ÷ 1,28, gerundet auf 10 %. Die Zahl trägt ein `~`, bis ein Run ohne Event oder in einem angesagten Event da ist.
 
-Ob dein eigener Essence-Perk auch auf den Team Bonus wirkt, ist egal, sobald beide Arten einer Klasse gemessen sind.
+Beispiel (Nutzer, Dezember 2026, Holidays +30 %): normal 399.550 XP, mit Event 519.415, in den ersten fünf Runs des Tages 727.181, also +82 %. Bis 0.3.7 galt das Mittel aus zehn solchen Runs (rund 620.000) als normal, daher `RTCA 1251`. 0.4.0 hielt den Tagesbonus für einen Teil des Events und zeigte `XP +82%`. Seit 0.4.1 steht dort `XP +30%`.
+
+### Warum NoammAddons weniger Runs zeigt
+NoammAddons misst nichts, sondern nimmt für jeden Spieler auf M7 420.000 XP pro eigenem Run und 105.000 Team Bonus an: alle Boni und Perks voll, Score 300. Beim Nutzer sind es 399.550 und 99.888, sein Berserk-Perk steht auf 0 % (aus seinen Bildern gerechnet). Derselbe Stand ergibt dort 1842 Runs und hier 1937. Die Zahl mit vollen Boni steht zum Vergleich im Hover: `With maxed boosts (420k)  1842 runs`.
+Volle Essence-Perks für Archer, Berserk und Mage würden ihm 80 bis 95 Runs sparen.
 
 Rechen-Floor: M7 (Wunsch des Nutzers, einstellbar).
 
@@ -40,7 +58,7 @@ Gegenprobe mit 300 Zufallsfällen: nie schlechter als die Schritt-für-Schritt-S
 ## Anzeige `RTCA  H 56 (1900)`
 - Buchstabe = **die Klasse, die du spielst** (A, B, H, M, T), dahinter ihre eigenen Runs `x[c]`, in Klammern N, also alle Klassen zusammen. Annahme: Party mit allen fünf Klassen.
 - Gespielte Klasse: Tab-Liste (Dungeon und Hub), `You have selected the Healer Dungeon Class!` oder der letzte Endblock. Gespeichert in `classes.json`.
-- Immer **ohne** Event gerechnet. Kein Event dauert 1.900 Runs, die Zahl mit Event steht nur im Hover.
+- Immer **ohne** Event und **ohne** Tagesbonus gerechnet. Kein Event dauert 1.900 Runs, die Zahl mit Event steht nur im Hover. Der Tagesbonus hängt davon ab, wie viele Runs du am Tag spielst.
 - Eigene Klasse fertig: `T done (1368)`. Alle fertig: `done`.
-- Hover: Class Average, Level und Runs je Klasse, `All classes`, XP pro Run, `With Holidays +50%`, Stunden bei deinem Runs/h.
+- Hover: Class Average, Level und Runs je Klasse, `All classes`, `XP per run (M7)  399.6k, others 99.89k` (gespielte Klasse, Team Bonus), `Not measured yet`, `With maxed boosts (420k)`, `With Holidays +30%`, `Daily bonus +40%  3 runs left`, Stunden bei deinem Runs/h.
 - Bis 0.3.7 stand vorn die Klasse mit den meisten fehlenden Runs und dahinter N (`M 1251`). Der Nutzer las das als falsch erkannte Klasse.

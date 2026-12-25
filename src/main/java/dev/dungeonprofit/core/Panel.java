@@ -3,6 +3,7 @@ package dev.dungeonprofit.core;
 import dev.dungeonprofit.core.event.Mayor;
 import dev.dungeonprofit.core.rtca.ClassXp;
 import dev.dungeonprofit.core.rtca.DungeonClass;
+import dev.dungeonprofit.core.rtca.XpRates;
 import dev.dungeonprofit.core.run.Stats;
 import dev.dungeonprofit.core.text.Fmt;
 
@@ -59,7 +60,7 @@ public final class Panel {
 		int runs = st.runs();
 		out.add(new Row("time", "Time", List.of(s(hm(st.totalMs()), Tone.TEXT), s(" (" + (st.downtimeMs < 500 ? "0:00" : clock(st.downtimeMs)) + " DT)", Tone.MUTED))));
 		out.add(new Row("runtime", "Run Time", List.of(s("AVG ", Tone.MUTED), s(clock(st.average(floor)), Tone.TEXT),
-				s(" PB " + (openPb(t, floor) ? "<" : ""), Tone.MUTED), s(clock(t.records.get(floor)), Tone.GOLD))));
+				s(" PB ", Tone.MUTED), s(clock(st.best(floor)), Tone.GOLD))));
 		out.add(new Row("runs", "Runs", List.of(s(Integer.toString(runs), Tone.TEXT), s(" (" + rate(st.perHour(runs, withDowntime)) + "/h)", Tone.MUTED))));
 		if (runs == 0) out.add(new Row("splus", "S+", List.of(s("–", Tone.MUTED))));
 		else {
@@ -146,7 +147,9 @@ public final class Panel {
 					line(out, e.getKey() + "  " + f.runs + " runs" + (f.failed > 0 ? ", " + f.failed + " failed" : ""),
 							f.runs == 0 ? "–" : "avg " + clock(f.sumMs / f.runs) + "  best " + clock(f.bestMs), Tone.TEXT);
 				}
-				if (openPb(t, t.shownFloor())) line(out, "Your real PB is faster", "/dgp pb " + t.shownFloor() + " m:ss", Tone.GOLD);
+				String floor = t.shownFloor();
+				if (t.records.get(floor) > 0) line(out, "All-time PB (" + floor + ")", (openPb(t, floor) ? "<" : "") + clock(t.records.get(floor)), Tone.GOLD);
+				if (openPb(t, floor)) line(out, "Know your PB? Set it", "/dgp pb " + floor + " m:ss", Tone.MUTED);
 				if (t.mayor(now).bonusScore()) line(out, "Paul: EZPZ", "+10 score", Tone.GOLD);
 			}
 			case "rtca" -> rtcaTooltip(t, st, withDowntime, now, out);
@@ -196,9 +199,13 @@ public final class Panel {
 		long all = r.normal().runs();
 		if (all == 0) return;
 		line(out, "All classes", all + " runs", Tone.TEXT);
-		line(out, "XP per run (" + r.floor() + ")", Fmt.shortNumber(r.mainXp()) + ", others " + Fmt.shortNumber(r.mainXp() / 4), Tone.TEXT);
+		line(out, "XP per run (" + r.floor() + ")", Fmt.shortNumber(r.own()) + ", others " + Fmt.shortNumber(r.team()), Tone.TEXT);
+		if (!r.unplayed().isEmpty()) line(out, "Not measured yet", String.join(", ", r.unplayed().stream().map(c -> c.label).toList()), Tone.WARN);
+		if (r.maxed() != null && r.maxed().runs() < all) line(out, "With maxed boosts (" + Fmt.shortNumber(XpRates.maxed(r.floor())) + ")", r.maxed().runs() + " runs", Tone.MUTED);
 		Tracker.Bonus b = t.bonus(now);
 		if (percent(b.factor()) > 0) line(out, "With " + b.name() + " +" + percent(b.factor()) + "%" + (b.until() > 0 ? ", " + left(b.until() - now) + " left" : ""), r.event().runs() + " runs", Tone.GOOD);
+		int daily = t.rates.dailyLeft(now);
+		line(out, "Daily bonus +" + percent(XpRates.DAILY) + "%", daily == 0 ? "used up today" : daily + (daily == 1 ? " run left" : " runs left"), daily == 0 ? Tone.MUTED : Tone.GOOD);
 		double perHour = st.perHour(st.runs(), withDowntime);
 		if (perHour > 0) line(out, "At your pace", Math.round(all / perHour) + "h", Tone.MUTED);
 	}

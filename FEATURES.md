@@ -1,15 +1,15 @@
 # Features
 
-## Fertig in 0.4.0
+## Fertig in 0.4.1
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48:12 DT)`, Downtime auch vor dem ersten Run | `RunTracker`, `Stats` |
-| D2 | `Run Time AVG 4:41 PB 3:58` | `Stats`, `Records` |
+| D2 | `Run Time AVG 4:41 PB 4:12`: Bestzeit der Session, die Bestzeit überhaupt im Hover | `Stats`, `Records` |
 | D3 | `Runs 56 (12.8/h)` | `Stats` |
 | D4 | `S+ 86% (48/56)` | `Stats` |
 | D5 | `Profit 520M (119.1M/h)`: gekaufte Truhen − Kosten − Keys − Kismets, Archfiend Helmet | `ChestParser`, `ChestTracker`, `Valuer` |
-| D6 | `RTCA H 56 (1900)`: gespielte Klasse, ihre Runs, alle Runs bis Class Average 50, ohne Event | `RtcaCalc`, `XpRates`, `ClassBook` |
-| D7 | Event-Erkennung über Wahl, Chat-Ansage und Messung, Marken neben dem Titel (`XP +50%`, `Paul`) | `Mayor`, `MayorService`, `XpNotice`, `XpRates` |
+| D6 | `RTCA H 56 (1900)`: gespielte Klasse, ihre Runs, alle Runs bis Class Average 50, ohne Event und Tagesbonus | `RtcaCalc`, `XpRates`, `ClassBook` |
+| D7 | Event-Erkennung über Wahl, Chat-Ansage und Messung, Marken neben dem Titel (`XP +30%`, `Paul`). Tagesbonus (+40 % in den ersten fünf Runs) im RTCA-Hover | `Mayor`, `MayorService`, `XpNotice`, `XpRates` |
 | D8 | Hover im Inventar: Profit, Runs, RTCA; Knöpfe Stop, Reset, Total, Stats; Titel klappt zu | `Panel`, `InventoryPanel` |
 | D9 | Session/Gesamt, Speichern 5 s nach Run oder Truhe, sonst alle 60 s und beim Beenden | `DungeonProfit` |
 | D10 | Einstellungsseite, HUD-Editor | `gui/` |
@@ -25,6 +25,16 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.4.0 → 0.4.1
+Rückmeldung des Nutzers vom 25.12.2026.
+- Geändert: `PB` im Panel ist die Bestzeit der Session, beim Knopf Total die seit der Installation. Die Bestzeit überhaupt steht im Hover: `All-time PB (M7)`.
+- Behoben: Auf F7 und M7 erkannte die Mod keinen Rekord, weil `(NEW RECORD!)` dort allein in der nächsten Zeile steht. Darum blieb vor der Bestzeit immer ein `<`.
+- Behoben: Neben dem Titel stand `XP +82%`, obwohl das Event nur 30 % gab. Die ersten fünf Runs eines Tages geben 40 % mehr, und 1,3 × 1,4 = 1,82. Dieser Tagesbonus wird jetzt getrennt gerechnet und steht nur im RTCA-Hover: `Daily bonus +40%  3 runs left`.
+- Genauer: RTCA rechnet Score, Tagesbonus und Event aus jedem Run heraus und misst den Essence-Perk jeder Klasse einzeln (`docs/RTCA.md`).
+- Neu im RTCA-Hover: XP pro Run für die gespielte Klasse und im Team, Klassen ohne gemessenen Perk (`Not measured yet`) und die Runs mit vollen Boni (`With maxed boosts (420k)`). So rechnet NoammAddons.
+- Behoben: War ein Run schneller als die feste Bestzeit, ohne dass Hypixel einen Rekord meldete, galt er trotzdem als echte Bestzeit.
+- Geprüft: Ein öffentliches Chat-Log vom November 2024 (12 Sessions, rund 25.000 Zeilen) lief durch den echten `Tracker`. Alle 28 geschafften Runs sind einmal gezählt, alle 37 Truhen mit ihren 135 Drops gebucht.
 
 ### Änderungen 0.3.7 → 0.4.0
 Rückmeldung des Nutzers vom ersten Spielen auf Hypixel.

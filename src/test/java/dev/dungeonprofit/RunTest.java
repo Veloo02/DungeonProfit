@@ -79,6 +79,53 @@ class RunTest {
 		assertTrue(rec.exact("M7"));
 	}
 
+	/** Auf F7 und M7 ist die Zeile mit allen Boss-Namen zu lang, „(NEW RECORD!)“ steht dann allein darunter (Chat-Log vom November 2024). */
+	@Test
+	void recordOnItsOwnLine() {
+		rec.best.put("M7", 200_000L);
+		start();
+		pass(457);
+		end("The Catacombs - Floor VII", "", "Team Score: 305 (S+)", "☠ Defeated Maxor, Storm, Goldor, and Necron in 07m 37s", "(NEW RECORD!)",
+				"> EXTRA STATS <", "+59,780 Catacombs Experience", "+41,447.5 Archer Experience");
+		pass(3);
+		assertTrue(last.record);
+		assertEquals(457_000, rec.get("M7"));
+		assertTrue(rec.exact("M7"));
+	}
+
+	/** Schneller als die gespeicherte Bestzeit, aber ohne Rekord-Meldung: dazwischen war der Spieler ohne die Mod noch schneller. */
+	@Test
+	void fasterWithoutRecordIsOpenAgain() {
+		rec.set("M7", 320_000);
+		start();
+		pass(300);
+		end("Team Score: 301 (S+)", "☠ Defeated Maxor, Storm, Goldor, and Necron in 05m 20s", "+100 Mage Experience");
+		pass(3);
+		assertTrue(rec.exact("M7"));
+		start();
+		pass(300);
+		end("Team Score: 301 (S+)", "☠ Defeated Maxor, Storm, Goldor, and Necron in 05m 00s", "+100 Mage Experience");
+		pass(3);
+		assertEquals(300_000, rec.get("M7"));
+		assertFalse(rec.exact("M7"));
+	}
+
+	/** Im selben Block stehen auch Bestmarken für Score, Schaden und Gegner: das sind keine Bestzeiten. */
+	@Test
+	void otherRecordsAreNoBestTime() {
+		start();
+		pass(457);
+		end("Team Score: 305 (S+) (NEW RECORD!)", "☠ Defeated Maxor, Storm, Goldor, and Necron in 07m 37s", "> EXTRA STATS <", "+41,447.5 Archer Experience",
+				"Total Damage as Archer: 12,345,678,901", "(NEW RECORD!)", "Enemies Killed: 143 (NEW RECORD!)");
+		pass(3);
+		assertFalse(last.record || rec.exact("M7"));
+		start();
+		pass(100);
+		end("Team Score: 120 (C)", "(NEW RECORD!)");
+		settle();
+		assertFalse(last.record || last.completed);
+	}
+
 	@Test
 	void t3Failed() {
 		start();

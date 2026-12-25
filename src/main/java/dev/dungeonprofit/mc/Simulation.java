@@ -98,7 +98,8 @@ public final class Simulation {
 			else {
 				line(t, r.nextInt(10) == 0 ? "Team Score: " + (285 + r.nextInt(14)) + " (S)" : "Team Score: " + (301 + r.nextInt(8)) + " (S+)");
 				long sec = (clock - start) / 1000;
-				line(t, String.format(Locale.ROOT, "☠ Defeated Maxor, Storm, Goldor, Necron, and Wither King in %02dm %02ds%s", sec / 60, sec % 60, sec < best ? " (NEW RECORD!)" : ""));
+				line(t, String.format(Locale.ROOT, "☠ Defeated Maxor, Storm, Goldor, Necron, and Wither King in %02dm %02ds", sec / 60, sec % 60));
+				if (sec < best) line(t, "(NEW RECORD!)");
 				best = Math.min(best, sec);
 				line(t, "+741,000 Catacombs Experience");
 				DungeonClass own = own(i);

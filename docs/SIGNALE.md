@@ -9,8 +9,8 @@ Alle Texte nach `Text.clean` (Farbcodes weg, Leerzeichen zusammengefasst, getrim
 | G2 | Floor (Sidebar) | `The Catacombs \((E|[FM][1-7])\)`, davor ein Gebietssymbol (`⏣` oder U+E067) | ✅ SkyHanni |
 | G3 | Endblock, Floor | `^(Master Mode )?(?:The )?Catacombs - (Entrance|Floor [IV]+)$` | ✅ SkyHanni, Odin |
 | G4 | Score + Rang | `^Team Score: (\d+) \((.{1,2})\)( \(NEW RECORD!\))?$`, Rang `S+`, `S`, `A` … | ✅ Odin |
-| G5 | Boss besiegt + offizielle Zeit | `^☠ Defeated (.+) in 0?([\dhms ]+?)\s*(\(NEW RECORD!\))?$` | ✅ Odin, Skyblocker |
-| G6 | XP | `^\+([\d,.]+) (Catacombs|Archer|Berserk|Healer|Mage|Tank) Experience( \(Team Bonus\))?$` | ✅ Zeilen vom Oktober 2026 (`+42,783.3 Berserk Experience (Team Bonus)`) |
+| G5 | Boss besiegt + offizielle Zeit | `^☠ Defeated (.+) in 0?([\dhms ]+?)\s*(\(NEW RECORD!\))?$`; auf F7 steht `(NEW RECORD!)` allein in der Zeile darunter | ✅ Odin, Skyblocker; eigene Zeile: Chat-Log vom November 2024 |
+| G6 | XP | `^\+([\d,.]+) (Catacombs|Archer|Berserk|Healer|Mage|Tank) Experience( \(Team Bonus\))?$` | ✅ Zeilen vom Oktober 2026 (`+42,783.3 Berserk Experience (Team Bonus)`). In den ersten fünf geschafften Runs des Tages stecken 40 % mehr drin, im Endblock steht keine eigene Zeile dafür (`docs/EVENTS.md`) |
 | G7 | Trenner | `> EXTRA STATS <` | ✅ |
 | G8 | Eigene Klasse, Mitspieler | Tab-Liste `[393] Name (Mage XL)`, evtl. Rang davor; tot: `(DEAD)`, leer: `(EMPTY)` | ✅ SkyHanni |
 | G9 | Team-Zahlen | Tab-Liste ` Secrets Found: 45`, ` Crypts: 5`, `Team Deaths: 1`; dazu ` Secrets Found: 87.5%` (ignorieren) | ✅ FishMod, Devonian, NoammAddons, Skyblocker |
@@ -27,6 +27,7 @@ Team Score: 301 (S+)
 **Fallen**
 - Klickt der Spieler (oder Odin) auf EXTRA STATS, kommt ein **zweiter** Block mit Score, Zeit und XP. Pro Run nur einmal zählen: nach dem ersten Abschluss sperren, bis G1 oder ein Weltwechsel kommt.
 - Reihenfolge der Zeilen nicht voraussetzen. Die XP-Zeilen können Sekunden nach G5 kommen: der Run wird 1 s nach der letzten XP-Zeile gebucht, ohne XP nach 15 s.
+- `(NEW RECORD!)` rutscht bei langen Boss-Namen in eine eigene Zeile: auf F7 belegt, auf M7 ist der Name noch länger. Es zählt nur direkt unter G5, denn Score, Schaden und Gegner haben im selben Block eigene Rekorde.
 - Dieselbe Mort-Zeile noch einmal auf demselben Server ist kein neuer Run.
 - Kein G5 = Run gescheitert.
 
@@ -106,8 +107,8 @@ Wunsch des Nutzers: wie der `Low Health Alert` von SkyHanni, der Amboss aber nur
 |---|---|---|
 | G40 | Mitspieler in der Sidebar: `[M] Name 7,361❤`, tot `[H] Name DEAD`, vor dem Start `[H] Name [Lv48]`. Steht die Zahl in Rot (`§c`), ist das Leben niedrig | ✅ SkyHanni, SkyBlockZH |
 | G41 | Eigene Ult in der Tab-Liste, Zeile unter dem eigenen Namen: ` Ultimate: Ready`, vor dem Start `N/A`, sonst die Restzeit (genaue Form ❓, nur `Ready` zählt) | ✅ zwei Mitschnitte |
-| G42 | Ult bereit: `Wish is ready to use! Press DROP to activate it!` und `Your Healer ULTIMATE Wish is now available!` | ✅ SkyBlockZH, Wortlaut mit `Wish` ❓ |
-| G43 | Ult benutzt: `Used Wish!` | ✅ SkyBlockZH, Wortlaut mit `Wish` ❓ |
+| G42 | Ult bereit: `Wish is ready to use! Press DROP to activate it!` und `Your Healer ULTIMATE Wish is now available!` | ✅ SkyBlockZH; dieselben Sätze mit `Rapid Fire` im Chat-Log vom November 2024, mit `Wish` ❓ |
+| G43 | Ult benutzt: `Used Wish!` | ✅ wie G42, mit `Wish` ❓ |
 
 Meldung bei jeder neuen roten Zahl, 1 s lang, wie bei SkyHanni; der Amboss schlägt fünfmal alle 100 ms und beginnt höchstens einmal pro Sekunde neu. Die Tab-Liste hinkt hinterher, darum gilt 5 s nach einer Chatzeile nur der Chat. Selbst tot = Ult nicht bereit.
 
@@ -121,4 +122,4 @@ Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `
 5. `/dgp dump` **im Dungeon Hub** tippen und die Datei aus `config/dungeonprofit/dumps/` schicken. Dazu dein Klassenlevel laut Spiel, zum Vergleichen.
 
 ## Muster ohne Update ändern
-`config/dungeonprofit/config.json` → `"patterns": {"run.score": "…"}`, wirkt nach Neustart. IDs: `run.start`, `run.header`, `run.score`, `run.defeated`, `run.xp`, `run.cata`, `sidebar.floor`, `sidebar.server`, `chest.title`, `chest.runMenu`, `chest.croesus`, `chest.bought`, `chest.helmet`, `chest.kismet`, `chest.key`, `class.percent`, `class.fraction`, `tab.profile`, `tab.unclaimed`, `tab.class`, `tab.classProgress`, `tab.team`, `tab.state`, `tab.ultimate`, `sidebar.mate`, `ult.ready`, `ult.used`, `chat.class`, `event.bonus`, `event.join`. Gruppenreihenfolge beibehalten; Fehlerhaftes wird ignoriert.
+`config/dungeonprofit/config.json` → `"patterns": {"run.score": "…"}`, wirkt nach Neustart. IDs: `run.start`, `run.header`, `run.score`, `run.defeated`, `run.record`, `run.xp`, `run.cata`, `sidebar.floor`, `sidebar.server`, `chest.title`, `chest.runMenu`, `chest.croesus`, `chest.bought`, `chest.helmet`, `chest.kismet`, `chest.key`, `class.percent`, `class.fraction`, `tab.profile`, `tab.unclaimed`, `tab.class`, `tab.classProgress`, `tab.team`, `tab.state`, `tab.ultimate`, `sidebar.mate`, `ult.ready`, `ult.used`, `chat.class`, `event.bonus`, `event.join`. Gruppenreihenfolge beibehalten; Fehlerhaftes wird ignoriert.

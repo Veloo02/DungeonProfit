@@ -27,7 +27,8 @@
 
 ## AVG und PB
 - AVG = Mittel aller abgeschlossenen Session-Runs auf dem zuletzt gespielten Floor.
-- PB dauerhaft je Floor. Quellen: eigene Runs, `/dungeonprofit pb`. Meldet G5 `(NEW RECORD!)`, die Zeit immer übernehmen, auch wenn der gespeicherte Wert kleiner ist (dann war er falsch). Ohne Rekord-Meldung und ohne `/dgp pb` ist die gespeicherte Zeit nur eine Obergrenze, das Panel zeigt `PB <4:41` (`Records.exact`).
+- **PB im Panel = schnellster Run der Session** auf diesem Floor (Wunsch des Nutzers, 25.12.2026). Steht der Knopf auf Total, ist es der schnellste seit der Installation. Noch kein Run: `–`.
+- Die Bestzeit überhaupt steht je Floor dauerhaft in `records.json` und erscheint nur im Hover: `All-time PB (M7)  3:41`. Quellen: eigene Runs, `/dungeonprofit pb`. Meldet G5 `(NEW RECORD!)`, die Zeit immer übernehmen, auch wenn der gespeicherte Wert kleiner ist (dann war er falsch). Ohne Rekord-Meldung und ohne `/dgp pb` ist die gespeicherte Zeit nur eine Obergrenze, der Hover zeigt `<4:41` (`Records.exact`).
 
 ## Profit
 `Profit = Σ (Drops zum Kaufzeitpunkt bewertet) − Truhenkosten − Dungeon Chest Keys − Kismet Feathers`

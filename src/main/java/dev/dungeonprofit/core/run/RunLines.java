@@ -15,6 +15,7 @@ public final class RunLines {
 	private static final Pattern HEADER = Patterns.of("run.header", "^(Master Mode )?(?:The )?Catacombs - (Entrance|Floor [IV]+)$");
 	private static final Pattern SCORE = Patterns.of("run.score", "^Team Score: (\\d+) \\((.{1,2})\\)(?: \\(NEW RECORD!\\))?$");
 	private static final Pattern DEFEATED = Patterns.of("run.defeated", "^☠ ?Defeated (.+) in ([\\dhms ]+?) ?(\\(NEW RECORD!\\))?$");
+	private static final Pattern RECORD = Patterns.of("run.record", "^\\(NEW RECORD!\\)$");
 	private static final Pattern XP = Patterns.of("run.xp", "^\\+([\\d,.]+) (\\w+) Experience(?: (\\(Team Bonus\\)))?.*$");
 	private static final Pattern CATA = Patterns.of("run.cata", "^\\+([\\d,.]+) Catacombs Experience.*$");
 	private static final Pattern TIME = Pattern.compile("(\\d+)([hms])");
@@ -59,6 +60,11 @@ public final class RunLines {
 	public static Defeated defeated(String line) {
 		Matcher m = DEFEATED.matcher(line);
 		return m.matches() ? new Defeated(time(m.group(2)), m.group(3) != null) : null;
+	}
+
+	/** Bei langen Boss-Namen (F7, M7) steht die Rekord-Meldung allein unter der Zeit. */
+	public static boolean record(String line) {
+		return RECORD.matcher(line).matches();
 	}
 
 	/** Nur Klassen-XP; Catacombs-XP und „+0 Experience (No Class Milestone Reached)“ → null. */

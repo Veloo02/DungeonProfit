@@ -57,6 +57,8 @@ public final class RunTracker {
 	private String endedBefore;
 	private boolean stopped;
 	private long lastXpMs = -1;
+	/** Die Zeile davor war „☠ Defeated …“ dieses Runs: nur direkt darunter meint „(NEW RECORD!)“ die Zeit */
+	private boolean afterDefeated;
 	private Run run;
 	private final Splits splits = new Splits();
 	/** letzter Stand der Tab-Liste im laufenden Run, -1 = noch nichts gesehen */
@@ -120,6 +122,8 @@ public final class RunTracker {
 	}
 
 	public void onChat(String line, long now) {
+		boolean underTime = afterDefeated;
+		afterDefeated = false;
 		if (RunLines.start(line)) {
 			if (state == State.ENDING) finish();
 			// dieselbe Zeile noch einmal auf demselben Server (Reconnect, Klick auf Mort): der Run läuft weiter
@@ -200,6 +204,7 @@ public final class RunTracker {
 			}
 			lastDefeated = line;
 			lastDefeatedMs = now;
+			afterDefeated = true;
 			run.completed = true;
 			run.record = defeated.record();
 			if (defeated.millis() > 0) {
@@ -207,6 +212,7 @@ public final class RunTracker {
 				run.official = true;
 			}
 		}
+		if (underTime && RunLines.record(line)) run.record = true;
 		double cata = RunLines.cata(line);
 		if (cata >= 0) {
 			run.cata = cata;

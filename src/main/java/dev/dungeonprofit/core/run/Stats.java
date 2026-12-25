@@ -187,6 +187,12 @@ public final class Stats {
 		return f == null || f.runs == 0 ? -1 : f.sumMs / f.runs;
 	}
 
+	/** Schnellster Run auf dem Floor oder -1. */
+	public long best(String floor) {
+		Floor f = floors.get(floor);
+		return f == null || f.runs == 0 ? -1 : f.bestMs;
+	}
+
 	public double revenue() {
 		return drops.values().stream().mapToDouble(i -> i.coins).sum();
 	}

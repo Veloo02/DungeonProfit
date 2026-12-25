@@ -17,16 +17,21 @@ import dev.dungeonprofit.core.run.RunTracker;
 import dev.dungeonprofit.core.run.Stats;
 import dev.dungeonprofit.core.text.Patterns;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Verbindet alles: Chat/Menü/Ticks hinein, Zahlen für das Panel heraus. Nur im Client-Thread benutzen. */
 public final class Tracker {
 	/**
-	 * @param normal ohne Event, @param event als bliebe das laufende bis zum Schluss
-	 * @param mainXp XP pro Run als gespielte Klasse ohne Event, @param estimated Klassen-Level oder XP pro Run sind nur geschätzt
+	 * @param normal ohne Event und Tagesbonus, @param event als bliebe das laufende bis zum Schluss
+	 * @param maxed mit vollen Boni ({@link XpRates#maxed}), so rechnen andere Mods; null = für den Floor unbekannt
+	 * @param own XP pro Run als zuletzt gespielte Klasse, @param team als Team Bonus
+	 * @param unplayed Klassen, die noch Runs brauchen, aber nie selbst gespielt wurden: ihr Essence-Perk fehlt in der Rechnung
+	 * @param estimated Klassen-Level oder XP pro Run sind nur geschätzt
 	 */
-	public record Rtca(RtcaCalc.Result normal, RtcaCalc.Result event, double mainXp, String floor, boolean estimated) {
+	public record Rtca(RtcaCalc.Result normal, RtcaCalc.Result event, RtcaCalc.Result maxed, double own, double team, String floor, List<DungeonClass> unplayed, boolean estimated) {
 	}
 
 	/** Laufender Bonus auf Klassen-XP. @param factor 1 = keiner, @param until Ende in ms, 0 = unbekannt */
@@ -229,8 +234,8 @@ public final class Tracker {
 		r.xp.values().forEach(x -> classes.gain(x.clazz(), x.amount()));
 		if (!r.completed) return;
 		// zu Ende gegangen, während der Spieler auf SkyBlock war: dann kommt keine neue Ansage
-		if (notice.factor() != 1 && rates.without(knownBonus(now), r.floor, r.xp.values(), r.sPlus())) notice.clear();
-		rates.addRun(r.floor, r.xp.values(), r.sPlus(), knownBonus(now), now);
+		if (notice.factor() != 1 && rates.without(r, knownBonus(now), mayor(now).classXpFactor(), now)) notice.clear();
+		rates.addRun(r, knownBonus(now), now);
 	}
 
 	public String shownFloor() {
@@ -251,8 +256,8 @@ public final class Tracker {
 		if (floor == null || !classes.complete()) return null;
 		RtcaCalc.Result normal = RtcaCalc.calc(classes.xp, rates.rates(floor, 1)), event = RtcaCalc.calc(classes.xp, rates.rates(floor, bonus(at).factor()));
 		if (normal == null || event == null) return null;
-		double main = 0;
-		for (DungeonClass c : DungeonClass.values()) main += rates.main(floor, c) / DungeonClass.values().length;
-		return new Rtca(normal, event, main, floor, !rates.measured(floor) || rates.rough(floor) || !classes.exact());
+		List<DungeonClass> unplayed = Arrays.stream(DungeonClass.values()).filter(c -> normal.plays().get(c) > 0 && !rates.perks.containsKey(c)).toList();
+		return new Rtca(normal, event, RtcaCalc.calc(classes.xp, RtcaCalc.flat(XpRates.maxed(floor))), rates.main(floor, classes.played), rates.off(floor),
+				floor, unplayed, !unplayed.isEmpty() || !rates.measured(floor) || rates.rough(floor) || !classes.exact());
 	}
 }

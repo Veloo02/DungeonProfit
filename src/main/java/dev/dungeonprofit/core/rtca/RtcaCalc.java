@@ -19,6 +19,13 @@ public final class RtcaCalc {
 	private RtcaCalc() {
 	}
 
+	/** Für jede Klasse dasselbe, als Team Bonus ein Viertel. */
+	public static Map<DungeonClass, Rate> flat(double main) {
+		Map<DungeonClass, Rate> out = new EnumMap<>(DungeonClass.class);
+		for (DungeonClass c : DungeonClass.values()) out.put(c, new Rate(main, main / 4));
+		return out;
+	}
+
 	/** @return null, wenn eine Klasse ohne XP-Stand oder brauchbare Rate ist */
 	public static Result calc(Map<DungeonClass, Double> xp, Map<DungeonClass, Rate> rates) {
 		Map<DungeonClass, Double> need = new EnumMap<>(DungeonClass.class);

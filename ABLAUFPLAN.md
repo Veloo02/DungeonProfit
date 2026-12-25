@@ -5,7 +5,7 @@ Start-Prompt und Einrichtung stehen in `UEBERGABE.md` Abschnitt 1. Hier stehen d
 ## Phase 1 – Prüfen (ohne Nutzer)
 | Schritt | Fertig, wenn |
 |---|---|
-| Java 25 einrichten, `tools/beide.sh` | 158 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
+| Java 25 einrichten, `tools/beide.sh` | 182 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
 | Code gegen `docs/` lesen, Fehler suchen; besonders `RunTracker`, `ChestTracker`, `XpRates` | jeder gefundene Fehler hat erst einen roten, dann grünen Test |
 | GitHub Actions | baut die Jar |
 | `tools/e2e` in beiden Versionen | wie `docs/screenshot-26.3.png`: 1 Run, 1 Kismet, Profit 708M (Preise aus `api.py`), RTCA `H 232 (296)` |
@@ -42,6 +42,7 @@ Erst fragen, dann bauen. Ideen, die zum Tracker passen (System22 und DRT haben �
 | Werte pro Stunde mit Downtime? | **vom Nutzer (22.12.): nein**, nur Zeit im Run (umschaltbar) |
 | Zählen gescheiterte Runs bei S+ %? | **vom Nutzer (22.12.): nein**, nur geschaffte |
 | RTCA-Floor? | **vom Nutzer (22.12.): immer M7** (umschaltbar) |
+| Welche PB steht im Panel? | **vom Nutzer (25.12.2026):** die der Session, die Bestzeit überhaupt nur im Hover |
 | AVG/PB für den zuletzt gespielten Floor, Runs/S+/Profit über alle Floors? | ja |
 | Was sollen „Rare“ und „Players“ zeigen? (auf den Bildern nicht zu sehen) | Rare: Drops ab 10M je Stück mit Runs seit dem letzten. Players: Mitspieler mit gemeinsamen Runs, Durchschnitt, S+ |
 | Drops aus dem Run selbst (Mobs, Secrets) mitzählen? | nein, nur Reward Chests |

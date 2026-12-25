@@ -1,4 +1,4 @@
-import json,os
+import json,os,re
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 D='pack/data/t/function/'
 os.makedirs(D,exist_ok=True)
@@ -15,14 +15,17 @@ w('side',side)
 count=["scoreboard objectives add n dummy","scoreboard players add r n 1"]
 w('start',count+tell("[NPC] Mort: Here, I found this map when I first entered the dungeon."))
 end=["","                    Master Mode The Catacombs - Floor VII","",'["",{"text":"                          Team Score: ","color":"white"},{"text":"305","color":"green"},{"text":" (","color":"white"},{"text":"S+","color":"gold","bold":true},{"text":")","color":"white"}]',
- '["",{"text":"          ☠ ","color":"red"},{"text":"Defeated ","color":"yellow"},{"text":"Maxor, Storm, Goldor, Necron, and Wither King","color":"red"},{"text":" in ","color":"yellow"},{"text":"04m 41s","color":"green"},{"text":" (NEW RECORD!)","color":"light_purple"}]',
+ '["",{"text":"          ☠ ","color":"red"},{"text":"Defeated ","color":"yellow"},{"text":"Maxor, Storm, Goldor, Necron, and Wither King","color":"red"},{"text":" in ","color":"yellow"},{"text":"04m 41s","color":"green"}]',
+ '["",{"text":"                              (NEW RECORD!)","color":"light_purple","bold":true}]', # bei langen Boss-Namen in einer eigenen Zeile
  "                              > EXTRA STATS <","                    +450,000 Catacombs Experience","                    +372,000 Healer Experience"]+["              +93,000 %s Experience (Team Bonus)"%c for c in("Archer","Berserk","Mage","Tank")]
+# 372.000 = M7, Score 305, 22 % eigene Boni. Die ersten fünf Runs des Tages geben 40 % mehr, ein Event kommt obendrauf
+def block(time,bonus): return tell(*[re.sub(r"\+([\d,]+)(?= \w+ Experience)",lambda m:f"+{int(m[1].replace(',',''))*bonus:,.0f}",l.replace("04m 41s",time)) for l in end])
 RUNS=40
-for k in range(RUNS): w(f'end_{k}',tell(*[l.replace("04m 41s","04m %02ds"%(41-k)) for l in end]))
+for k in range(RUNS): w(f'end_{k}',block("04m %02ds"%(41-k),1.4 if k<5 else 1))
 w('end',[f"execute if score r n matches {k+1} run function t:end_{k}" for k in range(RUNS)])
 # Run in einem angesagten Event: Hypixel nennt es nur beim Betreten von SkyBlock
-w('event',tell("Welcome to Hypixel SkyBlock!",'["",{"text":"HOLIDAYS! ","color":"gold","bold":true},{"text":"Temporarily earn ","color":"aqua"},{"text":"50%","color":"green"},{"text":" more skill AND dungeon experience!","color":"aqua"}]'))
-w('end_event',tell(*[l.replace("04m 41s","03m 59s").replace("+372,000","+620,000").replace("+93,000","+155,000") for l in end]))
+w('event',tell("Welcome to Hypixel SkyBlock!",'["",{"text":"HOLIDAYS! ","color":"gold","bold":true},{"text":"Temporarily earn ","color":"aqua"},{"text":"30%","color":"green"},{"text":" more skill AND dungeon experience!","color":"aqua"}]'))
+w('end_event',block("03m 59s",1.3))
 w('buy',tell("  BEDROCK CHEST REWARDS",'["    ",{"text":"Necron\'s Handle","color":"gold"}]',"    Wither Essence x90",""))
 w('jackpot',tell('[{"text":"JACKPOT! ","color":"green","bold":true},{"text":"You just ","color":"yellow"},{"text":"DOUBLED","color":"green"},{"text":" a ","color":"yellow"},{"text":"Necron\'s Handle","color":"gold"},{"text":"!","color":"yellow"}]'))
 def item(slot,name,lore,id="minecraft:chest"):

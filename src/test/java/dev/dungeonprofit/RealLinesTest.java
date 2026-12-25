@@ -35,6 +35,19 @@ class RealLinesTest {
 		assertNull(RunLines.xp("Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s"));
 	}
 
+	/** Aus einem öffentlichen Chat-Log vom November 2024: kurz genug steht der Rekord hinter der Zeit, sonst in einer eigenen Zeile. */
+	@Test
+	void newRecord() {
+		var d = RunLines.defeated(Text.clean("§f     §r§c☠ §r§eDefeated §r§cMaxor, Storm, Goldor, and Necron §r§ein §r§a07m 37s"));
+		assertEquals(457_000, d.millis());
+		assertFalse(d.record());
+		assertTrue(RunLines.record(Text.clean("§a§r§f                              §r§d§l§r§d§l(NEW RECORD!)")));
+		assertTrue(RunLines.defeated("☠ Defeated Sadan in 04m 35s (NEW RECORD!)").record());
+		assertEquals(10_361.9, RunLines.xp(Text.clean("§f               §r§8+§r§310,361.9 Mage Experience §r§b(Team Bonus)")).amount());
+		assertEquals(272, RunLines.score(Text.clean("§f                 §r§fTeam Score: §r§a272 §r§f(§r§bS§r§f) §r§d§l(NEW RECORD!)")).score());
+		assertFalse(RunLines.record(Text.clean("§f                  §r§fEnemies Killed: §r§a143 §r§d§l(NEW RECORD!)")));
+	}
+
 	/** Zeilen vom Oktober 2026 */
 	@Test
 	void xpLines() {

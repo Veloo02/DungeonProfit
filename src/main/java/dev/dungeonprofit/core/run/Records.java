@@ -7,7 +7,8 @@ import java.util.Set;
 
 /**
  * Dauerhafte Bestzeiten je Floor und je Abschnitt. „(NEW RECORD!)“ von Hypixel schlägt den gespeicherten Wert immer.
- * Ohne diesen Zusatz ist auch der schnellste eigene Run sicher nicht die echte Bestzeit: die stammt dann von vor der Installation.
+ * Ohne diesen Zusatz ist auch der schnellste eigene Run nicht die echte Bestzeit: die stammt dann von vor der Installation.
+ * Ausnahme sind Dateien bis 0.4.0, dort fehlt er auf F7 und M7 auch bei echten Rekorden.
  */
 public final class Records {
 	public Map<String, Long> best = new HashMap<>();
@@ -24,7 +25,10 @@ public final class Records {
 		}
 		if (!r.official) return;
 		if (r.record) set(r.floor, r.millis);
-		else best.merge(r.floor, r.millis, Math::min);
+		else if (r.millis < best.getOrDefault(r.floor, Long.MAX_VALUE)) {
+			best.put(r.floor, r.millis);
+			exact.remove(r.floor); // schneller als die feste Bestzeit und trotzdem kein Rekord
+		}
 	}
 
 	public void set(String floor, long millis) {

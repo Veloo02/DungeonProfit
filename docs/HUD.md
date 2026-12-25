@@ -6,12 +6,12 @@ Screenshots aus dem Dev-Client mit Simulationsdaten (oben: Derpy-Event und Profi
 
 - Wunsch des Nutzers: Zeilen Time, Run Time, Runs, S+, Profit, RTCA; **Design wie der Blaze-Tracker**.
 - Farben aus BlazeUtils `hud/Theme` (`hud/Theme.java`): Label #B4B4BC, Wert #F4F4F5, Zusätze #7C7C86, gut #4ADE80, schlecht #F87171, Gold (PB, Paul) #FACC15, Akzent (RTCA-Klasse) #FF6A1A, Haarlinie Weiß 14 %.
-- Zeilen: `Time 50m (5:12 DT)`, `Run Time AVG 4:31 PB <3:55`, `Runs 10 (13.3/h)`, `S+ 90% (9/10)`, `Profit`, `RTCA H 56 (1900)` (gespielte Klasse, ihre Runs, alle Runs).
+- Zeilen: `Time 50m (5:12 DT)`, `Run Time AVG 4:31 PB 3:55` (PB der Session), `Runs 10 (13.3/h)`, `S+ 90% (9/10)`, `Profit`, `RTCA H 56 (1900)` (gespielte Klasse, ihre Runs, alle Runs).
 - Sichtbar laut `Show panel`: `After runs + hub` (Standard), `Dungeons + hub` (auch im Run) oder `Everywhere`. Bis 0.3.7 waren das zwei Schalter; wer einen davon ausschaltete, sah das Panel im Run trotzdem nicht.
 - Titelzeile: `▼ Dungeons`, Event-Marken, rechts der Floor. Klick klappt zu (nur im Inventar).
 - Knöpfe Stop/Resume, Reset (zweimal), Total/Session nur im Inventar.
-- `<` vor der PB = nur eine Obergrenze: Hypixel meldete für die schnellste Zeit seit der Installation keinen `(NEW RECORD!)`, die echte Bestzeit ist also schneller. `/dgp pb M7 3:58` trägt sie ein, der nächste Rekord setzt sie von selbst.
-- `?` hinter dem Profit = ein Drop hat keinen Preis, `~` vor RTCA = Schätzung.
+- Im Hover von Run Time, Runs und S+ steht die Bestzeit überhaupt: `All-time PB (M7)  3:41`. Mit `<` davor ist sie nur eine Obergrenze: Hypixel meldete für die schnellste Zeit seit der Installation keinen `(NEW RECORD!)`, die echte Bestzeit ist also schneller (in Dateien bis 0.4.0 fehlt die Meldung auf F7 und M7 immer). `/dgp pb M7 3:58` trägt sie ein, der nächste Rekord setzt sie von selbst.
+- `?` hinter dem Profit = ein Drop hat keinen Preis, `~` vor RTCA = Schätzung. Sie wird genau, sobald ein Run gemessen ist und du jede Klasse, die noch auf 50 muss, einmal gespielt hast (`docs/RTCA.md`).
 - Bekannt: Bei kleinem Fenster (854 px, GUI 2) überlappt das Panel im Inventar mit dem Inventarfenster; ab 1280 px nicht.
 
 ## Durchlauf in 26.3 mit nachgebauten Hypixel-Texten

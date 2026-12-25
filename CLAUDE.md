@@ -3,11 +3,12 @@
 Clientseitiger Fabric-Mod für **Hypixel SkyBlock**: **ein** kompaktes HUD für Dungeons (F1–M7): Zeit + Downtime, Run-Zeiten, Runs/h, S+-Quote, Profit, RTCA (Runs bis Class Average 50) samt Event-Erkennung, dazu **ein** Statistik-Fenster (Loot, Runs, Sessions, Rare, Players).
 Eigenes Repo, Mod-ID `dungeonprofit`, Paket `dev.dungeonprofit`. `Veloo02/GardenProfit` und `Veloo02/BlazeUtils` sind Vorlagen: **nur lesen**, dort nie etwas ändern oder pushen.
 
-## Stand 0.4.0 (24.12.2026) – ZUERST LESEN
-- **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 158 JUnit-Tests grün.
-- **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien, Healer-Alarm (Ambossschläge gezählt), Truhen-Fenster ziehen, Downtime im Hub, XP-Event. Ganzer Ablauf zuletzt mit 0.4.0 in 26.2 und 26.3, Preise aus der nachgebauten API (`tools/e2e/api.py`).
+## Stand 0.4.1 (25.12.2026) – ZUERST LESEN
+- **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 183 JUnit-Tests grün.
+- **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien, Healer-Alarm (Ambossschläge gezählt), Truhen-Fenster ziehen, Downtime im Hub, XP-Event. Ganzer Ablauf zuletzt mit 0.4.1 in 26.2 und 26.3, dazu ein Update mit den Werten des Nutzers aus 0.4.0. Preise aus der nachgebauten API (`tools/e2e/api.py`).
 - Live geprüft (24.12.2026, 0.4.0): Bazaar-, Items-, BIN- und Wahl-API. Paul erkannt, Amtszeit bis 26.12.2026 20:15 MEZ.
-- **Der Nutzer spielt die Mod seit Dezember 2026 auf Hypixel.** Seine Bilder bestätigen Run-Erkennung, Zeiten, S+ und Truhen (auf den Coin gleich mit Skyblocker). Was ihm falsch vorkam, ist in 0.4.0 behoben (`FEATURES.md`). Ein Dump fehlt weiter; was unbelegt ist, trägt ❓ in `docs/SIGNALE.md`.
+- **Der Nutzer spielt die Mod seit Dezember 2026 auf Hypixel.** Seine Bilder bestätigen Run-Erkennung, Zeiten, S+, gespielte Klasse und Truhen (auf den Coin gleich mit Skyblocker). Was ihm falsch vorkam, ist in 0.4.0 und 0.4.1 behoben oder erklärt (`FEATURES.md`, `docs/RTCA.md`). Ein Dump fehlt weiter; was unbelegt ist, trägt ❓ in `docs/SIGNALE.md`.
+- Bis ein Dump kommt: Ein öffentliches Chat-Log vom November 2024 (F3, F4, F7) lief durch den echten `Tracker`, alle 28 Runs und 37 Truhen stimmen. Echte Zeilen daraus stehen in `RealLinesTest`.
 - Nicht neu anfangen: auf diesem Stand weiterbauen. Reihenfolge in `ABLAUFPLAN.md`.
 
 | Datei | Inhalt |
@@ -18,7 +19,7 @@ Eigenes Repo, Mod-ID `dungeonprofit`, Paket `dev.dungeonprofit`. `Veloo02/Garden
 | `docs/SIGNALE.md` | Chat-/Menütexte, Quelle, Status, Dump-Plan |
 | `docs/DATENMODELL.md` | Regeln für Zeit, Runs, Profit |
 | `docs/RTCA.md` | Formel + XP-Messung |
-| `docs/EVENTS.md` | Paul, Derpy, Century, Calvin |
+| `docs/EVENTS.md` | Tagesbonus, Paul, Derpy, Century, Calvin |
 | `docs/PREISE.md` | Preisquellen, ID-Fallen |
 | `docs/ENTWICKELN.md` | Bauen, Dev-Client ohne Bildschirm, Code-Karte |
 | `reference/rtca_reference.py` | zweite, unabhängige RTCA-Rechnung |

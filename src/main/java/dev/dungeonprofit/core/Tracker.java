@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 public final class Tracker {
 	/**
 	 * @param normal ohne Event und Tagesbonus, @param event als bliebe das laufende bis zum Schluss
-	 * @param maxed mit vollen Boni ({@link XpRates#maxed}), so rechnen andere Mods; null = für den Floor unbekannt
+	 * @param maxed mit vollen Boni ({@link XpRates#maxed}), zum Vergleich mit anderen Mods; null = für den Floor unbekannt
 	 * @param own XP pro Run als zuletzt gespielte Klasse, @param team als Team Bonus
 	 * @param unplayed Klassen, die noch Runs brauchen, aber nie selbst gespielt wurden: ihr Essence-Perk fehlt in der Rechnung
 	 * @param estimated Klassen-Level oder XP pro Run sind nur geschätzt

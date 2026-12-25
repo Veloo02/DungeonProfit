@@ -110,6 +110,17 @@ class RunTest {
 		assertFalse(rec.exact("M7"));
 	}
 
+	/** Ohne lesbare Zeit zählt der Run, aber die selbst gestoppte wird nie zur Bestzeit. */
+	@Test
+	void noTimeNoBestTime() {
+		start();
+		pass(300);
+		end("Team Score: 301 (S+)", "☠ Defeated Maxor, Storm, Goldor, and Necron in 0s", "(NEW RECORD!)", "+100 Mage Experience");
+		pass(3);
+		assertTrue(last.completed && last.millis >= 300_000);
+		assertEquals(-1, rec.get("M7"));
+	}
+
 	/** Im selben Block stehen auch Bestmarken für Score, Schaden und Gegner: das sind keine Bestzeiten. */
 	@Test
 	void otherRecordsAreNoBestTime() {

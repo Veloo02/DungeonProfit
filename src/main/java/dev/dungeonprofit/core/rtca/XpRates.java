@@ -340,7 +340,7 @@ public final class XpRates {
 		return Math.max(0.8, Math.min(2.5, boost));
 	}
 
-	/** Alle Boni und Perks voll, Score 300 (M7: 420k). So viel nimmt z. B. NoammAddons für jeden an. 0 = unbekannter Floor. */
+	/** Alle Boni und Perks voll, Score 300 (M7: 420k). Dazu passen die Zahlen von NoammAddons, egal welcher Spieler. 0 = unbekannter Floor. */
 	public static double maxed(String floor) {
 		return BASE.getOrDefault(floor, 0d) * 1.4;
 	}

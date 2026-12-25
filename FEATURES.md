@@ -32,7 +32,7 @@ Rückmeldung des Nutzers vom 25.12.2026.
 - Behoben: Auf F7 und M7 erkannte die Mod keinen Rekord, weil `(NEW RECORD!)` dort allein in der nächsten Zeile steht. Darum blieb vor der Bestzeit immer ein `<`.
 - Behoben: Neben dem Titel stand `XP +82%`, obwohl das Event nur 30 % gab. Die ersten fünf Runs eines Tages geben 40 % mehr, und 1,3 × 1,4 = 1,82. Dieser Tagesbonus wird jetzt getrennt gerechnet und steht nur im RTCA-Hover: `Daily bonus +40%  3 runs left`.
 - Genauer: RTCA rechnet Score, Tagesbonus und Event aus jedem Run heraus und misst den Essence-Perk jeder Klasse einzeln (`docs/RTCA.md`).
-- Neu im RTCA-Hover: XP pro Run für die gespielte Klasse und im Team, Klassen ohne gemessenen Perk (`Not measured yet`) und die Runs mit vollen Boni (`With maxed boosts (420k)`). So rechnet NoammAddons.
+- Neu im RTCA-Hover: XP pro Run für die gespielte Klasse und im Team, Klassen ohne gemessenen Perk (`Not measured yet`) und die Runs mit vollen Boni (`With maxed boosts (420k)`). Dazu passt die Zahl von NoammAddons.
 - Behoben: War ein Run schneller als die feste Bestzeit, ohne dass Hypixel einen Rekord meldete, galt er trotzdem als echte Bestzeit.
 - Geprüft: Ein öffentliches Chat-Log vom November 2024 (12 Sessions, rund 25.000 Zeilen) lief durch den echten `Tracker`. Alle 28 geschafften Runs sind einmal gezählt, alle 37 Truhen mit ihren 135 Drops gebucht.
 

@@ -34,8 +34,8 @@ Andere Rechner schätzen die Boni. **Der Endblock nennt die echten Zahlen**, als
 Beispiel (Nutzer, Dezember 2026, Holidays +30 %): normal 399.550 XP, mit Event 519.415, in den ersten fünf Runs des Tages 727.181, also +82 %. Bis 0.3.7 galt das Mittel aus zehn solchen Runs (rund 620.000) als normal, daher `RTCA 1251`. 0.4.0 hielt den Tagesbonus für einen Teil des Events und zeigte `XP +82%`. Seit 0.4.1 steht dort `XP +30%`.
 
 ### Warum NoammAddons weniger Runs zeigt
-NoammAddons misst nichts, sondern nimmt für jeden Spieler auf M7 420.000 XP pro eigenem Run und 105.000 Team Bonus an: alle Boni und Perks voll, Score 300. Beim Nutzer sind es 399.550 und 99.888, sein Berserk-Perk steht auf 0 % (aus seinen Bildern gerechnet). Derselbe Stand ergibt dort 1842 Runs und hier 1937. Die Zahl mit vollen Boni steht zum Vergleich im Hover: `With maxed boosts (420k)  1842 runs`.
-Volle Essence-Perks für Archer, Berserk und Mage würden ihm 80 bis 95 Runs sparen.
+NoammAddons bekommt die Zahl von einem eigenen Server, dessen Code nicht offen ist. Zurückgerechnet passt sie genau zu festen 420.000 XP pro eigenem M7-Run und 105.000 Team Bonus: alle Boni und Perks voll, Score 300. Beim Nutzer sind es 399.550 und 99.888, sein Berserk-Perk steht auf 0 % (beides aus seinen Bildern gerechnet). Derselbe Stand ergibt dort 1842 Runs und hier 1937. Die Zahl mit vollen Boni steht zum Vergleich im Hover: `With maxed boosts (420k)  1842 runs`.
+Mit vollen Essence-Perks für Archer, Berserk und Mage wären es auch bei ihm 1843 Runs.
 
 Rechen-Floor: M7 (Wunsch des Nutzers, einstellbar).
 

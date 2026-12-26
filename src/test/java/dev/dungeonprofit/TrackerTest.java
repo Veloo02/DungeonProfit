@@ -577,6 +577,172 @@ class TrackerTest {
 		assertEquals("AVG – PB –", row("runtime"));
 	}
 
+	/** Kauf einer Truhe im gerade offenen Menü. */
+	void buy() {
+		t.onChestMenu(ChestTest.offer("Bedrock", "5 Coins", "Implosion"), false, now += 1000);
+		chat("  BEDROCK CHEST REWARDS");
+	}
+
+	/** Drop-Wand: jede Truhe kennt ihren Run, im Dungeon wie bei Croesus. */
+	@Test
+	void chestsRememberTheirRun() {
+		t.records.completions.put("M7", 1336);
+		run(350_000);
+		buy();
+		long first = t.session.runLog.getFirst().at;
+		assertEquals(1337, t.session.runLog.getFirst().no);
+		assertEquals(first, t.session.chestLog.getLast().run);
+		// Truhe geöffnet, bevor der Endblock ganz da ist
+		t.onWorldChange(now += 1000);
+		t.runs.onFloor("M7");
+		chat(RunLines.START);
+		for (int i = 0; i < 280; i++) t.tick(now += 1000);
+		chat("Team Score: 305 (S+)");
+		chat("☠ Defeated Maxor, Storm, Goldor, Necron, and Wither King in 04m 40s");
+		long second = now;
+		buy();
+		for (int i = 0; i < 20; i++) t.tick(now += 1000);
+		assertEquals(second, t.session.runLog.getLast().at);
+		assertEquals(second, t.session.chestLog.getLast().run);
+		assertEquals(1338, t.session.runLog.getLast().no);
+		t.onWorldChange(now += 1000);
+		run(350_000);
+		long third = t.session.runLog.getLast().at;
+		t.onWorldChange(now += 1000);
+		// Croesus: der dritte Run steht oben, die ersten beiden sind als geöffnet bekannt
+		t.onCroesus(now += 1000);
+		t.onCroesusClick(1, List.of(CroesusTest.at(10, "M7", now - third, now)), 10);
+		t.onCroesusClick(1, List.of(), 10); // Doppelklick: der Kopf hängt schon am Mauszeiger
+		t.onCroesus(now += 50); // bis der Server das nächste Menü schickt
+		t.onRunMenu("M7", now += 50);
+		t.onRunMenu("M7", now += 100);
+		buy();
+		assertEquals(third, t.session.chestLog.getLast().run);
+		// zweite Truhe mit Key aus demselben Run
+		t.onRunMenu("M7", now += 100);
+		t.onChestMenu(ChestTest.offer("Obsidian", "5 Coins", "Wither Shield"), false, now += 1000);
+		chat("  OBSIDIAN CHEST REWARDS");
+		assertEquals(third, t.session.chestLog.getLast().run);
+		// nächster Eintrag, dessen Klick nicht zu sehen war: unbekannt statt falsch
+		t.onCroesus(now += 1000);
+		t.onRunMenu("M7", now += 1000);
+		buy();
+		assertEquals(0, t.session.chestLog.getLast().run);
+	}
+
+	/** Titel im Master Mode können abgeschnitten sein, dann nennt der angeklickte Eintrag den Floor. */
+	@Test
+	void floorFromTheClickedEntry() {
+		run(350_000);
+		t.onWorldChange(now += 1000);
+		t.onCroesus(now += 1000);
+		t.onCroesusClick(1, List.of(CroesusTest.at(10, "M5", 40 * 60_000, now)), 10);
+		t.onRunMenu(null, now += 1000);
+		buy();
+		assertEquals("M5", t.session.chestLog.getLast().floor);
+		assertEquals(0, t.session.chestLog.getLast().run); // Run ohne Mod
+		t.onCroesus(now += 1000);
+		t.onRunMenu(null, now += 1000);
+		buy();
+		assertEquals("M7", t.session.chestLog.getLast().floor);
+	}
+
+	/** Truhe im Hub ohne gesehenes Run-Menü: Run unbekannt statt geraten. */
+	@Test
+	void chestInTheHubWithoutRunMenu() {
+		run(350_000);
+		t.onWorldChange(now += 1000);
+		buy();
+		assertEquals(0, t.session.chestLog.getLast().run);
+		// verlassener Run, der erst im Hub als gescheitert gilt
+		t.runs.onFloor("M7");
+		chat(RunLines.START);
+		for (int i = 0; i < 60; i++) t.tick(now += 1000);
+		t.onWorldChange(now += 1000);
+		for (int i = 0; i < 11 * 60; i++) t.tick(now += 1000);
+		assertFalse(t.session.runLog.getLast().ok);
+		buy();
+		assertEquals(0, t.session.chestLog.getLast().run);
+	}
+
+	/** Das Verlaufs-Menü bei Mort hat vor dem Run denselben Titel, und ein Klick bei Croesus gilt nach dem Serverwechsel nicht mehr. */
+	@Test
+	void staleMenusAndClicks() {
+		t.onRunMenu("F5", now += 1000);
+		run(350_000);
+		buy();
+		long end = t.session.runLog.getLast().at;
+		assertEquals("M7", t.session.chestLog.getLast().floor);
+		assertEquals(end, t.session.chestLog.getLast().run);
+		t.onWorldChange(now += 1000);
+		t.onCroesus(now += 1000);
+		t.onCroesusClick(1, List.of(CroesusTest.at(10, "M7", now - end, now)), 10);
+		t.onWorldChange(now += 1000);
+		t.onRunMenu("F5", now += 1000);
+		buy();
+		assertEquals("F5", t.session.chestLog.getLast().floor);
+		assertEquals(0, t.session.chestLog.getLast().run);
+	}
+
+	/** Gerollt, aber nichts gekauft: auch dieser Eintrag kennt seinen Run. */
+	@Test
+	void rerollWithoutPurchaseKnowsItsRun() {
+		run(350_000);
+		var o = ChestTest.offer("Bedrock", "5 Coins", "Implosion");
+		t.onChestMenu(o, false, now += 1000);
+		t.onChestMenu(o, true, now += 500);
+		t.onWorldChange(now += 1000);
+		assertFalse(t.session.chestLog.getLast().opened);
+		assertEquals(t.session.runLog.getLast().at, t.session.chestLog.getLast().run);
+	}
+
+	/** Runs aus früheren Sessions stehen auch bei Croesus. */
+	@Test
+	void croesusFindsRunsOfOlderSessions() {
+		run(350_000);
+		long at = t.session.runLog.getFirst().at;
+		var old = t.session;
+		t.past = () -> List.of(old);
+		t.resetSession();
+		t.onCroesus(now += 3 * 60 * 60_000);
+		t.onCroesusClick(1, List.of(CroesusTest.at(10, "M7", now - at, now)), 10);
+		t.onRunMenu("M7", now += 100);
+		buy();
+		assertEquals(at, t.session.chestLog.getLast().run);
+	}
+
+	/** Run-Nummern und Croesus gelten je Profil, also merkt sich jeder Run seins. */
+	@Test
+	void runsKnowTheirProfile() {
+		t.profile = "Kiwi";
+		run(350_000);
+		t.profile = "Lime";
+		run(350_000);
+		assertEquals(List.of("Kiwi", "Lime"), t.session.runLog.stream().map(r -> r.profile).toList());
+		// zwei Stunden später zurück auf Kiwi: bei Croesus liegt nur der ältere
+		t.profile = "Kiwi";
+		var old = t.session;
+		t.past = () -> List.of(old);
+		t.resetSession();
+		long at = old.runLog.getFirst().at;
+		t.onCroesus(now += 2 * 60 * 60_000);
+		t.onCroesusClick(1, List.of(CroesusTest.at(10, "M7", now - at, now)), 10);
+		t.onRunMenu("M7", now += 100);
+		buy();
+		assertEquals(at, t.session.chestLog.getLast().run);
+	}
+
+	@Test
+	void profileMenuSetsRunNumbers() {
+		assertTrue(t.onCompletions("M7", 1337));
+		assertTrue(t.unsaved);
+		assertFalse(t.onCompletions("M7", 1337));
+		run(350_000);
+		assertEquals(1338, t.session.runLog.getFirst().no);
+		assertFalse(t.onCompletions("M7", 1338));
+		assertTrue(t.onCompletions("M7", 1345)); // anderswo ohne Mod gespielt
+	}
+
 	/** Kismet benutzt, dann Reset, dann gekauft: in jeder Session passen Protokoll und Profit zusammen. */
 	@Test
 	void resetBetweenKismetAndPurchase() {

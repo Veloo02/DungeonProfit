@@ -10,6 +10,10 @@ public final class RunEntry {
 	/** Zeitpunkt des Endblocks */
 	public long at;
 	public String floor;
+	/** der wievielte auf diesem Floor, siehe {@link dev.dungeonprofit.core.run.Records#completions}; 0 = unbekannt */
+	public int no;
+	/** SkyBlock-Profil, leer = unbekannt, siehe {@link #on} */
+	public String profile = "";
 	public long ms;
 	public int score;
 	public String rank = "";
@@ -23,6 +27,11 @@ public final class RunEntry {
 	public Map<String, DungeonClass> party = new LinkedHashMap<>();
 	/** Abschnitte, siehe {@link dev.dungeonprofit.core.run.Splits} */
 	public Map<String, Long> splits = new LinkedHashMap<>();
+
+	/** Auf diesem Profil gespielt? Runs von vor 0.5.0 zählen zu jedem. */
+	public boolean on(String current) {
+		return profile.isEmpty() || profile.equals(current);
+	}
 
 	public boolean sPlus() {
 		return ok && "S+".equals(rank);

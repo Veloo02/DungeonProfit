@@ -4,9 +4,12 @@ import dev.dungeonprofit.DungeonProfit;
 import dev.dungeonprofit.Messages;
 import dev.dungeonprofit.config.SessionStore;
 import dev.dungeonprofit.core.Panel;
+import dev.dungeonprofit.core.Tracker;
 import dev.dungeonprofit.core.log.ChestEntry;
 import dev.dungeonprofit.core.log.Report;
+import dev.dungeonprofit.core.log.RngItem;
 import dev.dungeonprofit.core.log.RunEntry;
+import dev.dungeonprofit.core.log.Wall;
 import dev.dungeonprofit.core.rtca.DungeonClass;
 import dev.dungeonprofit.core.run.Splits;
 import dev.dungeonprofit.core.run.Stats;
@@ -27,15 +30,17 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.TreeSet;
 
-/** Statistik-Fenster mit den Reitern Loot, Runs, Sessions, Rare und Players. Zeigt nur an ({@link Report}); Klicks treffen nur eigene Flächen. */
+/** Statistik-Fenster mit den Reitern Loot, Runs, Sessions, Drops und Players. Zeigt nur an ({@link Report}, {@link Wall}); Klicks treffen nur eigene Flächen. */
 public class StatsScreen extends Screen {
-	public static final List<String> TABS = List.of("Loot", "Runs", "Sessions", "Rare", "Players");
-	private static final int LOOT = 0, RUNS = 1, SESSIONS = 2, RARE = 3, PLAYERS = 4;
-	/** ab diesem Stückpreis gilt ein Drop als selten */
-	private static final double RARE_COINS = 10_000_000;
+	public static final List<String> TABS = List.of("Loot", "Runs", "Sessions", "Drops", "Players");
+	public static final int DROPS = 3;
+	private static final int LOOT = 0, RUNS = 1, SESSIONS = 2, PLAYERS = 4;
 	private static final String[] RANGES = {"This session", "Today", "7 days", "30 days", "All time"};
 	private static final int PAD = 6, ROW = 12, GAP = 6, LAST_RUNS = 30;
+	/** Breite der Liste neben der Drop-Wand und Höhe einer Schilderreihe */
+	private static final int COUNTS = 172, SIGN = Signs.H + 8;
 	/** rechter Rand der Kismet-Spalte, links neben „+233.4M ?“ */
 	private static final int KISMET = 60;
 	private static final long DAY = 24 * 60 * 60_000L;
@@ -66,6 +71,8 @@ public class StatsScreen extends Screen {
 	private static Stats picked;
 	/** angeklickter Mitspieler, null = der häufigste */
 	private static String mate;
+	/** Reiter „Drops“: nur Schilder dieses Drops, null = alle */
+	private static String only;
 
 	private final List<Hit> hits = new ArrayList<>();
 	private final List<Line> tip = new ArrayList<>();
@@ -73,12 +80,13 @@ public class StatsScreen extends Screen {
 	private int split, mx, my, lw, lh;
 	private float scale = 1;
 	private Report report, list;
+	private Wall wall;
+	private List<Wall.Sign> signs = List.of();
 	/** je Session der Liste ein eigener Report */
 	private List<Report> each = List.of();
 	private List<Line> details = List.of(), hours = List.of(), costs = List.of(), kinds = List.of(), byFloor = List.of(), byClass = List.of();
 	private List<Report.Drop> drops = List.of();
 	private List<Report.Split> splits = List.of();
-	private List<Report.Rare> rare = List.of();
 	private List<Report.Group> mates = List.of();
 	private List<String> floors = List.of();
 	private long builtAt;
@@ -135,10 +143,16 @@ public class StatsScreen extends Screen {
 			details = details(picked != null ? picked : current);
 			return;
 		}
+		if (tab == DROPS) {
+			Tracker t = DungeonProfit.tracker();
+			wall = new Wall(all, t.records.completions, t.profile, floor, since(listRange, now));
+			if (wall.counts.stream().noneMatch(c -> c.item().name().equals(only))) only = null; // anderer Floor
+			signs = wall.signs.stream().filter(s -> only == null || s.item().name().equals(only)).toList();
+			return;
+		}
 		report = new Report(range == 0 ? List.of(picked != null ? picked : current) : all, floor, since(range, now));
-		drops = tab == LOOT || tab == RARE ? report.drops() : List.of();
+		drops = tab == LOOT ? report.drops() : List.of();
 		splits = tab == RUNS ? report.splits(report.splitFloor()) : List.of();
-		rare = tab == RARE ? report.rare(RARE_COINS) : List.of();
 		mates = tab == PLAYERS ? report.mates() : List.of();
 		hours = hours(report);
 		costs = costs(report);
@@ -217,13 +231,13 @@ public class StatsScreen extends Screen {
 		header(x + PAD + 2, y, x + w - PAD);
 		g.fill(x + 1, y + 22, x + w - 1, y + 23, Theme.LINE);
 		int left = x + PAD, right = x + w - PAD, top = y + 23 + GAP + 28 + GAP, bottom = y + h - PAD, colW = (right - left - GAP) / 2;
-		split = left + colW + GAP / 2;
+		split = left + (tab == DROPS ? COUNTS : colW) + GAP / 2;
 		int x2 = left + colW + GAP;
 		switch (tab) {
 			case LOOT -> loot(left, x2, y + 23 + GAP, top, bottom, colW, now);
 			case RUNS -> runs(left, x2, y + 23 + GAP, top, bottom, colW, now);
 			case SESSIONS -> sessions(left, x2, y + 23 + GAP, top, bottom, colW, now);
-			case RARE -> rare(left, x2, y + 23 + GAP, top, bottom, colW, now);
+			case DROPS -> drops(left, right, y + 23 + GAP, top, bottom);
 			default -> players(left, x2, y + 23 + GAP, top, bottom, colW, now);
 		}
 		if (!tip.isEmpty()) tooltip();
@@ -242,14 +256,19 @@ public class StatsScreen extends Screen {
 			x += w + 14;
 		}
 		if (Simulation.active()) g.text(font, "sample data", x, y + 7, Theme.WARN, true);
-		String shown = tab == SESSIONS ? RANGES[listRange] : range == 0 && picked != null ? date(picked) : RANGES[range];
+		String shown = lists() ? RANGES[listRange] : range == 0 && picked != null ? date(picked) : RANGES[range];
 		right = chip(right, y + 4, "Show", shown, () -> step(1), () -> step(-1));
 		chip(right - 4, y + 4, "Floor", floor == null ? "all" : floor, () -> nextFloor(1), () -> nextFloor(-1));
 	}
 
+	/** Diese Reiter gehen über alle Sessions und haben ihren eigenen Zeitraum: „This session“ wäre dort meist nur eine Zeile. */
+	private static boolean lists() {
+		return tab == SESSIONS || tab == DROPS;
+	}
+
 	private void step(int d) {
 		int n = RANGES.length;
-		if (tab == SESSIONS) listRange = 1 + Math.floorMod(listRange - 1 + d, n - 1); // „This session“ wäre hier nur eine Zeile
+		if (lists()) listRange = 1 + Math.floorMod(listRange - 1 + d, n - 1);
 		else if (picked != null && range == 0) picked = null;
 		else range = Math.floorMod(range + d, n);
 	}
@@ -275,7 +294,7 @@ public class StatsScreen extends Screen {
 		for (int i = 0; i < n; i++) {
 			int cx = x + i * (w + GAP), end = i == n - 1 ? right : cx + w;
 			Ui.box(g, cx, y, end, y + 28, Theme.BG_RAISED, Theme.LINE);
-			g.text(font, cards[i].label(), cx + PAD, y + 5, Theme.TEXT_3, true);
+			g.text(font, Ui.cut(font, cards[i].label(), w - 2 * PAD), cx + PAD, y + 5, Theme.TEXT_3, true);
 			g.text(font, Ui.cut(font, cards[i].value(), w - 2 * PAD), cx + PAD, y + 16, cards[i].color(), true);
 			if (cards[i].tip().isEmpty()) continue;
 			boolean hover = Ui.inside(mx, my, cx, y, end, y + 28);
@@ -292,23 +311,30 @@ public class StatsScreen extends Screen {
 		return y + 19;
 	}
 
-	/** Kasten mit Überschrift und scrollbaren Zeilen. @param col 0 = linke, 1 = rechte Spalte (eigener Scrollstand) */
 	private void rows(int col, int x, int y, int w, int bottom, String title, String note, int n, String empty, Row row) {
+		rows(col, x, y, w, bottom, title, note, n, ROW, empty, row);
+	}
+
+	/** Kasten mit Überschrift und scrollbaren Zeilen. @param col 0 = linke, 1 = rechte Spalte (eigener Scrollstand), @param rh Zeilenhöhe */
+	private void rows(int col, int x, int y, int w, int bottom, String title, String note, int n, int rh, String empty, Row row) {
 		int top = box(x, y, w, bottom, title, note), view = bottom - 3 - top;
 		if (n == 0) g.text(font, Ui.cut(font, empty, w - 2 * PAD), x + PAD, top + 2, Theme.TEXT_3, true);
-		int max = Math.max(0, n * ROW - view), pos = scroll[col] = Math.clamp(scroll[col], 0, max), end = x + w - PAD - (max > 0 ? 3 : 0);
+		int max = Math.max(0, n * rh - view), pos = scroll[col] = Math.clamp(scroll[col], 0, max), end = x + w - PAD - (max > 0 ? 3 : 0);
 		g.enableScissor(x + 1, top, x + w - 1, top + view);
-		for (int i = pos / ROW; i < n && top + i * ROW - pos < top + view; i++) {
-			int ry = top + i * ROW - pos;
-			boolean hover = my >= top && my < top + view && Ui.inside(mx, my, x + 1, ry, x + w - 1, ry + ROW);
-			if (hover) g.fill(x + 1, ry, x + w - 1, ry + ROW, Theme.BG_HOVER);
+		for (int i = pos / rh; i < n && top + i * rh - pos < top + view; i++) {
+			int ry = top + i * rh - pos;
+			boolean hover = my >= top && my < top + view && Ui.inside(mx, my, x + 1, ry, x + w - 1, ry + rh);
+			if (hover) g.fill(x + 1, ry, x + w - 1, ry + rh, Theme.BG_HOVER);
 			row.draw(i, x + PAD, ry + 2, end, hover);
 		}
 		g.disableScissor();
-		if (max > 0) {
-			int bar = Math.max(10, view * view / (n * ROW)), by = top + (view - bar) * pos / max;
-			g.fill(x + w - 4, by, x + w - 2, by + bar, Theme.LINE_STRONG);
-		}
+		scrollbar(x + w, top, view, n * rh, pos, Theme.LINE_STRONG);
+	}
+
+	private void scrollbar(int right, int top, int view, int total, int pos, int color) {
+		if (total <= view) return;
+		int bar = Math.max(10, view * view / total), by = top + (view - bar) * pos / (total - view);
+		g.fill(right - 4, by, right - 2, by + bar, color);
 	}
 
 	private static int money(double v) {
@@ -573,38 +599,104 @@ public class StatsScreen extends Screen {
 		return out;
 	}
 
-	// ---------------------------------------------------------------- Rare
+	// ---------------------------------------------------------------- Drops
 
-	private void rare(int x1, int x2, int y, int top, int bottom, int w, long now) {
-		Report r = report;
-		double worth = 0;
-		Report.Rare best = null;
-		for (Report.Rare d : rare) {
-			worth += d.drop().coins;
-			if (best == null || d.drop().coins / d.drop().amount > best.drop().coins / best.drop().amount) best = d;
+	/** Links Anzahl und Schnitt je Drop, rechts die Wand: je Drop ein Schild, neuester Run zuerst. */
+	private void drops(int x1, int right, int y, int top, int bottom) {
+		Wall w = wall;
+		int n = signs.size(), x2 = x1 + COUNTS + GAP;
+		// angeklickt, sonst der wichtigste Drop der gezeigten Floors, sonst der Handle
+		List<Wall.Count> shown = only == null ? w.counts : w.counts.stream().filter(c -> c.item().name().equals(only)).toList();
+		Wall.Count main = shown.isEmpty() ? new Wall.Count(RngItem.HANDLE, 0, 0, 0, -1, 0, true) : shown.getFirst();
+		boolean handle = main.item() == RngItem.HANDLE;
+		cards(x1, y, right, new Card(only == null ? "RNG drops" : main.item().label(), Fmt.grouped(shown.stream().mapToLong(Wall.Count::count).sum()), Theme.TEXT),
+				new Card("Last " + (handle ? "handle" : main.item().label()), main.ago() < 0 ? "none yet" : ago(main.ago()), Theme.TEXT),
+				new Card("Runs per " + (handle ? "handle" : "drop"), main.every() < 0 ? "–" : Fmt.grouped(main.every()), Theme.TEXT),
+				new Card("Rerolled", n == 0 ? "–" : signs.stream().filter(s -> s.chest().rerolled).count() + " of " + n, Theme.TEXT),
+				new Card("Worth", worth(shown.stream().mapToDouble(Wall.Count::coins).sum(), shown.stream().allMatch(Wall.Count::priced)), Theme.TEXT));
+		rows(0, x1, top, COUNTS, bottom, "TOTAL", runs(w.runs), w.counts.size(), 2 * ROW, "Finish a run first.", (i, x, ry, end, hover) -> {
+			Wall.Count c = w.counts.get(i);
+			String name = c.item().name();
+			boolean got = c.count() > 0, chosen = name.equals(only);
+			if (chosen) g.fill(x - PAD + 1, ry - 2, x - PAD + 3, ry + 2 * ROW - 2, Theme.ACCENT);
+			hits.add(new Hit(x - PAD, ry - 2, end + PAD, ry + 2 * ROW - 2, () -> {
+				only = chosen ? null : name;
+				scroll[1] = 0;
+				builtAt = 0;
+			}, null));
+			Signs.icon(g, c.item(), x, ry + 2, got);
+			g.text(font, c.item().label(), x + 21, ry + 1, got ? c.item().color() : Theme.TEXT_3, true);
+			String count = got ? "×" + Fmt.grouped(c.count()) : "–";
+			Ui.right(g, font, count, end, ry + 1, got ? Theme.TEXT : Theme.TEXT_3);
+			if (c.shiny() > 0) Ui.right(g, font, c.shiny() + " shiny", end - font.width(count) - 4, ry + 1, Theme.GOLD);
+			g.text(font, c.ago() < 0 ? "none in " + runs(c.runs()) : ago(c.ago()), x + 21, ry + 11, Theme.TEXT_3, true);
+			if (c.every() > 0) Ui.right(g, font, "1 in " + Fmt.grouped(c.every()), end, ry + 11, Theme.TEXT_2);
+			if (!hover) return;
+			if (got) tip.add(new Line("Worth", Theme.TEXT_2, worth(c.coins(), c.priced()), Theme.TEXT));
+			tip.add(new Line(c.item().floors().isEmpty() ? "Runs" : "Runs on " + String.join(", ", new TreeSet<>(c.item().floors())), Theme.TEXT_2, Fmt.grouped(c.runs()), Theme.TEXT));
+			tip.add(new Line(chosen ? "Click to show all" : "Click to show only these", Theme.TEXT_3, "", 0));
+		});
+		int in = box(x2, top, right - x2, bottom, "RNG WALL", w.uncounted.isEmpty() ? "newest run first" : "") - 2, view = bottom - 1 - in;
+		if (!w.uncounted.isEmpty()) uncounted(right - PAD, top + 5);
+		int cols = Math.max(1, (right - x2 - 8) / (Signs.W + 4)), gap = (right - x2 - cols * Signs.W) / (cols + 1), total = (Math.max(1, n) + cols - 1) / cols * SIGN + 8;
+		int pos = scroll[1] = Math.clamp(scroll[1], 0, Math.max(0, total - view));
+		g.enableScissor(x2 + 1, in, right - 1, bottom - 1);
+		Signs.wall(g, x2 + 1, in, right - 1, bottom - 1, pos);
+		int first = (right - x2 - cols * Signs.W - (cols - 1) * gap) / 2;
+		if (n == 0) {
+			String none = only == null ? "No RNG drop" : "No " + main.item().label(), since = "in " + runs(only == null ? w.runs : main.runs());
+			Signs.sign(g, font, x2 + first, in + 8, false, 0, List.of(new Signs.Ink("", 0), new Signs.Ink(none, Theme.TEXT), new Signs.Ink(since, Theme.TEXT_2)));
 		}
-		cards(x1, y, x2 + w, new Card("Rare drops", Integer.toString(rare.size()), Theme.TEXT), new Card("Worth", coins(worth), Theme.TEXT),
-				new Card("Share of loot", r.loot > 0 ? percent(worth / r.loot) : "–", Theme.TEXT), new Card("Best", best == null ? "–" : shortName(best.drop().name), best == null ? Theme.TEXT : color(best.drop().color)),
-				new Card("Runs since last", rare.isEmpty() ? "–" : Integer.toString(rare.getFirst().runsAgo()), Theme.TEXT));
-		List<Report.Drop> items = drops.stream().filter(d -> d.priced() && d.coins() / d.amount() >= RARE_COINS).toList();
-		rows(0, x1, top, w, bottom, "BY ITEM", Fmt.shortNumber(RARE_COINS) + "+ each", items.size(), "Nothing rare yet.", (i, x, ry, end, hover) -> {
-			Report.Drop d = items.get(i);
-			g.fill(x, ry - 1, x + 2, ry + 8, color(d.color()));
-			g.text(font, Ui.cut(font, shortName(d.name()), end - x - 126), x + 6, ry, color(d.color()), true);
-			Ui.right(g, font, r.done.isEmpty() ? "×" + d.amount() : "1 in " + Math.max(1, Math.round(r.done.size() / (double) d.amount())) + " runs", end - 46, ry, Theme.TEXT_3);
-			Ui.right(g, font, coins(d.coins()), end, ry, Theme.TEXT);
-			if (hover) tip.add(new Line("Dropped", Theme.TEXT_2, d.amount() + "×", Theme.TEXT));
-			if (hover) tip.add(new Line("Each", Theme.TEXT_2, coins(d.coins() / d.amount()), Theme.TEXT));
-		});
-		rows(1, x2, top, w, bottom, "LATEST", "", rare.size(), "Drops worth " + Fmt.shortNumber(RARE_COINS) + " or more show up here.", (i, x, ry, end, hover) -> {
-			Report.Rare d = rare.get(i);
-			g.text(font, Fmt.age(now - d.chest().at), x, ry, Theme.TEXT_3, true);
-			g.text(font, text(d.chest().floor), x + 26, ry, Theme.TEXT_2, true);
-			g.text(font, Ui.cut(font, shortName(d.drop().name), end - x - 46 - 116), x + 46, ry, color(d.drop().color), true);
-			Ui.right(g, font, d.runsAgo() == 0 ? "" : d.runsAgo() + (d.runsAgo() == 1 ? " run ago" : " runs ago"), end - 46, ry, Theme.TEXT_3);
-			Ui.right(g, font, coins(d.drop().coins), end, ry, Theme.TEXT);
-			if (hover) chestTip(d.chest());
-		});
+		for (int i = 0; i < n; i++) {
+			int sx = x2 + first + i % cols * (Signs.W + gap), sy = in + 8 + i / cols * SIGN - pos;
+			if (sy + SIGN < in || sy >= bottom) continue;
+			boolean hover = my >= in && my < bottom - 1 && Ui.inside(mx, my, sx, sy, sx + Signs.W, sy + Signs.H);
+			sign(signs.get(i), sx, sy, hover);
+		}
+		g.disableScissor();
+		scrollbar(right, in, view, total, pos, Theme.TEXT_3);
+	}
+
+	private void sign(Wall.Sign s, int x, int y, boolean hover) {
+		RunEntry r = s.run();
+		String label = s.shiny() ? s.item() == RngItem.HANDLE ? "Shiny Handle" : "Shiny " + s.item().label() : s.item().label();
+		if (s.drop().amount > 1) label = s.drop().amount + "x " + label;
+		Signs.sign(g, font, x, y, hover, s.shiny() ? Theme.GOLD : 0, List.of(
+				new Signs.Ink(text(s.chest().floor) + (s.number() > 0 ? " Run " + (s.exact() ? "" : "~") + Fmt.grouped(s.number()) : ""), Theme.TEXT),
+				new Signs.Ink(label, s.shiny() ? Theme.GOLD : s.item().color()),
+				new Signs.Ink(s.chest().rerolled ? "Reroll: yes" : "Reroll: no", s.chest().rerolled ? Theme.GOOD : Theme.TEXT_2),
+				new Signs.Ink(r == null ? DATE.format(Instant.ofEpochMilli(s.chest().at)) : ago(s.ago()), Theme.TEXT_2)));
+		if (!hover) return;
+		tip.add(new Line(DATE.format(Instant.ofEpochMilli(r == null ? s.chest().at : r.at)), Theme.TEXT_2, r == null ? "" : Panel.clock(r.ms), Theme.TEXT));
+		if (r != null && r.score > 0) tip.add(new Line("Score", Theme.TEXT_2, r.score + " " + r.rank, r.sPlus() ? Theme.GOOD : Theme.TEXT));
+		if (r != null && !s.exact()) tip.add(new Line("~ last run before this chest", Theme.TEXT_3, "", 0));
+		chestTip(s.chest());
+	}
+
+	/** Hinweis rechts oben, solange Hypixels Zählung fehlt. */
+	private void uncounted(int right, int y) {
+		String s = "counted since install, see here";
+		int x = right - font.width(s);
+		boolean hover = Ui.inside(mx, my, x - 3, y - 3, right + 3, y + 10);
+		g.text(font, s, x, y, Theme.WARN, true);
+		if (!hover) return;
+		String f = wall.uncounted.iterator().next();
+		tip.add(new Line("Open Mort > Catacombs Profile once,", Theme.TEXT, "", 0));
+		tip.add(new Line("then run numbers match Hypixel's.", Theme.TEXT, "", 0));
+		tip.add(new Line("Or type your total: /dgp runs " + f + " 1234", Theme.TEXT_2, "", 0));
+	}
+
+	private static String worth(double coins, boolean priced) {
+		return priced ? coins(coins) : coins > 0 ? coins(coins) + " ?" : "no price";
+	}
+
+	/** „last run“, „105 runs ago“ */
+	private static String ago(int runs) {
+		return runs == 0 ? "last run" : runs(runs) + " ago";
+	}
+
+	private static String runs(int n) {
+		return Fmt.grouped(n) + (n == 1 ? " run" : " runs");
 	}
 
 	// ---------------------------------------------------------------- Players
@@ -664,7 +756,8 @@ public class StatsScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double h, double v) {
-		scroll[x / scale < split ? 0 : 1] -= (int) Math.signum(v) * 2 * ROW;
+		int col = x / scale < split ? 0 : 1;
+		scroll[col] -= (int) Math.signum(v) * (tab == DROPS && col == 1 ? SIGN / 2 : 2 * ROW);
 		return true;
 	}
 

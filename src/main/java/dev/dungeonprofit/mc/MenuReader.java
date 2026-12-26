@@ -1,14 +1,24 @@
 package dev.dungeonprofit.mc;
 
 import dev.dungeonprofit.DungeonProfit;
+import dev.dungeonprofit.DungeonProfitClient;
+import dev.dungeonprofit.Messages;
+import dev.dungeonprofit.config.SessionStore;
+import dev.dungeonprofit.core.Spot;
 import dev.dungeonprofit.core.Tracker;
 import dev.dungeonprofit.core.chest.ChestOffer;
 import dev.dungeonprofit.core.chest.ChestParser;
+import dev.dungeonprofit.core.chest.Croesus;
 import dev.dungeonprofit.core.rtca.ClassMenuParser;
 import dev.dungeonprofit.core.rtca.DungeonClass;
+import dev.dungeonprofit.core.run.FloorMenu;
 import dev.dungeonprofit.core.run.RunLines;
+import dev.dungeonprofit.core.text.Fmt;
 import dev.dungeonprofit.core.text.TabLines;
 import dev.dungeonprofit.core.text.Text;
+import dev.dungeonprofit.hud.Ui;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -18,15 +28,31 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /** Liest Sidebar (Floor, Dungeon Hub) und offene Menüs. Nur lesen: keine Klicks, keine Pakete. */
 public final class MenuReader {
 	private static int tick, pose;
 	private static boolean dungeonArea, dungeonHub;
+	/** frisch gelesene Run-Zahlen, noch nicht gemeldet */
+	private static final Map<String, Integer> COUNTED = new TreeMap<>(Comparator.reverseOrder());
+	private static int unchanged;
 
 	private MenuReader() {
+	}
+
+	/** Welcher Run bei Croesus geöffnet wird: Klicks dort nur beobachten, sie gehen unverändert ans Menü. */
+	public static void register() {
+		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (!(screen instanceof AbstractContainerScreen<?> cs) || screen instanceof InventoryScreen) return;
+			ScreenMouseEvents.beforeMouseClick(screen).register((s, e) -> DungeonProfitClient.guard("Croesus", () -> onClick(cs, e.x(), e.y())));
+		});
 	}
 
 	/** Dungeon oder Dungeon Hub? (für die Sichtbarkeit des Panels) */
@@ -70,6 +96,7 @@ public final class MenuReader {
 		healerAlert(mc, t, now);
 		if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs) || cs instanceof InventoryScreen) {
 			t.menu = List.of();
+			reportRuns();
 			return;
 		}
 		if (tick % 2 != 0) return;
@@ -79,11 +106,15 @@ public final class MenuReader {
 		String chest = ChestParser.chestTitle(title);
 		if (chest == null && !ChestParser.runMenu(title)) t.menu = List.of();
 		if (chest != null) readChest(t, cs, chest, now);
-		else if (ChestParser.croesus(title)) t.onCroesus(now);
+		else if (ChestParser.croesusPage(title) > 0) {
+			SessionStore.real(); // schon laden: beim Klick auf einen Run zählen auch die von gestern
+			t.onCroesus(now);
+		}
 		else if (ChestParser.runMenu(title)) {
 			t.onRunMenu(ChestParser.menuFloor(title), now);
 			t.menu = preview(cs);
 		}
+		else if (title.equals(FloorMenu.TITLE)) readRuns(t, cs);
 		else if (title.startsWith("Dungeoneering")) readClasses(t, cs, 29);
 		else if (title.startsWith("Dungeon Classes")) readClasses(t, cs, 11);
 		else if (title.startsWith("Ready Up")) readClasses(t, cs, 29);
@@ -100,7 +131,7 @@ public final class MenuReader {
 	/** Tab-Liste: Profil, ungeöffnete Runs, Secrets/Crypts/Tode des Teams, Mitspieler, eigene Klasse („[393] Name (Mage XL)“) und Ult. */
 	private static void readTab(Minecraft mc, Tracker t, long now) {
 		String me = mc.getUser().getName(), mine = null;
-		List<DungeonClass> listed = new java.util.ArrayList<>();
+		List<DungeonClass> listed = new ArrayList<>();
 		for (Component line : TabReader.lines(mc)) {
 			String l = Text.clean(line.getString());
 			if (mine != null) t.alert.onTab(l, mine.equals("DEAD"), now);
@@ -132,7 +163,7 @@ public final class MenuReader {
 
 	/** Croesus-Run: je Truhe ein Kopf in der zweiten Reihe, Name „Bedrock“, Inhalt und Kosten in der Lore. */
 	private static List<ChestOffer> preview(AbstractContainerScreen<?> cs) {
-		List<ChestOffer> out = new java.util.ArrayList<>();
+		List<ChestOffer> out = new ArrayList<>();
 		for (int i = 9; i < 18; i++) {
 			ItemStack s = slot(cs, i);
 			String type = s.isEmpty() ? null : ChestParser.chestTitle(Text.clean(s.getHoverName().getString()));
@@ -153,6 +184,41 @@ public final class MenuReader {
 		if (Text.clean(reroll.getHoverName().getString()).equals("Reroll Chest"))
 			rerolled = ItemData.lore(reroll).stream().anyMatch(l -> Text.clean(l).equals("You already rerolled a chest!"));
 		t.onChestMenu(offer, rerolled, now);
+	}
+
+	/** Mort › Catacombs Profile: wie oft jeder Floor geschafft ist. Die Items füllen sich nach und nach, gemeldet wird einmal. */
+	private static void readRuns(Tracker t, AbstractContainerScreen<?> cs) {
+		unchanged++;
+		for (int i = 0; i < cs.getMenu().slots.size() - 36; i++) {
+			ItemStack s = slot(cs, i);
+			var f = s.isEmpty() ? null : FloorMenu.parse(s.getHoverName().getString(), ItemData.lore(s));
+			if (f == null || !t.onCompletions(f.floor(), f.runs())) continue;
+			COUNTED.put(f.floor(), f.runs());
+			unchanged = 0;
+		}
+		if (unchanged >= 5) reportRuns();
+	}
+
+	private static void reportRuns() {
+		if (COUNTED.isEmpty()) return;
+		Messages.info("Run numbers read: " + COUNTED.entrySet().stream().map(e -> e.getKey() + " " + Fmt.grouped(e.getValue())).collect(Collectors.joining(", ")) + ".");
+		COUNTED.clear();
+	}
+
+	private static void onClick(AbstractContainerScreen<?> cs, double x, double y) {
+		int page = ChestParser.croesusPage(Text.clean(cs.getTitle().getString()));
+		if (page == 0) return;
+		List<Slot> slots = cs.getMenu().slots;
+		int own = slots.size() - 36, left = (cs.width - Spot.MENU) / 2, top = (cs.height - Spot.menuHeight(own / 9)) / 2, hit = -1;
+		long now = System.currentTimeMillis();
+		List<Croesus.Entry> entries = new ArrayList<>();
+		for (int i = 0; i < own; i++) {
+			Slot s = slots.get(i);
+			if (Ui.inside(x - left, y - top, s.x - 1, s.y - 1, s.x + 17, s.y + 17)) hit = i;
+			Croesus.Entry e = s.getItem().isEmpty() ? null : Croesus.parse(i, s.getItem().getHoverName().getString(), ItemData.lore(s.getItem()), now);
+			if (e != null) entries.add(e);
+		}
+		DungeonProfit.realTracker().onCroesusClick(page, entries, hit);
 	}
 
 	private static void readClasses(Tracker t, AbstractContainerScreen<?> cs, int first) {

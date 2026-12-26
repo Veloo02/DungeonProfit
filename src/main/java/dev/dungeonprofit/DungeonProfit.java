@@ -44,7 +44,7 @@ public final class DungeonProfit {
 		if (name == null || name.isEmpty() || name.equals(config.profile) || !name.matches("[A-Za-z ]{1,40}")) return;
 		boolean first = config.profile.isEmpty();
 		saveAll();
-		config.profile = name;
+		config.profile = tracker.profile = name;
 		if (!first) tracker.setProfile(ConfigManager.read(profileFile("records"), Records.class), ConfigManager.read(profileFile("classes"), ClassBook.class),
 				ConfigManager.read(profileFile("xprates"), XpRates.class));
 		saveAll();
@@ -59,7 +59,9 @@ public final class DungeonProfit {
 				ConfigManager.read(profileFile("records"), Records.class), ConfigManager.read(profileFile("classes"), ClassBook.class),
 				ConfigManager.read(profileFile("xprates"), XpRates.class), new Valuer(PRICES));
 		apply(tracker);
+		tracker.profile = config.profile;
 		tracker.onSessionEnd = SessionStore::add;
+		tracker.past = SessionStore::real;
 		PRICES.start();
 	}
 

@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.4.1
+## Fertig in 0.5.0
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48:12 DT)`, Downtime auch vor dem ersten Run | `RunTracker`, `Stats` |
@@ -15,16 +15,25 @@
 | D10 | Einstellungsseite, HUD-Editor | `gui/` |
 | D11 | Dump inkl. der letzten 12 Menüs (bei offenem Menü kann man nichts tippen) | `DumpWriter` |
 | D12 | `/dgp sim`, `/dgp sim derpy`: Beispieldaten für Panel und Statistik-Fenster | `Simulation` |
-| D13 | **Statistik-Fenster** (Bilder des Nutzers vom 22.12.): Loot (alle Drops, jede Truhe mit Inhalt und Kosten im Hover), Runs (Zeiten-Diagramm, Splits mit Median und Bestzeit, jeder Run mit Klasse, Secrets, Crypts und Toden des Teams), Sessions (alle früheren, anklickbar), Rare (Drops ab 10M je Stück, „1 in N runs“, Runs seit dem letzten), Players (gemeinsame Runs, Durchschnitt, S+). Filter nach Floor und Zeitraum | `gui/StatsScreen`, `core/log/`, `core/run/Splits`, `config/SessionStore` |
+| D13 | **Statistik-Fenster** (Bilder des Nutzers vom 22.12.): Loot (alle Drops, jede Truhe mit Inhalt und Kosten im Hover), Runs (Zeiten-Diagramm, Splits mit Median und Bestzeit, jeder Run mit Klasse, Secrets, Crypts und Toden des Teams), Sessions (alle früheren, anklickbar), Drops (D16), Players (gemeinsame Runs, Durchschnitt, S+). Filter nach Floor und Zeitraum | `gui/StatsScreen`, `core/log/`, `core/run/Splits`, `config/SessionStore` |
 | D14 | Gewinn je Truhe neben dem Croesus- und Truhen-Menü, beste oben; im Menü verschiebbar | `ChestProfit`, `hud/ChestPanel`, `Spot` |
 | D15 | Healer-Alarm: `Name is low` bei rotem Leben, Amboss nur bei bereiter Ult | `HealerAlert`, `hud/AlertHud`, `mc/TabReader` |
+| D16 | **Drop-Wand** `/dgp drops`: je seltenem Drop ein Schild (Run-Nummer, Drop, gerollt ja/nein, Runs seither), daneben Anzahl, letzter und Schnitt je Drop. Run-Nummer aus dem `Catacombs Profile` bei Mort | `core/log/Wall`, `RngItem`, `core/chest/Croesus`, `core/run/FloorMenu`, `gui/Signs` |
 | O1 | Ungeöffnete Runs im Profit-Hover, rot ab 50 von 60; ab 55 Marke neben dem Titel | Tab-Liste `Unclaimed chests: N`, `TabLines` |
-| O2 | Klassen-XP, PBs und XP-Messung je SkyBlock-Profil | `DungeonProfit.onProfile`, Ordner `profiles/<Name>` |
+| O2 | Klassen-XP, PBs, Run-Nummern und XP-Messung je SkyBlock-Profil | `DungeonProfit.onProfile`, Ordner `profiles/<Name>` |
 | O3 | Muster überschreibbar: `config.json` → `patterns` | `Patterns` |
 | O4 | Eigenes Klassenlevel aus der Tab-Liste | `TabLines.ownClass` |
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.4.1 → 0.5.0
+Wunsch des Nutzers vom 26.12.2026: eine Wand wie seine frühere, mit einem Schild je Drop.
+- Neu: `/dgp drops` (auch `/dungeonprofit drops` oder der Reiter Drops im Statistik-Fenster) zeigt Handle, Shiny Handle, Scrolls, Claymore, Master Stars, Skull 5, Dyes und die teuren Drops von Floor 5 und 6 auf Schildern: Run-Nummer, Drop, gerollt ja/nein, vor wie vielen Runs. Im Hover: Datum, Zeit, Score, ganzer Truheninhalt und Gewinn.
+- Neu daneben: Anzahl je Drop, wie viele davon shiny, Runs seit dem letzten, Runs je Drop. Ein Klick zeigt nur diesen Drop.
+- Neu: Die Mod liest bei Mort im `Catacombs Profile`, wie oft jeder Floor geschafft ist, und zählt ab da mit. Ohne Mort: `/dgp runs M7 1234`.
+- Neu: Jede Truhe merkt sich ihren Run, auch wenn sie erst später bei Croesus geöffnet wird.
+- Entfallen: der Reiter Rare. Günstigere Drops stehen weiter im Reiter Loot.
 
 ### Änderungen 0.4.0 → 0.4.1
 Rückmeldung des Nutzers vom 25.12.2026.
@@ -161,7 +170,7 @@ Nur Leistung, Zahlen und Aussehen sind gleich. Gemessen außerhalb des Spiels im
 | O6 | Warnung vor dem 72-h-Verfall |
 
 ## Befehle
-`/dungeonprofit` oder `/dgp`: Menü · `stats [loot|runs|sessions|rare|players]` · `reset session|total` · `dump` · `sim [derpy|stop]` · `price <Item>` · `class <klasse> <level>` · `pb <floor> <m:ss>`
+`/dungeonprofit` oder `/dgp`: Menü · `stats [loot|runs|sessions|drops|players]` · `drops` · `reset session|total` · `dump` · `sim [derpy|stop]` · `price <Item>` · `class <klasse> <level>` · `pb <floor> <m:ss>` · `runs <floor> <total>`
 
 ## Bewusst nicht
 Karte, Solver, Secrets, Kuudra, Party-Nachrichten, API-Key.

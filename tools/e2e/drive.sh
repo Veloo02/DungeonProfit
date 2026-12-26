@@ -8,6 +8,6 @@ W=$(xdotool search --name Minecraft 2>/dev/null | tail -1); [ -n "$W" ] && xdoto
 cd $REPO; [ -d run ] && mv run "run-old-$(date +%s)"; mkdir run
 printf 'onboardAccessibility:false\ntutorialStep:none\npauseOnLostFocus:false\nguiScale:2\nrenderDistance:2\nsimulationDistance:5\nmaxFps:20\njoinedFirstServer:true\nnarrator:0\n' > run/options.txt
 ./gradlew e2eJar -Pminecraft_version=$V -Pfabric_api_version=$2 -q >/dev/null 2>&1; mkdir -p run/mods; cp "build/e2e/dungeonprofit-$(sed -n s/^version=//p gradle.properties)-e2e.jar" run/mods/e2e.jar
-setsid timeout 900 ./gradlew runClient -Pminecraft_version=$V -Pfabric_api_version=$2 --console=plain > /tmp/client-$V.log 2>&1 &
+setsid timeout 1200 ./gradlew runClient -Pminecraft_version=$V -Pfabric_api_version=$2 --console=plain > /tmp/client-$V.log 2>&1 &
 for i in $(seq 1 40); do sleep 4; xdotool search --name "Minecraft" >/dev/null 2>&1 && grep -qE "SoundSystem|Sound engine|BUILD FAILED" /tmp/client-$V.log && break; done; sleep 9
 W=$(xdotool search --name Minecraft | tail -1); xdotool windowsize $W 1280 720; xdotool windowmove $W 0 0; sleep 2; import -window root /tmp/$V-title.png

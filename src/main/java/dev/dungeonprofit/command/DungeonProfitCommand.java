@@ -2,6 +2,7 @@ package dev.dungeonprofit.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.dungeonprofit.DungeonProfit;
 import dev.dungeonprofit.DungeonProfitClient;
@@ -53,6 +54,15 @@ public final class DungeonProfitCommand {
 			d.register(literal(name).executes(x -> run(() -> DungeonProfitClient.open(new SettingsScreen())))
 					.then(classes)
 					.then(stats)
+					.then(literal("drops").executes(x -> run(() -> DungeonProfitClient.open(new StatsScreen(StatsScreen.DROPS)))))
+					.then(literal("runs").then(argument("floor", StringArgumentType.word()).then(argument("total", IntegerArgumentType.integer(0)).executes(x -> run(() -> {
+						String floor = StringArgumentType.getString(x, "floor").toUpperCase(java.util.Locale.ROOT);
+						int total = IntegerArgumentType.getInteger(x, "total");
+						if (!floor.matches("[FM][1-7]")) throw new IllegalArgumentException("use: runs M7 1234");
+						DungeonProfit.realTracker().onCompletions(floor, total);
+						DungeonProfit.saveAll();
+						Messages.info("Your last " + floor + " run is number " + Fmt.grouped(total) + ".");
+					})))))
 					.then(literal("reset").then(literal("session").executes(x -> run(() -> {
 						DungeonProfit.realTracker().resetSession();
 						DungeonProfit.saveAll();

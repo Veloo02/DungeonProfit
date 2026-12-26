@@ -3,6 +3,7 @@ package dev.dungeonprofit.core.run;
 import dev.dungeonprofit.core.rtca.DungeonClass;
 import dev.dungeonprofit.core.text.Patterns;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -19,6 +20,7 @@ public final class RunLines {
 	private static final Pattern XP = Patterns.of("run.xp", "^\\+([\\d,.]+) (\\w+) Experience(?: (\\(Team Bonus\\)))?.*$");
 	private static final Pattern CATA = Patterns.of("run.cata", "^\\+([\\d,.]+) Catacombs Experience.*$");
 	private static final Pattern TIME = Pattern.compile("(\\d+)([hms])");
+	private static final List<String> ROMAN = List.of("I", "II", "III", "IV", "V", "VI", "VII");
 
 	private RunLines() {
 	}
@@ -46,6 +48,12 @@ public final class RunLines {
 	public static String floor(String line) {
 		Matcher m = FLOOR.matcher(line);
 		return m.find() ? m.group(1) : null;
+	}
+
+	/** „VII“ → „F7“ oder „M7“, sonst null */
+	public static String floor(String roman, boolean master) {
+		int n = ROMAN.indexOf(roman) + 1;
+		return n == 0 ? null : (master ? "M" : "F") + n;
 	}
 
 	public static boolean header(String line) {

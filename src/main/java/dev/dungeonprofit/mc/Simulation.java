@@ -25,6 +25,8 @@ public final class Simulation {
 	private static final List<Stats> OLD = new ArrayList<>();
 	private static Tracker sim;
 	private static long clock, until;
+	/** bisher gezeigte Drops aus {@link #RNG} */
+	private static int rng;
 
 	private Simulation() {
 	}
@@ -40,6 +42,12 @@ public final class Simulation {
 	public static long now() {
 		return clock;
 	}
+
+	/** Ältere Sessions {vor so vielen Tagen, so viele Runs}, neueste zuerst */
+	private static final int[][] OLDER = {{1, 21}, {4, 9}, {6, 38}, {9, 27}, {13, 44}, {20, 31}, {27, 40}};
+	/** Seltene Drops, der Reihe nach verteilt */
+	private static final String[] RNG = {"§5Wither Shield", "§5Shadow Warp", "§6Necron's Handle", "§6Dark Claymore", "§5Implosion", "§5Fifth Master Star", "§6Shiny Necron's Handle",
+			"§5Wither Shield", "§6Necron's Handle", "§5Shadow Warp", "§6Necron Dye", "§5Implosion", "§9Master Skull - Tier 5", "§5Shadow Warp"};
 
 	/** Ältere Beispiel-Sessions für das Statistik-Fenster, neueste zuerst */
 	public static List<Stats> sessions() {
@@ -58,9 +66,10 @@ public final class Simulation {
 		Random r = new Random(7);
 		long now = System.currentTimeMillis(), day = 24 * 60 * 60_000L;
 		OLD.clear();
-		OLD.add(play(now - day - 3 * 60 * 60_000L, 21, r).session);
-		OLD.add(play(now - 4 * day, 9, r).session);
+		rng = 0;
+		for (int[] o : OLDER) OLD.add(play(now - o[0] * day - 3 * 60 * 60_000L, o[1], r).session);
 		Tracker t = play(now - 3 * 60 * 60_000L, 34, r);
+		t.onCompletions("M7", 1337);
 		clock = now;
 		t.setMayor(derpy ? new Mayor("Derpy", List.of(new Mayor.Perk("MOAR SKILLZ!!!", "")))
 				: new Mayor("Paul", List.of(new Mayor.Perk("Marauder", ""), new Mayor.Perk("EZPZ", ""))), Mayor.nextChange(clock));
@@ -113,7 +122,9 @@ public final class Simulation {
 	}
 
 	/** Ersatz, falls noch keine Preise geladen sind */
-	private static final Map<String, Double> DEMO = Map.of("Shadow Warp", 170_000_000.0, "Recombobulator 3000", 9_760_000.0, "ESSENCE_WITHER", 2_015.0);
+	private static final Map<String, Double> DEMO = Map.ofEntries(Map.entry("Necron's Handle", 424e6), Map.entry("Shiny Necron's Handle", 520e6), Map.entry("Dark Claymore", 189e6),
+			Map.entry("Implosion", 179e6), Map.entry("Wither Shield", 173e6), Map.entry("Shadow Warp", 170e6), Map.entry("Fifth Master Star", 105e6), Map.entry("Necron Dye", 20e6),
+			Map.entry("Master Skull - Tier 5", 31e6), Map.entry("Recombobulator 3000", 9.76e6), Map.entry("ESSENCE_WITHER", 2_015.0));
 
 	private static Quote price(String key) {
 		Double d = DungeonProfit.PRICES.known() > 0 ? null : DEMO.get(key);
@@ -126,8 +137,8 @@ public final class Simulation {
 
 	private static void chest(Tracker t, Random r, int i) {
 		List<String> lore = new ArrayList<>(List.of("Contents"));
-		boolean big = i % 17 == 9;
-		if (big) lore.add("§6Shadow Warp");
+		boolean big = i % 17 == 9, reroll = big ? rng % 3 == 0 : i % 8 == 1;
+		if (big) lore.add(RNG[rng++ % RNG.length]);
 		if (r.nextInt(5) == 0) lore.add("§6Recombobulator 3000");
 		if (r.nextInt(3) == 0) lore.add("§fEnchanted Book (§d§lSoul Eater I§f)");
 		lore.add(r.nextBoolean() ? "§5Wither Catalyst" : r.nextBoolean() ? "§9Precursor Gear" : "§5Wither Blood");
@@ -140,7 +151,7 @@ public final class Simulation {
 		String type = big || r.nextInt(3) == 0 ? "Bedrock" : "Obsidian";
 		var offer = ChestParser.parse(type, lore);
 		t.onChestMenu(offer, false, clock);
-		if (i % 8 == 1) {
+		if (reroll) {
 			t.onChestMenu(offer, true, clock);
 			line(t, "You used a Kismet Feather!");
 		}

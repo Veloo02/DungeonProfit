@@ -108,6 +108,8 @@ public final class Stats {
 		RunEntry e = new RunEntry();
 		e.at = r.endedAt;
 		e.floor = r.floor;
+		e.no = r.number;
+		e.profile = r.profile;
 		e.ms = r.millis;
 		e.score = r.score;
 		e.rank = r.rank;

@@ -56,6 +56,7 @@ public class DungeonProfitClient implements ClientModInitializer {
 		ChatHook.register();
 		InventoryPanel.register();
 		ChestPanel.register();
+		MenuReader.register();
 		ClientTickEvents.END_CLIENT_TICK.register(DungeonProfitClient::onTick);
 		ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> DungeonProfitCommand.register(d));
 		ClientPlayConnectionEvents.JOIN.register((h, s, c) -> c.execute(() -> {
@@ -100,7 +101,7 @@ public class DungeonProfitClient implements ClientModInitializer {
 	}
 
 	/** Ein fehlerhafter Teil darf das Spiel nie abstürzen lassen. */
-	private static void guard(String part, Runnable r) {
+	public static void guard(String part, Runnable r) {
 		try {
 			r.run();
 		} catch (Exception e) {

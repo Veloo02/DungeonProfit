@@ -60,6 +60,8 @@ public final class RunTracker {
 	/** Die Zeile davor war „☠ Defeated …“ dieses Runs: nur direkt darunter meint „(NEW RECORD!)“ die Zeit */
 	private boolean afterDefeated;
 	private Run run;
+	/** siehe {@link #endedAt()} */
+	private long endedMs;
 	private final Splits splits = new Splits();
 	/** letzter Stand der Tab-Liste im laufenden Run, -1 = noch nichts gesehen */
 	private int secrets = -1, crypts = -1, deaths = -1;
@@ -91,6 +93,11 @@ public final class RunTracker {
 		return floor;
 	}
 
+	/** Ende des geschafften Runs, in dessen Dungeon der Spieler noch steht; 0 = keiner */
+	public long endedAt() {
+		return state == State.ENDING ? blockMs : endedMs;
+	}
+
 	/** Floor aus der Sidebar (null = keine Dungeon-Sidebar). */
 	public void onFloor(String f) {
 		onFloor(f, null, lastTick);
@@ -119,6 +126,7 @@ public final class RunTracker {
 		joinedMs = now;
 		if (state == State.RUNNING && leftMs < 0) leftMs = now;
 		else if (state == State.ENDING) finish();
+		endedMs = 0;
 	}
 
 	public void onChat(String line, long now) {
@@ -290,6 +298,7 @@ public final class RunTracker {
 		state = State.IDLE;
 		afterRun = true;
 		if (r == null) return;
+		endedMs = r.completed ? r.endedAt : 0;
 		if (lateStart && !stopped) {
 			// gesehene Zeit nachbuchen; lief die Uhr weiter, stand sie bisher als Downtime da
 			long seen = Math.max(0, blockMs - startMs), add = r.official ? Math.min(seen, r.millis) : seen;

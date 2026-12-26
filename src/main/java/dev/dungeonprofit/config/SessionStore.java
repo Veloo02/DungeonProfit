@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
-/** Abgeschlossene Sessions: je eine Datei in config/dungeonprofit/sessions/, gelesen erst beim Öffnen des Statistik-Fensters. */
+/** Abgeschlossene Sessions: je eine Datei in config/dungeonprofit/sessions/, gelesen erst, wenn das Statistik-Fenster oder Croesus sie braucht. */
 public final class SessionStore {
 	private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss").withZone(ZoneId.systemDefault());
 	/** seit dem Spielstart abgeschlossen */
@@ -57,9 +57,13 @@ public final class SessionStore {
 		if (all != null) all.remove(s);
 	}
 
-	/** Neueste zuerst. Der erste Aufruf startet das Laden im Hintergrund, bis dahin fehlen ältere. */
+	/** Für das Fenster, während /dungeonprofit sim die Beispiele. */
 	public static List<Stats> list() {
-		if (Simulation.active()) return Simulation.sessions();
+		return Simulation.active() ? Simulation.sessions() : real();
+	}
+
+	/** Neueste zuerst. Der erste Aufruf startet das Laden im Hintergrund, bis dahin fehlen ältere. */
+	public static List<Stats> real() {
 		if (job == null) job = CompletableFuture.supplyAsync(SessionStore::read);
 		if (all == null && job.isDone()) {
 			all = new ArrayList<>(FRESH);

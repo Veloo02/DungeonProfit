@@ -140,7 +140,7 @@ class ChestTest {
 		assertEquals("Shadow Fury", ChestParser.reward("§6Shadow Fury §6✪✪✪").key());
 		assertEquals("Bedrock", ChestParser.chestTitle("Bedrock"));
 		assertNull(ChestParser.chestTitle("Large Chest"));
-		assertTrue(ChestParser.croesus("(1/3) Croesus"));
+		assertEquals(1, ChestParser.croesusPage("(1/3) Croesus"));
 		assertTrue(ChestParser.runMenu("Master Catacombs - Floor VII"));
 		assertEquals("ENCHANTMENT_ULTIMATE_NO_PAIN_NO_GAIN_1", ItemIds.guessId("Enchanted Book (No Pain No Gain I)").orElseThrow());
 		assertEquals("ENCHANTMENT_THUNDERLORD_7", ItemIds.guessId("Enchanted Book (Thunderlord VII)").orElseThrow());

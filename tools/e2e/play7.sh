@@ -15,6 +15,6 @@ cmd "/dgp sim" 4
 cmd "/dgp stats loot" 2; m 640 710; s p7-loot; m 340 110; s p7-karte-stunde; m 860 110; s p7-karte-kosten; m 1100 110; s p7-karte-truhen; m 300 200; s p7-drop; m 800 200; s p7-truhe; xdotool click 5; xdotool click 5; sleep .5; s p7-scroll; xdotool key Escape; sleep 1
 cmd "/dgp stats runs" 2; m 640 710; s p7-runs; m 100 110; s p7-karte-floor; m 340 110; s p7-karte-klasse; m 200 235; s p7-balken; m 800 200; s p7-run; xdotool key Escape; sleep 1
 cmd "/dgp stats sessions" 2; m 640 710; s p7-sessions; m 200 224; xdotool click 1; sleep .7; s p7-session2; xdotool key Escape; sleep 1
-cmd "/dgp stats rare" 2; m 800 200; s p7-rare; xdotool key Escape; sleep 1
+cmd "/dgp drops" 2; m 640 710; s p7-drops; m 500 250; s p7-schild; m 200 224; xdotool click 1; sleep .7; s p7-nur-handles; xdotool click 1; xdotool key Escape; sleep 1
 cmd "/dgp stats players" 2; m 200 224; xdotool click 1; m 640 710; s p7-players; xdotool key Escape; sleep 1
 cmd "/dgp sim stop" 1

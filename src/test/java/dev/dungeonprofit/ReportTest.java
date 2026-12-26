@@ -148,7 +148,7 @@ class ReportTest {
 	/** Von Hand verstellte Datei: null in Listen und Feldern darf nichts abstürzen lassen. */
 	@Test
 	void brokenLogIsRepaired() {
-		Stats s = Defaults.fill(new com.google.gson.Gson().fromJson("{\"runLog\":[null,{\"floor\":\"M7\",\"ok\":true,\"ms\":5,\"splits\":null}],"
+		Stats s = Defaults.fill(new com.google.gson.Gson().fromJson("{\"runLog\":[null,{\"floor\":\"M7\",\"ok\":true,\"ms\":5,\"splits\":null,\"profile\":null}],"
 				+ "\"chestLog\":[{\"type\":\"Gold\",\"drops\":null},null,{\"type\":null,\"drops\":[{\"name\":null,\"amount\":1},{\"name\":null,\"amount\":1}]}],\"xp\":null,\"floors\":{\"M7\":null}}", Stats.class));
 		assertEquals(1, s.runLog.size());
 		assertEquals(2, s.chestLog.size());
@@ -158,19 +158,16 @@ class ReportTest {
 		assertNull(r.splitFloor());
 		assertEquals("?", r.drops().getFirst().name());
 		assertEquals(2, r.drops().getFirst().amount());
+		assertEquals(1, new Wall(List.of(s), Map.of(), "Mango", null, 0).runs);
 	}
 
 	@Test
-	void rareDropsAndMates() {
+	void mates() {
 		Stats s = session(0);
-		s.chestLog.add(chest(7 * MIN, "M7", 1, "Handle", 2, 800e6, "Essence", 5000, 20e6));
 		s.runLog.get(0).party.putAll(Map.of("Anna", dev.dungeonprofit.core.rtca.DungeonClass.MAGE, "Ben", dev.dungeonprofit.core.rtca.DungeonClass.TANK));
 		s.runLog.get(1).party.put("Ben", dev.dungeonprofit.core.rtca.DungeonClass.ARCHER);
 		s.runLog.get(2).party.put("Cem", dev.dungeonprofit.core.rtca.DungeonClass.ARCHER); // gescheiterter Run
 		Report r = new Report(List.of(s), null, 0);
-		assertEquals(1, r.rare(10e6).size()); // 5000 Essence sind zusammen teuer, aber nicht selten
-		assertEquals("Handle", r.rare(10e6).getFirst().drop().name);
-		assertEquals(2, r.rare(10e6).getFirst().runsAgo());
 		assertEquals(List.of("Ben 2 270000", "Anna 1 300000"), r.mates().stream().map(m -> m.name() + " " + m.runs().size() + " " + m.average()).toList());
 	}
 

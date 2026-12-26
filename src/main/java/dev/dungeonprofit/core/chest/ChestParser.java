@@ -1,5 +1,6 @@
 package dev.dungeonprofit.core.chest;
 
+import dev.dungeonprofit.core.run.RunLines;
 import dev.dungeonprofit.core.text.Patterns;
 import dev.dungeonprofit.core.text.Text;
 
@@ -13,7 +14,7 @@ import java.util.regex.Pattern;
 public final class ChestParser {
 	private static final Pattern TITLE = Patterns.of("chest.title", "^(Wood|Gold|Diamond|Emerald|Obsidian|Bedrock)(?: Chest)?$");
 	private static final Pattern RUN_MENU = Patterns.of("chest.runMenu", "^.*Catacombs - Flo.*$");
-	private static final Pattern CROESUS = Patterns.of("chest.croesus", "^(?:\\(\\d+/\\d+\\) )?Croesus$");
+	private static final Pattern CROESUS = Patterns.of("chest.croesus", "^(?:\\((\\d+)/\\d+\\) )?Croesus$");
 	private static final Pattern COINS = Pattern.compile("^([\\d,]+) Coins$");
 	private static final Pattern AMOUNT = Pattern.compile("^(.+?) x([\\d,]+)$");
 	private static final Pattern ESSENCE = Pattern.compile("^(\\w+) Essence$");
@@ -34,17 +35,18 @@ public final class ChestParser {
 	}
 
 	private static final Pattern MENU_FLOOR = Pattern.compile("Catacombs - Floor ([IV]+)$");
-	private static final List<String> ROMAN = List.of("I", "II", "III", "IV", "V", "VI", "VII");
 
 	/** Titel des Run-Menüs „Master Catacombs - Floor VII“ → „M7“ oder null */
 	public static String menuFloor(String title) {
 		Matcher m = MENU_FLOOR.matcher(title);
-		int n = m.find() ? ROMAN.indexOf(m.group(1)) + 1 : 0;
-		return n == 0 ? null : (title.contains("Master") ? "M" : "F") + n;
+		return m.find() ? RunLines.floor(m.group(1), title.contains("Master")) : null;
 	}
 
-	public static boolean croesus(String title) {
-		return CROESUS.matcher(title).matches();
+	/** Croesus-Übersicht: Seite ab 1, 0 = anderes Menü */
+	public static int croesusPage(String title) {
+		Matcher m = CROESUS.matcher(title);
+		if (!m.matches()) return 0;
+		return m.groupCount() == 0 || m.group(1) == null ? 1 : Integer.parseInt(m.group(1));
 	}
 
 	/** Chatzeile „BEDROCK CHEST REWARDS“ (kommt nur beim Kauf) → „Bedrock“, ohne Truhennamen „“, sonst null */

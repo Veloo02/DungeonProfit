@@ -31,9 +31,10 @@ w('jackpot',tell('[{"text":"JACKPOT! ","color":"green","bold":true},{"text":"You
 def item(slot,name,lore,id="minecraft:chest"):
     L=",".join(x if x.startswith('[') else t(x) for x in lore)
     return '{Slot:%db,id:"%s",count:1,components:{"minecraft:custom_name":%s,"minecraft:lore":[%s]}}'%(slot,id,t(name),L)
-def chest(title,items):
+def chest(title,items,below=None):
+    """Doppeltruhe vor dem Spieler. Ohne below steht in beiden Hälften dasselbe, die rechte ist im Menü oben"""
     out=["forceload add 0 0","fill -2 197 -2 4 197 5 stone","fill -2 198 -2 4 201 5 air","tp @p 1.0 198 1.0 0 30"]
-    for ty,x in(("left",0),("right",1)): out.append('setblock %d 198 3 chest[type=%s,facing=north]{CustomName:%s,Items:[%s]}'%(x,ty,t(title),",".join(items)))
+    for ty,x in(("left",0),("right",1)): out.append('setblock %d 198 3 chest[type=%s,facing=north]{CustomName:%s,Items:[%s]}'%(x,ty,t(title),",".join(items if below is None or ty=="right" else below)))
     return out
 off=["Contents",'[{"text":"Necron\'s Handle","color":"gold"}]','[{"text":"Wither Essence ","color":"light_purple"},{"text":"x90","color":"dark_gray"}]',"","Cost","80,000,000 Coins","","Click to open!"]
 w('chest',chest("Bedrock",[item(4,"Open Reward Chest",off),item(23,"Reroll Chest",["Click to reroll this chest!"])]))
@@ -67,6 +68,12 @@ pre=lambda cost,*items:["Contents",*items,"","Cost",*cost,"","Click to view!"]
 H='[{"text":"Necron\'s Handle","color":"gold"}]'
 w('runmenu',chest("Master Catacombs - Floor VII",[item(12,"Bedrock",pre(["80,000,000 Coins"],H,"Wither Essence x90")),item(13,"Obsidian",pre(["6,000,000 Coins","Dungeon Chest Key"],"Recombobulator 3000","Undead Essence x40")),
  item(14,"Emerald",pre(["1,000,000 Coins"],"Undead Essence x20")),item(15,"Diamond",["Contents","Recombobulator 3000","","Cost","250,000 Coins","","Already opened!"])]))
+# Croesus-Übersicht mit den letzten beiden Runs, darunter Kuudra und ein F7 von gestern. Dazu Mort › Catacombs Profile
+def seen(slot,name,floor,ago,left="2d 23h"): return item(slot,name,[floor,"",f"Completed: {ago} ago",f"Chests expire in {left}!","","No chests opened yet!","","Click to view chests!"],"minecraft:player_head")
+MM="Master Mode The Catacombs"
+w('overview',chest("Croesus",[seen(10,MM,"Floor VII","1 min"),seen(11,MM,"Floor VII","1 min"),seen(12,"Kuudra - Infernal","Infernal Tier","1 hour"),seen(13,"The Catacombs","Floor VII","1 day","1d 23h")],[]))
+def kills(slot,name,floor,*lore): return item(slot,f"{name} - Floor {floor}",["Fastest Time: 04:11","Best Score: 317",*lore,"","Rankings may take some time to refresh."],"minecraft:player_head")
+w('profile',chest("Catacombs Profile",[kills(10,"The Catacombs","VI","Loading stats..."),kills(11,"The Catacombs","VII","Necron Kills: 412"),kills(12,MM,"VI","Play this floor once to unlock stats!"),kills(13,MM,"VII","Necron Kills: 1,337 (Top 0.5%)")],[]))
 # Ganzer M7-Run mit allen Boss-Zeilen, alle 2,5 s eine; danach Kismet, Key und seltener Drop so, wie sie im Chat stehen
 boss=lambda who,text:'["",{"text":"[BOSS] %s: ","color":"dark_red"},{"text":%s,"color":"red"}]'%(who,json.dumps(text))
 m7=["[NPC] Mort: Here, I found this map when I first entered the dungeon.",'{"text":"The BLOOD DOOR has been opened!","color":"red"}',boss("The Watcher","You have proven yourself. You may pass."),

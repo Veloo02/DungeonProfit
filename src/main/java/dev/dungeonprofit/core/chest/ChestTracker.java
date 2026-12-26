@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import java.util.regex.Matcher;
@@ -35,6 +36,8 @@ public final class ChestTracker {
 	private final Valuer valuer;
 	/** Floor des Runs, zu dem die Truhe gehört (Run-Menü bei Croesus, sonst Sidebar) */
 	public Supplier<String> floor = () -> null;
+	/** Ende dieses Runs, 0 = unbekannt */
+	public LongSupplier run = () -> 0;
 	private final Map<String, Seen> offers = new HashMap<>();
 	private Seen lastSeen;
 
@@ -91,6 +94,7 @@ public final class ChestTracker {
 		if (kismet == null) {
 			kismet = new ChestEntry();
 			kismet.at = now;
+			kismet.run = run.getAsLong();
 			kismet.floor = floor.get();
 			kismet.type = lastSeen == null ? UNKNOWN : lastSeen.offer().type();
 			kismet.opened = false;
@@ -197,6 +201,7 @@ public final class ChestTracker {
 	private void book(ChestOffer o, long now, Stats... books) {
 		ChestEntry e = new ChestEntry();
 		e.at = now;
+		e.run = run.getAsLong();
 		e.floor = floor.get();
 		e.type = o.type();
 		e.coins = o.coins();

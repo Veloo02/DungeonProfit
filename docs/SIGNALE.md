@@ -48,6 +48,8 @@ Team Score: 301 (S+)
 | G21 | Kismet benutzt | `You used a Kismet Feather!` | ✅ aktuelle Mods; zählt zusammen mit G16 nur einmal je Run |
 | G22 | Key benutzt | `You used a Dungeon Chest Key to open another chest!` | ✅ aktuelle Mods; bucht den Key nur, wenn das Menü ihn nicht nannte |
 | G23 | Kauf abgelehnt | `You cannot afford this!`, `You need a Dungeon Chest Key to open another chest!` | ✅; bucht nichts |
+| G24 | Eintrag in der Croesus-Übersicht | Name `The Catacombs` / `Master Mode The Catacombs`, Lore `Floor VII`, `Completed: 12 mins ago` (auch `20 hours ago`, `2 days ago`), `Chests expire in 2d 23h!`, `No chests opened yet!` / `Opened Chest: Diamond` / `No more chests to open!`; neueste zuerst, 28 je Seite | ✅ SkyBlockZH-Mitschnitt; ob auf- oder abgerundet wird ❓ |
+| G25 | **Geschaffte Runs je Floor** | Mort (`Catacombs Gate`) → Menü `Catacombs Profile`, Items `The Catacombs - Floor VII` / `Master Mode The Catacombs - Floor VII`, Lore `Necron Kills: 1,234 (Top 0.5%)`, auch ohne Rang. Noch nicht geladen: `Loading stats...`, nie gespielt: `Play this floor once to unlock stats` | ✅ SkyBlockZH-Mitschnitt; dass „Kills“ die geschafften Runs sind ❓ |
 
 Echter Block (F5, 12.10.2026):
 ```
@@ -65,6 +67,7 @@ Item-Zeilen: `Enchanted Book (Legion I)`, `Wither Essence x30` (bei 1 Stück feh
 **Kauf:** Auslöser ist nur G17. Inhalt und Kosten kommen aus dem zuletzt offenen Truhen-Menü (Slot 31). Ohne Menü liest `ChestTracker` die Items aus dem Chatblock, dann ohne Kosten. Ansehen allein bucht nichts, `You cannot afford this!` und `Whoa! Slow down there!` ebenso wenig.
 **Kismet:** Chatzeile G21 oder Wechsel von `Click to reroll this chest!` zu `You already rerolled a chest!`, je nachdem, was zuerst kommt. Die Croesus-Übersicht setzt das zurück, damit ein früher gerollter Run nicht zählt. ❓ ob nach dem Reroll die Übersicht aufgeht.
 **Archfiend Helmet:** löscht/verdoppelt den ganzen Eintrag; bei Stapeln wie Essence ❓.
+**Welcher Run?** Der Titel des Run-Menüs nennt nur den Floor; ob man ihm den Master Mode ansieht, ist ❓. Die Mod schaut deshalb zu, welcher Eintrag der Übersicht angeklickt wird (`MenuReader.onClick`, der Klick geht unverändert ans Menü), und sucht den passenden Run im Protokoll (`core/chest/Croesus`). Ähnliche Titel haben die Verlaufs-Menüs bei Mort (`Master Mode The Catacombs - Flo`, vom Spiel abgeschnitten); sie zählen nicht mehr, sobald danach ein Run endet.
 
 ## Splits (`core/run/Splits`)
 Ende eines Abschnitts = Anfang des nächsten. Client-Zeit, Lag inklusive. Texte in vier aktuellen Mods gleich.
@@ -115,6 +118,7 @@ Meldung bei jeder neuen roten Zahl, 1 s lang, wie bei SkyHanni; der Amboss schl�
 ## Dump-Plan für den Nutzer
 Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `/dgp dump` tippen.
 1. SkyBlock-Menü → Skills → **Dungeoneering** öffnen, 2 s offen lassen. Dann steht bei RTCA eine Zahl statt `open Dungeoneering`.
+   Danach bei **Mort** das `Catacombs Profile` öffnen. Im Chat steht dann `Run numbers read: M7 1,337, …`.
 2. **Zwei Runs** spielen. Nach dem ersten auf `EXTRA STATS` klicken.
 3. Bei **Croesus** Übersicht, Run-Menü und Truhe öffnen, eine Truhe **kaufen**.
 4. Wenn ohnehin geplant: eine mit Kismet, eine mit Chest Key.
@@ -122,4 +126,4 @@ Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `
 5. `/dgp dump` **im Dungeon Hub** tippen und die Datei aus `config/dungeonprofit/dumps/` schicken. Dazu dein Klassenlevel laut Spiel, zum Vergleichen.
 
 ## Muster ohne Update ändern
-`config/dungeonprofit/config.json` → `"patterns": {"run.score": "…"}`, wirkt nach Neustart. IDs: `run.start`, `run.header`, `run.score`, `run.defeated`, `run.record`, `run.xp`, `run.cata`, `sidebar.floor`, `sidebar.server`, `chest.title`, `chest.runMenu`, `chest.croesus`, `chest.bought`, `chest.helmet`, `chest.kismet`, `chest.key`, `class.percent`, `class.fraction`, `tab.profile`, `tab.unclaimed`, `tab.class`, `tab.classProgress`, `tab.team`, `tab.state`, `tab.ultimate`, `sidebar.mate`, `ult.ready`, `ult.used`, `chat.class`, `event.bonus`, `event.join`. Gruppenreihenfolge beibehalten; Fehlerhaftes wird ignoriert.
+`config/dungeonprofit/config.json` → `"patterns": {"run.score": "…"}`, wirkt nach Neustart. IDs: `run.start`, `run.header`, `run.score`, `run.defeated`, `run.record`, `run.xp`, `run.cata`, `sidebar.floor`, `sidebar.server`, `chest.title`, `chest.runMenu`, `chest.croesus` (Gruppe 1 = Seite), `croesus.floor`, `croesus.completed`, `croesus.expires`, `croesus.unopened`, `profile.floor`, `profile.kills`, `chest.bought`, `chest.helmet`, `chest.kismet`, `chest.key`, `class.percent`, `class.fraction`, `tab.profile`, `tab.unclaimed`, `tab.class`, `tab.classProgress`, `tab.team`, `tab.state`, `tab.ultimate`, `sidebar.mate`, `ult.ready`, `ult.used`, `chat.class`, `event.bonus`, `event.join`. Gruppenreihenfolge beibehalten; Fehlerhaftes wird ignoriert.

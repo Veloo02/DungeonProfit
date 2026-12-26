@@ -13,5 +13,5 @@ cmd "/dgp stats runs" 3; xdotool mousemove 1130 51; sleep .5; xdotool click 3; s
 cmd "/perf" 0; w ohne
 for m in chest2:Obsidian runmenu:Master cls:Dungeoneering; do cmd "/function t:${m%:*}" 2; xdotool click 3; xdotool mousemove 1200 700; w ${m#*:}; done
 cmd "/gamemode survival" 1; xdotool key e; sleep .5; xdotool mousemove 60 235; w Crafting; cmd "/gamemode creative"
-for t in Loot Runs Sessions Rare Players; do cmd "/dgp stats ${t,}" 0; w "Statistik $t" $t; done
+for t in Loot Runs Sessions Drops Players; do cmd "/dgp stats ${t,}" 0; w "Statistik $t" $t; done
 grep -o "PERF .*" $L | grep -v fertig | cut -c6- | tee $O/perf.txt

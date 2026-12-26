@@ -16,9 +16,13 @@ public final class Records {
 	public Set<String> exact = new HashSet<>();
 	/** Floor → Abschnitt → Millisekunden */
 	public Map<String, Map<String, Long>> splits = new HashMap<>();
+	/** Geschaffte Runs je Floor wie bei Hypixel, zählt ab da mit. Fehlt, bis das Spiel sie einmal gezeigt hat (Mort › Catacombs Profile). */
+	public Map<String, Integer> completions = new HashMap<>();
 
 	public void add(Run r) {
 		if (!r.completed || r.floor == null) return;
+		Integer n = completions.computeIfPresent(r.floor, (floor, before) -> before + 1);
+		if (n != null) r.number = n;
 		if (!r.splits.isEmpty()) {
 			Map<String, Long> s = splits.computeIfAbsent(r.floor, k -> new HashMap<>());
 			r.splits.forEach((name, ms) -> s.merge(name, ms, Math::min));

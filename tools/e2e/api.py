@@ -9,9 +9,13 @@ D = "/tmp/e2e-api"
 HOSTS = ["api.hypixel.net", "hysky.de", "lb.tricked.dev"]
 # ID: (bestes Kaufgebot = Instant Sell, so zählen auch Kismet und Key; bestes Angebot = Sell Offer)
 BAZAAR = {"ESSENCE_WITHER": (2000, 2100), "ESSENCE_UNDEAD": (900, 1000), "RECOMBOBULATOR_3000": (9700000, 9800000), "KISMET_FEATHER": (1400000, 1500000),
-          "DUNGEON_CHEST_KEY": (400000, 430000), "ENCHANTMENT_ULTIMATE_SOUL_EATER_1": (3000000, 3100000)}
-BIN = {"NECRON_HANDLE": 409000000, "SHADOW_WARP_SCROLL": 250000000}
-NAMES = {"NECRON_HANDLE": "Necron's Handle", "SHADOW_WARP_SCROLL": "Shadow Warp", "RECOMBOBULATOR_3000": "Recombobulator 3000", "KISMET_FEATHER": "Kismet Feather", "DUNGEON_CHEST_KEY": "Dungeon Chest Key"}
+          "DUNGEON_CHEST_KEY": (400000, 430000), "ENCHANTMENT_ULTIMATE_SOUL_EATER_1": (3000000, 3100000), "IMPLOSION_SCROLL": (172000000, 179000000),
+          "WITHER_SHIELD_SCROLL": (166000000, 173000000), "FIFTH_MASTER_STAR": (100000000, 105000000)}
+BIN = {"NECRON_HANDLE": 409000000, "SHADOW_WARP_SCROLL": 250000000, "SHINY_NECRON_HANDLE": 520000000, "DARK_CLAYMORE": 189000000, "DYE_NECRON": 20100000, "MASTER_SKULL_TIER_5": 30900000}
+NAMES = {"NECRON_HANDLE": "Necron's Handle", "SHADOW_WARP_SCROLL": "Shadow Warp", "RECOMBOBULATOR_3000": "Recombobulator 3000", "KISMET_FEATHER": "Kismet Feather", "DUNGEON_CHEST_KEY": "Dungeon Chest Key",
+         "IMPLOSION_SCROLL": "Implosion", "WITHER_SHIELD_SCROLL": "Wither Shield", "FIFTH_MASTER_STAR": "Fifth Master Star", "DARK_CLAYMORE": "Dark Claymore", "MASTER_SKULL_TIER_5": "Master Skull - Tier 5"}
+# Namen, die auch Hypixels Items-API nicht kennt
+UNLISTED = {"Shiny Necron's Handle": "SHINY_NECRON_HANDLE", "Necron Dye": "DYE_NECRON"}
 
 
 def product(pid, sell, buy):
@@ -77,7 +81,7 @@ def start():
 
 def income(name):
     """Einnahme je Stück mit Standardeinstellungen: Instant Sell minus 1 % oder Lowest BIN minus AH-Gebühren (docs/PREISE.md)"""
-    pid = {n: k for k, n in NAMES.items()}.get(name) or {"Wither Essence": "ESSENCE_WITHER", "Undead Essence": "ESSENCE_UNDEAD", "Enchanted Book (Soul Eater I)": "ENCHANTMENT_ULTIMATE_SOUL_EATER_1"}[name]
+    pid = {n: k for k, n in NAMES.items()}.get(name) or UNLISTED.get(name) or {"Wither Essence": "ESSENCE_WITHER", "Undead Essence": "ESSENCE_UNDEAD", "Enchanted Book (Soul Eater I)": "ENCHANTMENT_ULTIMATE_SOUL_EATER_1"}[name]
     if pid in BAZAAR: return BAZAAR[pid][0] * 0.99
     p = BIN[pid]
     return p - p * (0.01 if p < 1e7 else 0.02 if p < 1e8 else 0.025) - 55200 - min(p * 0.01, p - 1e6)

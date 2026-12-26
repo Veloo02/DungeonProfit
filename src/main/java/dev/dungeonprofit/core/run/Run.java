@@ -8,6 +8,10 @@ import java.util.Map;
 /** Ein abgeschlossener oder gescheiterter Run. */
 public final class Run {
 	public String floor;
+	/** der wievielte auf diesem Floor, 0 = unbekannt */
+	public int number;
+	/** SkyBlock-Profil, leer = unbekannt */
+	public String profile = "";
 	public long millis;
 	/** Zeit stammt aus „Defeated … in“ */
 	public boolean official;

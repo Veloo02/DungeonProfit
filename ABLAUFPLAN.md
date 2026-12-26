@@ -44,6 +44,8 @@ Erst fragen, dann bauen. Ideen, die zum Tracker passen (System22 und DRT haben �
 | RTCA-Floor? | **vom Nutzer (22.12.): immer M7** (umschaltbar) |
 | Welche PB steht im Panel? | **vom Nutzer (25.12.2026):** die der Session, die Bestzeit überhaupt nur im Hover |
 | AVG/PB für den zuletzt gespielten Floor, Runs/S+/Profit über alle Floors? | ja |
-| Was sollen „Rare“ und „Players“ zeigen? (auf den Bildern nicht zu sehen) | Rare: Drops ab 10M je Stück mit Runs seit dem letzten. Players: Mitspieler mit gemeinsamen Runs, Durchschnitt, S+ |
+| Was soll „Players“ zeigen? (auf den Bildern nicht zu sehen) | Mitspieler mit gemeinsamen Runs, Durchschnitt, S+ |
+| Wie soll die Drop-Wand aussehen? | **vom Nutzer (26.12.2026):** Schilder in Reihen wie an seiner früheren Wand: Run-Nummer, Drop, gerollt ja/nein; dazu Runs seit dem letzten, Runs je Drop und Anzahl. Sie ersetzt den Reiter „Rare“ |
+| Drops aus der Zeit vor der Mod nachtragen? | nein, die Wand beginnt mit der Installation |
 | Drops aus dem Run selbst (Mobs, Secrets) mitzählen? | nein, nur Reward Chests |
 | Verlassene Runs | zählen als „failed“, nicht in Runs/S+ |

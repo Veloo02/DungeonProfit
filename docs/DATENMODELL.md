@@ -60,7 +60,18 @@
 - Löschen im Fenster entfernt nur die Datei in `sessions/`, nicht die Summen im Gesamt.
 - Session zu Ende mit benutztem Kismet ohne Kauf: Der Eintrag „not opened“ bleibt in der alten Session.
 - Session zu Ende (Reset oder Pause länger als E6): Datei `sessions/<Beginn>.json`. Gelesen wird der Ordner erst, wenn das Fenster zum ersten Mal aufgeht, im Hintergrund.
+- Jede Truhe merkt sich das Ende ihres Runs (`ChestEntry.run`): im Dungeon der gerade geschaffte, bei Croesus der angeklickte. 0 = unbekannt.
 - `Report` filtert nach Floor und Zeitraum. Trifft der Filter nur einen Teil einer Session, ist die Spielzeit die Summe der Run-Zeiten, sonst dieselbe wie im Panel.
 
+## Drop-Wand (`core/log/Wall`, `RngItem`)
+- Gerechnet wird aus dem Protokoll aller Sessions, neueste Runs zuerst. Gelöschte Sessions und die Zeit vor der Mod fehlen.
+- Auf die Wand kommt, was in `RngItem.KNOWN` steht (Handle, Scrolls, Claymore, Master Stars, Skull 5, Dyes, Giant's Sword, Shadow Fury, Precursor Eye), und alles andere ab 50M je Stück. So ist auch ein neuer Drop dabei.
+- **Run-Nummer:** Hypixels Zahl der geschafften Runs auf diesem Floor (`Records.completions`, aus dem Menü bei Mort oder `/dgp runs M7 1234`), danach zählt die Mod mit. Jeder neue Run speichert seine Nummer (`RunEntry.no`). Ältere bekommen sie rückwärts gezählt.
+- Gezählt wird je SkyBlock-Profil (`RunEntry.profile`), denn Hypixels Zahl gilt nur für das eigene. Runs von vor 0.5.0 kennen ihr Profil nicht und zählen zum aktuellen. Ein Run auf einem anderen Profil ohne bekannte Zahl bekommt keine Nummer. „Vor N Runs“ zählt die Runs aller Profile.
+- Ohne Hypixels Zahl zählt die Mod ab dem ersten Run mit der Mod, dann steht oben ein Hinweis.
+- `~` vor der Nummer: Der Run der Truhe ist nicht bekannt (Truhen vor 0.5.0, Run ohne Mod), genommen ist der letzte davor auf diesem Floor.
+- **Runs seit dem letzten** und **Runs je Drop** zählen nur geschaffte Runs auf Floors, auf denen es den Drop gibt, beim Handle also F7 und M7. Der Schnitt ist einfach Runs geteilt durch Anzahl im gewählten Zeitraum.
+- „Reroll: yes“ heißt: Kismet auf genau diese Truhe.
+
 ## Dateien (`config/dungeonprofit/`)
-`config.json`, `session.json`, `total.json`, `records.json` (PB je Floor und je Abschnitt), `classes.json` (XP je Klasse), `xprates.json` (gemessene XP pro Run), `prices.json`, `sessions/`, `dumps/`. `records`, `classes`, `xprates` liegen ab dem ersten erkannten Profil in `profiles/<Name>/`.
+`config.json`, `session.json`, `total.json`, `records.json` (PB je Floor und je Abschnitt, geschaffte Runs je Floor), `classes.json` (XP je Klasse), `xprates.json` (gemessene XP pro Run), `prices.json`, `sessions/`, `dumps/`. `records`, `classes`, `xprates` liegen ab dem ersten erkannten Profil in `profiles/<Name>/`.

@@ -9,5 +9,5 @@ cmd(){ xdotool key t; sleep .9; xdotool type --delay 25 "$1"; sleep .3; xdotool 
 s(){ import -window root $O/$1.png; }
 # Rechtsklick auf „Show“: direkt auf „All time“
 cmd "/dgp stats runs" 2; xdotool mousemove 1130 51; sleep .5; xdotool click 3; sleep 1; s p9-runs; xdotool key Escape; sleep 1
-for t in loot sessions rare players; do cmd "/dgp stats $t" 2; s p9-$t; xdotool key Escape; sleep 1; done
+for t in loot sessions drops players; do cmd "/dgp stats $t" 2; s p9-$t; xdotool key Escape; sleep 1; done
 grep -c "Fehler im Statistik-Fenster" /tmp/client-$V.log; pgrep -f dli.config >/dev/null && echo "Spiel läuft noch"

@@ -2,9 +2,11 @@ package dev.dungeonprofit.core;
 
 import dev.dungeonprofit.core.chest.ChestOffer;
 import dev.dungeonprofit.core.chest.ChestTracker;
+import dev.dungeonprofit.core.chest.Croesus;
 import dev.dungeonprofit.core.chest.Valuer;
 import dev.dungeonprofit.core.event.Mayor;
 import dev.dungeonprofit.core.event.XpNotice;
+import dev.dungeonprofit.core.log.RunEntry;
 import dev.dungeonprofit.core.rtca.ClassBook;
 import dev.dungeonprofit.core.rtca.ClassMenuParser;
 import dev.dungeonprofit.core.rtca.DungeonClass;
@@ -17,6 +19,7 @@ import dev.dungeonprofit.core.run.RunTracker;
 import dev.dungeonprofit.core.run.Stats;
 import dev.dungeonprofit.core.text.Patterns;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -38,11 +41,17 @@ public final class Tracker {
 	public record Bonus(String name, double factor, long until) {
 	}
 
+	/** Run bei Croesus. @param floor null = unbekannt, @param end sein Ende, 0 = unbekannt */
+	private record Picked(String floor, long end) {
+	}
+
 	private static final Pattern SELECTED = Patterns.of("chat.class", "^You have selected the (\\w+) Dungeon Class!$");
 
 	public Stats session, total;
 	/** je SkyBlock-Profil, siehe {@link #setProfile} */
 	public Records records;
+	/** sein Name, leer = noch nicht gesehen */
+	public String profile = "";
 	public ClassBook classes;
 	public XpRates rates;
 	/** ungeöffnete Runs bei Croesus laut Tab-Liste, -1 = unbekannt */
@@ -62,8 +71,13 @@ public final class Tracker {
 	public String rtcaFloor;
 	public long newSessionMs = 60 * 60_000;
 	private long now, repricedFor = -1;
-	/** Floor laut Titel des Croesus-Run-Menüs, null = Truhen des gerade beendeten Runs */
-	private String menuFloor;
+	private final Croesus croesus = new Croesus();
+	/** gerade in der Übersicht angeklickt, und der Run, dessen Menü seitdem offen war (null = keins) */
+	private Picked clicked, picked;
+	/** wann das Run-Menü zuletzt offen war */
+	private long pickedAt;
+	/** abgeschlossene Sessions: bei Croesus liegen auch Truhen von gestern */
+	public java.util.function.Supplier<List<Stats>> past = List::of;
 	/** bekommt jede abgeschlossene Session (zum Speichern) */
 	public java.util.function.Consumer<Stats> onSessionEnd = s -> {
 	};
@@ -76,6 +90,7 @@ public final class Tracker {
 		this.valuer = valuer;
 		this.chests = new ChestTracker(valuer);
 		this.chests.floor = this::chestFloor;
+		this.chests.run = this::chestRun;
 		this.runs = new RunTracker(this::onRun, (run, down) -> {
 			this.session.runMs += run;
 			this.total.runMs += run;
@@ -165,23 +180,52 @@ public final class Tracker {
 		otherRun();
 	}
 
+	/** Klick in die Croesus-Übersicht, nur beobachtet: der Titel des nächsten Menüs nennt den Run nicht. */
+	public void onCroesusClick(int page, List<Croesus.Entry> entries, int slot) {
+		List<Stats> logs = new ArrayList<>(past.get());
+		logs.add(session);
+		RunEntry run = croesus.click(page, entries, slot, logs, profile);
+		// daneben, oder ein Doppelklick, bei dem der Kopf schon am Mauszeiger hängt: der erste Klick gilt weiter
+		entries.stream().filter(e -> e.slot() == slot).forEach(e -> clicked = new Picked(e.floor(), run == null ? 0 : run.at));
+	}
+
 	/** Menü eines Runs bei Croesus offen. @param floor aus dem Titel oder null */
 	public void onRunMenu(String floor, long at) {
 		activity(at);
-		if (floor != null) menuFloor = floor;
+		if (picked == null) picked = clicked != null ? clicked : new Picked(floor, 0);
+		clicked = null;
+		pickedAt = at;
+	}
+
+	/** Geschaffte Runs laut Hypixel (Catacombs Profile). @return true, wenn die Zahl neu ist */
+	public boolean onCompletions(String floor, int count) {
+		Integer before = records.completions.put(floor, count);
+		if (before != null && before == count) return false;
+		return unsaved = true;
 	}
 
 	private void otherRun() {
-		menuFloor = null;
+		picked = null;
 		if (runs.stopped()) chests.onOtherRun();
 		else chests.onOtherRun(session, total);
 	}
 
+	/** Gehören die Truhen zum Run-Menü? Sonst zum gerade beendeten Run (solche Menüs gibt es auch bei Mort vor dem Run). */
+	private boolean atCroesus() {
+		return picked != null && pickedAt > runs.endedAt();
+	}
+
+	private long chestRun() {
+		return atCroesus() ? picked.end() : runs.endedAt();
+	}
+
 	private String chestFloor() {
-		return menuFloor != null ? menuFloor : runs.floor() != null ? runs.floor() : shownFloor();
+		if (atCroesus() && picked.floor() != null) return picked.floor();
+		return runs.floor() != null ? runs.floor() : shownFloor();
 	}
 
 	public void onWorldChange(long at) {
+		clicked = null;
 		alert.reset();
 		runs.onWorldChange(at);
 		otherRun();
@@ -222,6 +266,8 @@ public final class Tracker {
 
 	private void onRun(Run r) {
 		unsaved = true;
+		records.add(r); // zuerst: gibt dem Run seine Nummer
+		r.profile = profile;
 		if (!runs.stopped()) {
 			if (session.startedMs == 0) session.startedMs = r.endedAt - r.millis;
 			session.add(r);
@@ -229,7 +275,6 @@ public final class Tracker {
 			session.lastActivityMs = now;
 		}
 		if (r.completed && unclaimed >= 0) unclaimed++; // bis die Tab-Liste im Hub den echten Wert zeigt
-		records.add(r);
 		if (r.played != null) classes.played = r.played;
 		r.xp.values().forEach(x -> classes.gain(x.clazz(), x.amount()));
 		if (!r.completed) return;

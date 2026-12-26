@@ -26,6 +26,8 @@ public final class ChestEntry {
 	}
 
 	public long at;
+	/** {@link RunEntry#at} des Runs, aus dem sie stammt; 0 = unbekannt */
+	public long run;
 	public String floor;
 	/** Bedrock, Obsidian … */
 	public String type = "Chest";
@@ -42,6 +44,7 @@ public final class ChestEntry {
 	public ChestEntry copy() {
 		ChestEntry e = new ChestEntry();
 		e.at = at;
+		e.run = run;
 		e.floor = floor;
 		e.type = type;
 		e.opened = opened;

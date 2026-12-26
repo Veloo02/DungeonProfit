@@ -40,6 +40,7 @@ Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbr
 `tools/e2e/play12.sh 26.3` (nach `play.sh`): Healer-Alarm. Sidebar mit Mitspielern (`t:mates`, `t:hp_low0` …), Tab-Liste einer Party (`/tabparty Healer Ready`), gezählt werden die Ambossschläge im Log (`TON block.anvil.land`). Erwartet: ohne bereite Ult 0, sonst 5 je Meldung.
 `tools/e2e/play13.sh 26.3` (nach `play.sh`): Klick auf unsere Flächen mit einem Item am Mauszeiger (erwartet: `ITEM NOCH DA`; bis 0.3.7 flog es weg), Truhen-Fenster ziehen, vergrößern, zurücksetzen.
 `tools/e2e/play14.sh 26.3` (nach `play.sh`): Downtime im Hub vor dem ersten Run, `Show panel` im laufenden Run, XP-Event aus dem Chat.
+`tools/e2e/play15.sh 26.3` (nach `play.sh`): Drop-Wand. `Catacombs Profile` (`t:profile`), zwei Runs, Doppelklick auf den vorletzten in der Croesus-Übersicht (`t:overview`), Truhe kaufen. Erwartet: Nummern 1338 und 1339, „Truhe gehört zum vorletzten Run: True“. Danach ein Run auf einem zweiten Profil: `Zwei Profile: [('Mango', 1339), ('Zucchini', 50)]`.
 `tools/e2e/perf.sh 26.3 0.170.0+26.3` (nach `play.sh`): Zeit und neuer Speicher je Bild und je Tick, für Panel, Menüs und jeden Reiter im Statistik-Fenster. Misst über `/perf` in der Test-Mod. Für viele Runs vorher eine große Session-Datei nach `run/config/dungeonprofit/sessions/` legen.
 `drive.sh` verschiebt ein vorhandenes `run/` nach `run-old-*`.
 
@@ -64,9 +65,9 @@ Vorher `run/options.txt` mit `onboardAccessibility:false`, `pauseOnLostFocus:fal
 core/           reines Java, JUnit
   Tracker       verbindet alles; Eingang onChat/onChestMenu/onFloor/tick, Ausgang rtca()
   Panel         HUD-Zeilen, Titelmarke und Hover als Daten
-  run/          RunLines (Muster), RunTracker (Zustände, Uhr), Splits, Stats, Records, Run
-  chest/        ChestParser (Lore), ChestTracker (Kauf, Kismet, Key, Helm), ChestProfit (Vorschau), Valuer
-  log/          RunEntry, ChestEntry (Protokoll einer Session), Report (Auswertung für das Fenster)
+  run/          RunLines (Muster), RunTracker (Zustände, Uhr), Splits, Stats, Records, Run, FloorMenu (geschaffte Runs bei Mort)
+  chest/        ChestParser (Lore), ChestTracker (Kauf, Kismet, Key, Helm), ChestProfit (Vorschau), Croesus (Eintrag → Run), Valuer
+  log/          RunEntry, ChestEntry (Protokoll einer Session), Report (Auswertung für das Fenster), Wall + RngItem (Drop-Wand)
   rtca/         ClassXp, RtcaCalc, XpRates, ClassBook, ClassMenuParser
   event/        Mayor (Perks, Amtszeit), XpNotice (Ansage im Chat)
   HealerAlert   Mitspieler mit rotem Leben, Ult bereit?, Takt des Ambosses
@@ -75,7 +76,7 @@ core/           reines Java, JUnit
   text/         Text, Fmt, Patterns (überschreibbare Muster), TabLines
 mc/             Keys (26.2/26.3), ChatHook, MenuReader, SidebarReader, TabReader (Anzeigereihenfolge), PriceService, MayorService, DumpWriter, Simulation
 hud/            PanelHud, InventoryPanel, ChestPanel, AlertHud (Healer-Alarm), OwnMouse, Lines (fertige Zeilen für alle Panels), Theme, Ui
-gui/            SettingsScreen, HudEditorScreen, StatsScreen
+gui/            SettingsScreen, HudEditorScreen, StatsScreen, Signs (Schilder der Drop-Wand)
 config/         Config, ConfigManager, SessionStore (sessions/)
 command/
 ```

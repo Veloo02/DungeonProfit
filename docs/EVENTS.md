@@ -17,6 +17,7 @@
 - Er wird mit einem Event **multipliziert**: Holidays 1,3 × Tagesbonus 1,4 = 1,82. Das waren die `XP +82%`, die 0.4.0 als Event anzeigte.
 - Die Mod zählt die Runs mit und rechnet ihn aus dem Normalwert heraus. Neben dem Titel steht nur das Event, der Hover der RTCA-Zeile sagt `Daily bonus +40%  3 runs left` oder `used up today`.
 - Wer heute schon ohne die Mod gespielt hat: Der erste Run ohne die 40 % setzt den Zähler auf „used up today“.
+- 0.4.0 rechnete beides zusammen und blieb auch nach dem fünften Run bei `XP +69%` bis `+82%`. 0.4.1 zeigt in den Holidays immer `+30%`, auch mit den alten Speicherdateien (nachgestellt mit 200 Spieltagen).
 
 ## Drei Wege, die sich ergänzen
 1. **Wahl-API** `https://api.hypixel.net/v2/resources/skyblock/election`, ohne Key, alle 10 min. Faktor aus Perk-Name (`MOAR SKILLZ`) oder aus einer Beschreibung, die Dungeon/Catacombs/Class und XP mit Prozent nennt. Minister-Perk zählt mit.
@@ -26,7 +27,7 @@
 Deshalb muss kein Eventkalender gepflegt werden. Speicherdateien bis 0.4.0 kennen den Tagesbonus nicht: Ihre Werte werden beim Laden umgerechnet und gelten als geschätzt (`~`), bis der erste neue Run da ist (`XpRates.repair`).
 
 ## Amtszeit
-SkyBlock-Jahr = 124 h ab 1560275700 s. Wechsel am 27. Late Spring = 88 Tage à 20 min nach Jahresbeginn. Geprüft: Paul bis 26.12.2026 20:15 MEZ. Danach gilt der Perk sofort nicht mehr, auch wenn die API noch alt ist.
+SkyBlock-Jahr = 124 h ab 1560275700 s. Wechsel am 27. Late Spring = 88 Tage à 20 min nach Jahresbeginn. Geprüft: Paul bis 26.12.2026 20:15 MEZ, um 22:50 MEZ meldete die Wahl-API den Nachfolger Aatrox. Danach gilt der Perk sofort nicht mehr, auch wenn die API noch alt ist.
 
 ## Rechnung
 - HUD: RTCA **ohne** Event, die Marke `XP +30%` steht neben dem Titel (bei Paul zusätzlich `Paul`).

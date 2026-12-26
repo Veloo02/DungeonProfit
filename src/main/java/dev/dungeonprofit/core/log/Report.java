@@ -23,10 +23,6 @@ public final class Report {
 	public record Split(String name, long median, long best) {
 	}
 
-	/** Einzelner teurer Drop. @param runsAgo seither geschaffte Runs */
-	public record Rare(ChestEntry chest, ChestEntry.Drop drop, int runsAgo) {
-	}
-
 	/** Geschaffte Runs mit einer Gemeinsamkeit (Mitspieler, Floor, eigene Klasse), neueste zuerst, nie leer. @param average in ms */
 	public record Group(String name, List<RunEntry> runs, long average, double sPlusRate) {
 		Group(String name, List<RunEntry> runs) {
@@ -151,17 +147,6 @@ public final class Report {
 						new Drop(a.name(), a.amount() + b.amount(), a.coins() + b.coins(), a.priced() || b.priced(), a.color() != 0 ? a.color() : b.color()));
 		return by.values().stream().sorted(Comparator.comparing((Drop d) -> !d.priced()).thenComparingDouble(d -> -d.coins())
 				.thenComparingLong(d -> -d.amount()).thenComparing(Drop::name)).toList();
-	}
-
-	/** Drops ab {@code min} Coins je Stück, neueste zuerst. */
-	public List<Rare> rare(double min) {
-		List<Rare> out = new ArrayList<>();
-		int newer = 0; // Runs und Truhen sind beide neueste zuerst sortiert
-		for (ChestEntry e : chests) {
-			while (newer < done.size() && done.get(newer).at > e.at) newer++;
-			for (ChestEntry.Drop d : e.drops) if (d.amount > 0 && d.coins / d.amount >= min) out.add(new Rare(e, d, newer));
-		}
-		return out;
 	}
 
 	/** Nach Mitspielern, Floors oder Klassen gruppiert, größte Gruppe zuerst. Ein Run kann in mehreren Gruppen stehen. */

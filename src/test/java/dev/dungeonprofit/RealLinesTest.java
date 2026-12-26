@@ -78,8 +78,8 @@ class RealLinesTest {
 
 	@Test
 	void menus() {
-		assertTrue(ChestParser.croesus("(1/3) Croesus"));
-		assertTrue(ChestParser.croesus("Croesus"));
+		assertEquals(1, ChestParser.croesusPage("(1/3) Croesus"));
+		assertEquals(1, ChestParser.croesusPage("Croesus"));
 		assertEquals("Bedrock", ChestParser.bought(Text.clean("  BEDROCK CHEST REWARDS")));
 		assertNull(ChestParser.bought("PAID CHEST REWARDS")); // Kuudra
 		for (String s : new String[]{"The Catacombs - Floor VII", "Master Catacombs - Floor VII", "Catacombs - Floor I"})

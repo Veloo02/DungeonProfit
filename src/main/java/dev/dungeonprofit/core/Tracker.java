@@ -192,6 +192,7 @@ public final class Tracker {
 	/** Menü eines Runs bei Croesus offen. @param floor aus dem Titel oder null */
 	public void onRunMenu(String floor, long at) {
 		activity(at);
+		if (clicked != null && floor != null && !floor.equals(clicked.floor())) clicked = null; // ein anderer Run ging auf, der Titel gilt
 		if (picked == null) picked = clicked != null ? clicked : new Picked(floor, 0);
 		clicked = null;
 		pickedAt = at;

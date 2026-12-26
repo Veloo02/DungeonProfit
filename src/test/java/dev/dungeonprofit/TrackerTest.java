@@ -684,6 +684,20 @@ class TrackerTest {
 		assertEquals(0, t.session.chestLog.getLast().run);
 	}
 
+	/** Öffnet sich ein Run mit anderem Floor als angeklickt (zwei schnelle Klicks), gilt der Titel und der Run ist unbekannt. */
+	@Test
+	void titleBeatsTheClick() {
+		run(350_000);
+		long end = t.session.runLog.getLast().at;
+		t.onWorldChange(now += 1000);
+		t.onCroesus(now += 1000);
+		t.onCroesusClick(1, List.of(CroesusTest.at(10, "M7", now - end, now)), 10);
+		t.onRunMenu("F5", now += 1000);
+		buy();
+		assertEquals("F5", t.session.chestLog.getLast().floor);
+		assertEquals(0, t.session.chestLog.getLast().run);
+	}
+
 	/** Gerollt, aber nichts gekauft: auch dieser Eintrag kennt seinen Run. */
 	@Test
 	void rerollWithoutPurchaseKnowsItsRun() {

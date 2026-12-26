@@ -34,6 +34,7 @@ Wunsch des Nutzers vom 26.12.2026: eine Wand wie seine frühere, mit einem Schil
 - Neu: Die Mod liest bei Mort im `Catacombs Profile`, wie oft jeder Floor geschafft ist, und zählt ab da mit. Ohne Mort: `/dgp runs M7 1234`.
 - Neu: Jede Truhe merkt sich ihren Run, auch wenn sie erst später bei Croesus geöffnet wird.
 - Entfallen: der Reiter Rare. Günstigere Drops stehen weiter im Reiter Loot.
+- Geprüft: In 6.000 zufälligen Spielverläufen stimmen Run-Nummern, Anzahl, „vor N Runs“ und Schnitt mit einer zweiten, einfachen Rechnung überein. Im Chat-Log von 0.4.1 hängen die 15 Truhen, die gleich im Dungeon geöffnet wurden, am richtigen Run. Für die 22 von Croesus fehlen dort die Menüs, den Weg prüft nur der nachgebaute Client.
 
 ### Änderungen 0.4.0 → 0.4.1
 Rückmeldung des Nutzers vom 25.12.2026.

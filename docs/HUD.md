@@ -22,7 +22,7 @@ Screenshots aus dem Dev-Client mit Simulationsdaten (oben: Derpy-Event und Profi
 ![Loot](screenshot-stats-loot.png)
 ![Runs](screenshot-stats-runs.png)
 ![Sessions](screenshot-stats-sessions.png)
-![Rare](screenshot-stats-rare.png)
+![Drops](screenshot-stats-drops.png)
 ![Players](screenshot-stats-players.png)
 
 Beispieldaten aus `/dgp sim`. Regeln:
@@ -30,7 +30,9 @@ Beispieldaten aus `/dgp sim`. Regeln:
 - Oben Reiter und zwei Filter (Klick weiter, Rechtsklick zurück), darunter fünf Karten, darunter zwei Spalten mit eigenem Mausrad-Scrollen.
 - Hover erklärt alles Weitere: Karte mit „…“ → Aufschlüsselung, Drop → Stückpreis und Anteil, Truhe → Inhalt und Kosten, Run → Splits, Balken → Zeit gegen Median.
 - Balken hinter den Drops = Anteil am Loot. Diagramm = Abstand zum Median, oben langsamer (grau), unten schneller (grün), Bestzeit golden.
-- `gui/StatsScreen` zeichnet nur, gerechnet wird in `core/log/Report` (einmal pro Sekunde).
+- `gui/StatsScreen` zeichnet nur, gerechnet wird in `core/log/Report` und `core/log/Wall` (einmal pro Sekunde).
+- **Drops** (`/dgp drops`): Wunsch des Nutzers vom 26.12.2026, „so wie meine rng wall damals“: eine Wand mit Schildern in Reihen, auf jedem Run-Nummer, Drop, gerollt ja/nein und Runs seither. Shiny hat einen goldenen Rahmen, ein Klick links in der Liste zeigt nur diesen Drop. Schild, Steinziegel und Item-Bilder kommen aus Minecraft (`gui/Signs`), folgen also dem Texturenpaket.
+- Rahmen um ein Bild (`g.blit`) immer als Fläche **darunter** zeichnen: Minecraft ordnet nach gerundeten Rechtecken, bei halber Größe lag ein 1 Pixel breiter Strich sonst manchmal unter dem Bild.
 
 ## Healer-Alarm
 `Name is low` groß im oberen Fünftel, darunter das Leben. Nur als Healer im Dungeon, Schalter `Healer low HP alert`. Regeln: `docs/SIGNALE.md`.

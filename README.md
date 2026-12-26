@@ -7,14 +7,19 @@ Nur Anzeige: Die Mod klickt nichts, tippt nichts und schickt nichts an den Serve
 
 ## Installieren
 1. Fabric Loader und die Fabric API für deine Minecraft-Version installieren.
-2. `dungeonprofit-<version>.jar` aus [download/](download/) in den Ordner `mods` legen.
+2. `dungeonprofit-<version>.jar` aus [download/](download/) in den Ordner `mods` legen. Beim Update die alte Jar dort löschen.
 3. Im Spiel einmal SkyBlock-Menü → Skills → Dungeoneering öffnen. Erst danach kennt RTCA deine Klassenlevel.
+4. Einmal bei Mort das `Catacombs Profile` öffnen. Erst danach stimmen die Run-Nummern auf der Drop-Wand mit Hypixel überein.
 
 Zum Ansehen ohne Run: `/dgp sim`, dann `/dgp stats`.
 
 ## Was es zeigt
 - **Panel** nach jedem Run und im Dungeon Hub, auf Wunsch auch im Run: Zeit mit Downtime, Durchschnitt und Bestzeit der Session, Runs pro Stunde, S+-Quote, Profit und RTCA (Runs bis Class Average 50). `H 56 (1900)` heißt: noch 56 Runs als Healer, 1900 mit allen Klassen zusammen. XP-Events wie Derpy und die 40 % extra der ersten fünf Runs am Tag sind darin nicht enthalten, der Hover zeigt die Zahl mit Event.
 - **Statistik-Fenster** `/dgp stats`: Loot, Runs mit Splits, frühere Sessions, seltene Drops und Mitspieler, filterbar nach Floor und Zeitraum.
+- **Drop-Wand** `/dgp drops`: je Handle, Scroll, Claymore, Star, Skull und Dye ein Schild mit der Nummer des Runs, dem Drop und ob die Truhe gerollt war. Daneben die Anzahl je Drop, wie viele Runs der letzte her ist und wie viele Runs im Schnitt auf einen kommen. Ein Klick auf einen Drop zeigt nur seine Schilder.
+
+![Drop-Wand mit Beispieldaten](docs/screenshot-stats-drops.png)
+
 - **Croesus:** Gewinn je Truhe neben dem Menü, die beste oben. Mit der Maus verschiebbar, Mausrad ändert die Größe, Rechtsklick setzt zurück.
 - **Healer:** große Meldung, wenn ein Mitspieler wenig Leben hat. Den Amboss hörst du nur, wenn deine Ult bereit ist.
 
@@ -25,6 +30,8 @@ Gerechnet wird mit Instant Sell im Bazaar (minus 1 %) und Lowest BIN im Auktions
 |---|---|
 | `/dgp` | Einstellungen, auch Position und Größe des Panels |
 | `/dgp stats` | Statistik-Fenster, auch als Knopf `Stats` im Inventar oder über eine eigene Taste |
+| `/dgp drops` | Drop-Wand |
+| `/dgp runs M7 1234` | wie viele M7-Runs du insgesamt hast, falls du das `Catacombs Profile` bei Mort nicht öffnen willst |
 | `/dgp pb M7 3:58` | deine Bestzeit aus der Zeit vor der Mod eintragen. Sie steht im Hover als `All-time PB`, das Panel zeigt die Bestzeit der Session |
 | `/dgp reset session` | neue Session; die alte bleibt im Statistik-Fenster |
 | `/dgp sim` | fünf Minuten Beispieldaten, `/dgp sim stop` beendet sie |

@@ -1,12 +1,12 @@
 # DungeonProfit – Anweisungen für Claude Code
 
-Clientseitiger Fabric-Mod für **Hypixel SkyBlock**: **ein** kompaktes HUD für Dungeons (F1–M7): Zeit + Downtime, Run-Zeiten, Runs/h, S+-Quote, Profit, RTCA (Runs bis Class Average 50) samt Event-Erkennung, dazu **ein** Statistik-Fenster (Loot, Runs, Sessions, Rare, Players).
+Clientseitiger Fabric-Mod für **Hypixel SkyBlock**: **ein** kompaktes HUD für Dungeons (F1–M7): Zeit + Downtime, Run-Zeiten, Runs/h, S+-Quote, Profit, RTCA (Runs bis Class Average 50) samt Event-Erkennung, dazu **ein** Statistik-Fenster (Loot, Runs, Sessions, Drops, Players); der Reiter Drops ist die Drop-Wand.
 Eigenes Repo, Mod-ID `dungeonprofit`, Paket `dev.dungeonprofit`. `Veloo02/GardenProfit` und `Veloo02/BlazeUtils` sind Vorlagen: **nur lesen**, dort nie etwas ändern oder pushen.
 
-## Stand 0.4.1 (25.12.2026) – ZUERST LESEN
-- **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 183 JUnit-Tests grün.
-- **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien, Healer-Alarm (Ambossschläge gezählt), Truhen-Fenster ziehen, Downtime im Hub, XP-Event. Ganzer Ablauf zuletzt mit 0.4.1 in 26.2 und 26.3, dazu ein Update mit den Werten des Nutzers aus 0.4.0. Preise aus der nachgebauten API (`tools/e2e/api.py`).
-- Live geprüft (24.12.2026, 0.4.0): Bazaar-, Items-, BIN- und Wahl-API. Paul erkannt, Amtszeit bis 26.12.2026 20:15 MEZ.
+## Stand 0.5.0 (26.12.2026) – ZUERST LESEN
+- **Der Code läuft auf Minecraft 26.2 und 26.3 mit derselben Jar.** Gegen beide gebaut: Klassen bytegleich. 228 JUnit-Tests grün.
+- **In beiden Versionen im echten Client durchgespielt** (`tools/e2e`): nachgebaute Sidebar, Endblock (zweimal), Klassen-Menü, Truhe, Kismet, Kauf, Jackpot, Hover, HUD-Editor, dazu Croesus, Truhe mit Key, gelöschtes Item, ganzer M7-Run mit Splits, Statistik-Fenster, abgebrochener und gescheiterter Run, Serverwechsel, Tab-Liste mit Profilwechsel, kaputte Speicherdateien, Healer-Alarm (Ambossschläge gezählt), Truhen-Fenster ziehen, Downtime im Hub, XP-Event, Drop-Wand mit Run-Nummern aus dem `Catacombs Profile` und Truhen, die bei Croesus erst später geöffnet werden. Ganzer Ablauf zuletzt mit 0.5.0 in 26.2 und 26.3, dazu ein Update mit den Werten des Nutzers aus 0.4.0. Preise aus der nachgebauten API (`tools/e2e/api.py`).
+- Live geprüft (24.12.2026, 0.4.0): Bazaar-, Items-, BIN- und Wahl-API. Paul erkannt, Amtszeit bis 26.12.2026 20:15 MEZ; danach meldet die API Aatrox, wie gerechnet.
 - **Der Nutzer spielt die Mod seit Dezember 2026 auf Hypixel.** Seine Bilder bestätigen Run-Erkennung, Zeiten, S+, gespielte Klasse und Truhen (auf den Coin gleich mit Skyblocker). Was ihm falsch vorkam, ist in 0.4.0 und 0.4.1 behoben oder erklärt (`FEATURES.md`, `docs/RTCA.md`). Ein Dump fehlt weiter; was unbelegt ist, trägt ❓ in `docs/SIGNALE.md`.
 - Bis ein Dump kommt: Ein öffentliches Chat-Log vom November 2024 (F3, F4, F7) lief durch den echten `Tracker`, alle 28 Runs und 37 Truhen stimmen. Echte Zeilen daraus stehen in `RealLinesTest`.
 - Nicht neu anfangen: auf diesem Stand weiterbauen. Reihenfolge in `ABLAUFPLAN.md`.
@@ -27,7 +27,7 @@ Eigenes Repo, Mod-ID `dungeonprofit`, Paket `dev.dungeonprofit`. `Veloo02/Garden
 ## Wichtigste Regel: klein bleiben
 Ein HUD, eine Einstellungsseite, ein Statistik-Fenster, wenige Befehle. Keine Solver, Karten, Webhooks. Einziger Ton ist der Amboss im Healer-Alarm (Wunsch des Nutzers, Dezember 2026). Neue Ideen erst den Nutzer fragen.
 
-Das Statistik-Fenster hat der Nutzer am 22.12. mit drei Bildern einer anderen Mod bestellt (Reiter Loot, Runs, Sessions, Rare, Players; zu sehen waren nur die ersten drei, der Inhalt von „Rare“ und „Players“ ist unsere Auslegung → Rückmeldung abwarten). Die Mod auf den Bildern ist unbekannt, vielleicht System22 („All rights reserved“): nur die Idee, **nichts von Code oder Aussehen übernehmen**. Unser Fenster hat eigenes Aussehen („Obsidian“).
+Das Statistik-Fenster hat der Nutzer am 22.12. mit drei Bildern einer anderen Mod bestellt (Reiter Loot, Runs, Sessions, Rare, Players; zu sehen waren nur die ersten drei, der Inhalt von „Players“ ist unsere Auslegung → Rückmeldung abwarten). „Rare“ ist seit 0.5.0 die Drop-Wand, sein Wunsch vom 26.12.: Schilder in Reihen wie an seiner früheren „RNG Wall“, dazu Anzahl, letzter und Schnitt je Drop. Sie darf deshalb nach Schildern an einer Steinwand aussehen. Die Mod auf den Bildern ist unbekannt, vielleicht System22 („All rights reserved“): nur die Idee, **nichts von Code oder Aussehen übernehmen**. Unser Fenster hat eigenes Aussehen („Obsidian“).
 
 ## Nutzer
 - Azubi Fachinformatiker Systemintegration. **Deutsch**, kurz, praktisch. Liefert Dumps. Spielt M7, oft als Healer, und vergleicht mit SkyHanni, Skyblocker und NoammAddons: Weichen Zahlen ab, den Grund nachrechnen und nennen.

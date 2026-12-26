@@ -5,14 +5,13 @@ Start-Prompt und Einrichtung stehen in `UEBERGABE.md` Abschnitt 1. Hier stehen d
 ## Phase 1 – Prüfen (ohne Nutzer)
 | Schritt | Fertig, wenn |
 |---|---|
-| Java 25 einrichten, `tools/beide.sh` | 183 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
+| Java 25 einrichten, `tools/beide.sh` | 228 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
 | Code gegen `docs/` lesen, Fehler suchen; besonders `RunTracker`, `ChestTracker`, `XpRates` | jeder gefundene Fehler hat erst einen roten, dann grünen Test |
 | GitHub Actions | baut die Jar |
 | `tools/e2e` in beiden Versionen | wie `docs/screenshot-26.3.png`: 1 Run, 1 Kismet, Profit 708M (Preise aus `api.py`), RTCA `H ~232 (296)` |
 
 ## Phase 2 – Weitere Härtung (ohne Nutzer)
-O1–O5 sind in 0.2.0 fertig. Noch sinnvoll:
-1. Warnung vor dem 72-h-Verfall: die Lore eines Runs bei Croesus enthält eine Zeile mit `Chests expire`, das genaue Format kennt keine der gelesenen Mods. Erst per Dump nachsehen, sonst nicht raten
+O1–O5 sind in 0.2.0 fertig, sonst nichts offen.
 
 ## Phase 3 – Test auf Hypixel (Nutzer, ~20 Minuten)
 Schritte in `docs/SIGNALE.md` → Dump-Plan. Ergebnis: eine Dump-Datei.
@@ -29,6 +28,7 @@ Erst fragen, dann bauen. Ideen, die zum Tracker passen (System22 und DRT haben �
 | Idee | Was dafür schon da ist |
 |---|---|
 | Kismet-Rechner: Lohnt sich der Reroll dieser Truhe? | Truheninhalt und Preise; es fehlen Drop-Chancen je Floor (Wiki) |
+| Warnung, bevor Truhen bei Croesus nach 72 h verfallen | `core/chest/Croesus` liest `Chests expire in 2d 23h!` (G24) schon für die Drop-Wand |
 | Zwei Sessions zusammenlegen oder benennen | `SessionStore`, eine Datei je Session |
 | Export als CSV für Excel | `runLog`, `chestLog` |
 | Splits live im Run als eigenes kleines HUD | `Splits`; widerspricht aber dem Wunsch „im Run nichts anzeigen“ |

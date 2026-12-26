@@ -696,6 +696,25 @@ class TrackerTest {
 		buy();
 		assertEquals("F5", t.session.chestLog.getLast().floor);
 		assertEquals(0, t.session.chestLog.getLast().run);
+		t.onCroesus(now += 1000);
+		t.onCroesusClick(1, List.of(CroesusTest.at(10, "F7", now - end, now)), 10);
+		t.onRunMenu("M7", now += 1000);
+		buy();
+		assertEquals("M7", t.session.chestLog.getLast().floor);
+	}
+
+	/** Ob der Titel den Master Mode nennt, ist nicht belegt: „The Catacombs - Floor VII“ kann auch zu einem M7-Run gehören. */
+	@Test
+	void titleWithoutMasterModeFitsTheClick() {
+		run(350_000);
+		long end = t.session.runLog.getLast().at;
+		t.onWorldChange(now += 1000);
+		t.onCroesus(now += 1000);
+		t.onCroesusClick(1, List.of(CroesusTest.at(10, "M7", now - end, now)), 10);
+		t.onRunMenu("F7", now += 1000);
+		buy();
+		assertEquals("M7", t.session.chestLog.getLast().floor);
+		assertEquals(end, t.session.chestLog.getLast().run);
 	}
 
 	/** Gerollt, aber nichts gekauft: auch dieser Eintrag kennt seinen Run. */

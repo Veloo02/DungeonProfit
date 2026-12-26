@@ -192,10 +192,15 @@ public final class Tracker {
 	/** Menü eines Runs bei Croesus offen. @param floor aus dem Titel oder null */
 	public void onRunMenu(String floor, long at) {
 		activity(at);
-		if (clicked != null && floor != null && !floor.equals(clicked.floor())) clicked = null; // ein anderer Run ging auf, der Titel gilt
+		if (clicked != null && floor != null && !fits(floor, clicked.floor())) clicked = null; // ein anderer Run ging auf
 		if (picked == null) picked = clicked != null ? clicked : new Picked(floor, 0);
 		clicked = null;
 		pickedAt = at;
+	}
+
+	/** Passt der Titel zum angeklickten Eintrag? Ob er den Master Mode nennt, ist nicht belegt: „F7“ kann auch M7 sein. */
+	private static boolean fits(String title, String clicked) {
+		return title.equals(clicked) || title.equals(clicked.replace('M', 'F'));
 	}
 
 	/** Geschaffte Runs laut Hypixel (Catacombs Profile). @return true, wenn die Zahl neu ist */

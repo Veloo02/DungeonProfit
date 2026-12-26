@@ -625,10 +625,12 @@ public class StatsScreen extends Screen {
 				builtAt = 0;
 			}, null));
 			Signs.icon(g, c.item(), x, ry + 2, got);
-			g.text(font, c.item().label(), x + 21, ry + 1, got ? c.item().color() : Theme.TEXT_3, true);
-			String count = got ? "×" + Fmt.grouped(c.count()) : "–";
+			String count = got ? "×" + Fmt.grouped(c.count()) : "–", shiny = c.shiny() > 0 ? c.shiny() + " shiny " : "", label = c.item().label();
+			int numbers = end - font.width(count) - font.width(shiny), free = numbers - 4 - x - 21;
+			if (font.width(label) > free) label = c.item().brief(); // „Necron's Handle 5 shiny ×12“ ist zu breit
+			g.text(font, Ui.cut(font, label, free), x + 21, ry + 1, got ? c.item().color() : Theme.TEXT_3, true);
+			if (c.shiny() > 0) g.text(font, shiny, numbers, ry + 1, Theme.GOLD, true);
 			Ui.right(g, font, count, end, ry + 1, got ? Theme.TEXT : Theme.TEXT_3);
-			if (c.shiny() > 0) Ui.right(g, font, c.shiny() + " shiny", end - font.width(count) - 4, ry + 1, Theme.GOLD);
 			g.text(font, c.ago() < 0 ? "none in " + runs(c.runs()) : ago(c.ago()), x + 21, ry + 11, Theme.TEXT_3, true);
 			if (c.every() > 0) Ui.right(g, font, "1 in " + Fmt.grouped(c.every()), end, ry + 11, Theme.TEXT_2);
 			if (!hover) return;
@@ -660,7 +662,7 @@ public class StatsScreen extends Screen {
 	private void sign(Wall.Sign s, int x, int y, boolean hover) {
 		RunEntry r = s.run();
 		boolean many = s.drop().amount > 1; // verdoppelt vom Archfiend Helmet
-		String label = s.item() == RngItem.HANDLE && (many || s.shiny()) ? "Handle" : s.item().label(); // „2x Necron's Handle“ ist zu breit
+		String label = many || s.shiny() ? s.item().brief() : s.item().label(); // „2x Necron's Handle“ ist zu breit
 		if (s.shiny()) label = "Shiny " + label;
 		if (many) label = s.drop().amount + "x " + label;
 		Signs.sign(g, font, x, y, hover, s.shiny() ? Theme.GOLD : 0, List.of(

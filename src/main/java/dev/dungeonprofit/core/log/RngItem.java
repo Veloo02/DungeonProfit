@@ -50,6 +50,11 @@ public record RngItem(String name, String label, int color, Set<String> floors) 
 		return d.name.startsWith(SHINY);
 	}
 
+	/** Wo neben dem Namen noch etwas steht, ist nur „Necron's Handle“ zu lang */
+	public String brief() {
+		return this == HANDLE ? "Handle" : label;
+	}
+
 	boolean on(String floor) {
 		return floors.isEmpty() || floors.contains(floor);
 	}

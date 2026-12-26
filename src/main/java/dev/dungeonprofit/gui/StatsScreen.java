@@ -659,8 +659,10 @@ public class StatsScreen extends Screen {
 
 	private void sign(Wall.Sign s, int x, int y, boolean hover) {
 		RunEntry r = s.run();
-		String label = s.shiny() ? s.item() == RngItem.HANDLE ? "Shiny Handle" : "Shiny " + s.item().label() : s.item().label();
-		if (s.drop().amount > 1) label = s.drop().amount + "x " + label;
+		boolean many = s.drop().amount > 1; // verdoppelt vom Archfiend Helmet
+		String label = s.item() == RngItem.HANDLE && (many || s.shiny()) ? "Handle" : s.item().label(); // „2x Necron's Handle“ ist zu breit
+		if (s.shiny()) label = "Shiny " + label;
+		if (many) label = s.drop().amount + "x " + label;
 		Signs.sign(g, font, x, y, hover, s.shiny() ? Theme.GOLD : 0, List.of(
 				new Signs.Ink(text(s.chest().floor) + (s.number() > 0 ? " Run " + (s.exact() ? "" : "~") + Fmt.grouped(s.number()) : ""), Theme.TEXT),
 				new Signs.Ink(label, s.shiny() ? Theme.GOLD : s.item().color()),

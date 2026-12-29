@@ -4,6 +4,7 @@ import dev.dungeonprofit.core.event.Mayor;
 import dev.dungeonprofit.core.rtca.ClassXp;
 import dev.dungeonprofit.core.rtca.DungeonClass;
 import dev.dungeonprofit.core.rtca.XpRates;
+import dev.dungeonprofit.core.run.Area;
 import dev.dungeonprofit.core.run.Stats;
 import dev.dungeonprofit.core.text.Fmt;
 
@@ -35,8 +36,8 @@ public final class Panel {
 		}
 
 		/** @param running auch noch bis zu 10 min nach dem Verlassen eines Runs (Reconnect), im Hub zählt das nicht */
-		public boolean visible(boolean inDungeon, boolean inHub, boolean running) {
-			return this == ALWAYS || inHub || inDungeon && (this == DUNGEONS || !running);
+		public boolean visible(Area area, boolean running) {
+			return this == ALWAYS || area.hub() || area.dungeon() && (this == DUNGEONS || !running);
 		}
 	}
 
@@ -120,14 +121,10 @@ public final class Panel {
 		return out;
 	}
 
-	/** Kleine Marken neben dem Titel: Truhen-Limit, sonst laufendes XP-Event und Paul. */
+	/** Kleine Marke neben dem Titel: Truhen-Limit, sonst Paul. XP-Event und Floor stehen seit 0.5.1 nur noch im Hover (Wunsch des Nutzers). */
 	public static List<Seg> badge(Tracker t, long now) {
 		if (t.unclaimed >= CHEST_WARN) return List.of(s(t.unclaimed + "/" + CHEST_LIMIT + " chests", Tone.BAD));
-		List<Seg> out = new ArrayList<>();
-		long xp = percent(t.bonus(now).factor());
-		if (xp > 0) out.add(s("XP +" + xp + "%", Tone.GOOD));
-		if (t.mayor(now).cheaperChests()) out.add(s(t.mayor(now).name(), Tone.GOLD));
-		return out;
+		return t.mayor(now).cheaperChests() ? List.of(s(t.mayor(now).name(), Tone.GOLD)) : List.of();
 	}
 
 	/** Hover: Zeilen als {links, rechts} mit Farben; leer = kein Hover. */

@@ -12,7 +12,6 @@ import dev.dungeonprofit.core.chest.Croesus;
 import dev.dungeonprofit.core.rtca.ClassMenuParser;
 import dev.dungeonprofit.core.rtca.DungeonClass;
 import dev.dungeonprofit.core.run.FloorMenu;
-import dev.dungeonprofit.core.run.RunLines;
 import dev.dungeonprofit.core.text.Fmt;
 import dev.dungeonprofit.core.text.TabLines;
 import dev.dungeonprofit.core.text.Text;
@@ -39,7 +38,6 @@ import java.util.stream.Collectors;
 /** Liest Sidebar (Floor, Dungeon Hub) und offene Menüs. Nur lesen: keine Klicks, keine Pakete. */
 public final class MenuReader {
 	private static int tick, pose;
-	private static boolean dungeonArea, dungeonHub;
 	/** frisch gelesene Run-Zahlen, noch nicht gemeldet */
 	private static final Map<String, Integer> COUNTED = new TreeMap<>(Comparator.reverseOrder());
 	private static int unchanged;
@@ -55,16 +53,6 @@ public final class MenuReader {
 		});
 	}
 
-	/** Dungeon oder Dungeon Hub? (für die Sichtbarkeit des Panels) */
-	public static boolean dungeonArea() {
-		return dungeonArea;
-	}
-
-	/** Im Dungeon Hub, nicht in einem Dungeon? */
-	public static boolean dungeonHub() {
-		return dungeonHub;
-	}
-
 	/** Seit dem letzten Mal bewegt, umgesehen oder ein Menü geöffnet? */
 	private static boolean active(Minecraft mc) {
 		var p = mc.player;
@@ -78,19 +66,8 @@ public final class MenuReader {
 		if (mc.player == null || mc.level == null) return;
 		Tracker t = DungeonProfit.realTracker();
 		if (tick % 10 == 0) {
-			String floor = null, server = null;
-			boolean hub = false;
-			for (String raw : SidebarReader.rawLines(mc)) {
-				String l = Text.clean(raw);
-				if (floor == null) floor = RunLines.floor(l);
-				if (server == null) server = RunLines.server(l);
-				hub |= l.contains("Dungeon Hub") || l.contains("Catacombs Entrance") || l.contains("Forgotten Skull");
-			}
-			dungeonArea = floor != null || hub;
-			dungeonHub = floor == null && hub;
-			t.runs.onFloor(floor, server, now);
-			t.onArea(dungeonArea, active(mc), now);
-			PriceService.fast = dungeonArea;
+			t.onSidebar(SidebarReader.rawLines(mc).stream().map(Text::clean).toList(), active(mc), now);
+			PriceService.fast = t.area.here();
 			if (tick % 40 == 0) readTab(mc, t, now);
 		}
 		healerAlert(mc, t, now);
@@ -122,7 +99,7 @@ public final class MenuReader {
 
 	/** Nur als Healer im Dungeon: fünfmal pro Sekunde das Leben der Mitspieler lesen, sonst reicht die Sidebar zweimal pro Sekunde. */
 	private static void healerAlert(Minecraft mc, Tracker t, long now) {
-		if (!DungeonProfit.config().healerAlert || !dungeonArea || dungeonHub || t.classes.played != DungeonClass.HEALER) return;
+		if (!DungeonProfit.config().healerAlert || !t.area.dungeon() || t.classes.played != DungeonClass.HEALER) return;
 		if (tick % 4 == 0) t.alert.onSidebar(SidebarReader.rawLines(mc), now);
 		// wie bei SkyHanni: Kategorie „UI“, volle Lautstärke (der Amboss selbst ist mit 0,5 aufgenommen)
 		if (t.alert.strike(now)) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ANVIL_LAND, 1f, 2f));

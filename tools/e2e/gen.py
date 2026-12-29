@@ -51,6 +51,7 @@ def sidebar(n,srv,area):
 sidebar('hub',"m99Z"," ⏣ Dungeon Hub")
 sidebar('f7b',"m77CD"," ⏣ The Catacombs (M7)")
 sidebar('m5',"m55EF"," ⏣ The Catacombs (M5)")
+sidebar('dragons',"m12AB","No Alive Dragons") # letzte Phase in M7: die Ortszeile ist verdrängt, auch noch nach dem Run
 w('fail',tell("","                    Master Mode The Catacombs - Floor V","","                          Team Score: 120 (D)","                    +20,000 Catacombs Experience","                    +10,000 Healer Experience"))
 # Mitspieler in der Sidebar: „Anna“ aus Präfix + Emoji + Suffix wie bei Hypixel, „Ben“ als eine Zeile
 w('mates',["scoreboard players set f s 5","scoreboard players set 🍫 s 4","team remove m1","team add m1","team join m1 🍫",'team modify m1 prefix "§e[M] §bAn"',"function t:hp_ok"])

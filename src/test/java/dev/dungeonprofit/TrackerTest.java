@@ -19,6 +19,11 @@ class TrackerTest {
 			new Mayor.Perk("EZPZ", "Gain §e10 §7bonus score on dungeon runs."), new Mayor.Perk("Benediction", "Blessings are §d25% §7stronger.")));
 	static final Mayor DERPY = new Mayor("Derpy", List.of(new Mayor.Perk("MOAR SKILLZ!!!", "")));
 
+	static final List<String> HUB = List.of("12/29/26 m99Z", "⏣ Dungeon Hub"), M7 = List.of("12/29/26 m12AB 730,420", "⏣ The Catacombs (M7)", "Time Elapsed: 04m 02s"),
+			/** Phase 5 in M7: die Zeilen der Drachen verdrängen den Ort, auch noch nach dem Run */
+			DRAGONS = List.of("12/29/26 m12AB 730,420", "Time Elapsed: 05m 02s", "Cleared: 100% (305)", "No Alive Dragons"),
+			ISLAND = List.of("12/29/26 m31C", "⏣ Your Island");
+
 	long now = 1_797_943_200_000L;
 	Tracker t = new Tracker(null, null, null, null, null, new Valuer(k -> Quote.NONE));
 
@@ -59,6 +64,12 @@ class TrackerTest {
 
 	String badge() {
 		return Panel.badge(t, now).stream().map(Panel.Seg::text).collect(Collectors.joining(" | "));
+	}
+
+	/** Laufender XP-Bonus, „+30%“, leer = keiner. */
+	String bonus() {
+		long percent = Math.round(100 * (t.bonus(now).factor() - 1));
+		return percent == 0 ? "" : "+" + percent + "%";
 	}
 
 	/** Wert der Hover-Zeile mit dieser Beschriftung oder null. */
@@ -102,7 +113,7 @@ class TrackerTest {
 		assertEquals("5:00", hover("time", "Downtime"));
 		// 116,25 Mio. − 6 × 350k = 114,15 Mio. → 327
 		assertEquals("H 327", row("rtca"));
-		assertEquals("", badge());
+		assertEquals("", bonus());
 		assertTrue(t.classes.average() < 50);
 	}
 
@@ -122,18 +133,19 @@ class TrackerTest {
 		assertEquals("3:41", hover("runtime", "All-time PB (M7)"));
 	}
 
-	/** Die Zeile zeigt immer die Zahl ohne Event (es dauert keine hundert Runs), der Hover auch die mit. */
+	/** Die Zeile zeigt immer die Zahl ohne Event (es dauert keine hundert Runs), der Hover auch die mit. Neben dem Titel stört das Event nur (29.12.2026). */
 	@Test
-	void derpyIsOnlyInBadgeAndHover() {
+	void derpyIsOnlyInHover() {
 		levels(49);
 		for (int i = 0; i < 6; i++) run(350_000);
 		t.setMayor(DERPY, now + 3_600_000);
 		assertEquals("H 327", row("rtca"));
-		assertEquals("XP +50%", badge());
+		assertEquals("+50%", bonus());
+		assertEquals("", badge());
 		assertEquals("218 runs", hover("rtca", "With Derpy +50%, 1h left"));
 		now += 3_600_001;
 		assertEquals("H 327", row("rtca"));
-		assertEquals("", badge());
+		assertEquals("", bonus());
 	}
 
 	@Test
@@ -142,10 +154,10 @@ class TrackerTest {
 		for (int i = 0; i < 6; i++) run(350_000);
 		run(525_000);
 		run(525_000);
-		assertEquals("XP +50%", badge());
+		assertEquals("+50%", bonus());
 		assertNotNull(hover("rtca", "With XP event +50%"));
 		run(350_000);
-		assertEquals("", badge());
+		assertEquals("", bonus());
 	}
 
 	static final String HOLIDAYS = "HOLIDAYS! Temporarily earn 30% more skill AND dungeon experience!", WELCOME = "Welcome to Hypixel SkyBlock!";
@@ -171,7 +183,7 @@ class TrackerTest {
 		for (int i = 1; i <= 7; i++) {
 			userRun(DungeonClass.BERSERK, i <= 5 ? 1.82 : 1.3, 277);
 			userLevels(1842, 506, 656, 0, 680);
-			assertEquals("XP +30% | Paul", badge(), "Run " + i);
+			assertEquals("+30%", bonus(), "Run " + i);
 			assertEquals("B ~690 (1937)", row("rtca"), "Run " + i);
 			assertEquals("Archer, Mage", hover("rtca", "Not measured yet"));
 			assertTrue(hover("rtca", "XP per run (M7)").matches("399\\.[56]k, others 99\\.89k"), "Run " + i); // 399 550
@@ -218,7 +230,7 @@ class TrackerTest {
 			for (int i = 1; i <= 7; i++) {
 				userRun(DungeonClass.BERSERK, i <= 5 ? 1.4 : 1, 277);
 				userLevels(1842, 506, 656, 0, 680);
-				assertEquals("", badge(), "Tag " + day + ", Run " + i);
+				assertEquals("", bonus(), "Tag " + day + ", Run " + i);
 				assertEquals("B ~690 (1937)", row("rtca"), "Tag " + day + ", Run " + i);
 			}
 			now += 86_400_000;
@@ -232,12 +244,12 @@ class TrackerTest {
 			userRun(DungeonClass.HEALER, i <= 5 ? 1.82 : 1.3, 271);
 			userLevels(1900, 507, 657, 56, 680);
 			assertEquals("H ~59 (1998)", row("rtca"), "Run " + i); // Normalwert nur geschätzt
-			assertEquals("XP +30%", badge(), "Run " + i);
+			assertEquals("+30%", bonus(), "Run " + i);
 		}
 		assertEquals("1900 runs", hover("rtca", "With maxed boosts (420k)"));
 		chat(WELCOME);
 		chat(HOLIDAYS); // nach dem nächsten Betreten steht das Event fest
-		assertEquals("XP +30%", badge());
+		assertEquals("+30%", bonus());
 		assertEquals("1538 runs", hover("rtca", "With Holidays +30%"));
 		assertEquals("1998 runs", hover("rtca", "All classes"));
 		userRun(DungeonClass.HEALER, 1.3, 271);
@@ -256,10 +268,10 @@ class TrackerTest {
 			chat(WELCOME);
 			chat(HOLIDAYS);
 			for (int i = 1; i <= start; i++) userRun(DungeonClass.HEALER, i <= 5 ? 1.82 : 1.3, 271);
-			assertEquals("XP +30%", badge());
+			assertEquals("+30%", bonus());
 			for (int i = start + 1; i <= start + 4; i++) {
 				userRun(DungeonClass.HEALER, i <= 5 ? 1.4 : 1, 271);
-				assertEquals("", badge(), "Run " + i);
+				assertEquals("", bonus(), "Run " + i);
 				assertEquals(399_550, t.rates.main("M7", DungeonClass.HEALER), 1);
 			}
 		}
@@ -272,10 +284,10 @@ class TrackerTest {
 		chat(WELCOME);
 		chat(HOLIDAYS);
 		for (int i = 0; i < 6; i++) userRun(DungeonClass.HEALER, 1.95 * (i < 5 ? 1.4 : 1), 271);
-		assertEquals("XP +95%", badge());
+		assertEquals("+95%", bonus());
 		for (int i = 0; i < 2; i++) {
 			userRun(DungeonClass.HEALER, 1.5, 271);
-			assertEquals("XP +50%", badge());
+			assertEquals("+50%", bonus());
 			assertEquals(399_550, t.rates.main("M7", DungeonClass.HEALER), 1);
 		}
 	}
@@ -288,10 +300,10 @@ class TrackerTest {
 		chat(HOLIDAYS);
 		now += 1000;
 		chat(WELCOME); // Reihenfolge egal
-		assertEquals("XP +30%", badge());
+		assertEquals("+30%", bonus());
 		now += 3_600_000;
 		chat(WELCOME);
-		assertEquals("", badge());
+		assertEquals("", bonus());
 	}
 
 	@Test
@@ -302,10 +314,10 @@ class TrackerTest {
 				"Party > Someone: Temporarily earn 50% more skill AND dungeon experience!", "Gain +20% more Dungeons class experience.",
 				"HOLIDAYS! Temporarily earn 30% more skill experience!")) {
 			chat(l);
-			assertEquals("", badge(), l);
+			assertEquals("", bonus(), l);
 		}
 		chat("Temporarily earn 20% more skill and dungeon experience!");
-		assertEquals("XP +20%", badge());
+		assertEquals("+20%", bonus());
 	}
 
 	/** Die Klasse steht schon im Run in der Tab-Liste und bleibt danach gemerkt, je Profil. */
@@ -342,9 +354,9 @@ class TrackerTest {
 		long before = t.session.totalMs();
 		var old = t.session;
 		now += 5 * 3_600_000;
-		t.onArea(true, false, now); // nur eingeloggt, noch nichts getan
+		t.onSidebar(HUB, false, now); // nur eingeloggt, noch nichts getan
 		assertSame(old, t.session);
-		t.onArea(true, true, now);
+		t.onSidebar(HUB, true, now);
 		assertNotSame(old, t.session);
 		assertEquals(now, t.session.startedMs);
 		for (int i = 0; i < 65; i++) t.tick(now += 1000);
@@ -352,7 +364,7 @@ class TrackerTest {
 		assertEquals(before, old.totalMs());
 		// nur im Hub gestanden, nichts gespielt: nächstes Mal wieder bei null
 		now += 5 * 3_600_000;
-		t.onArea(true, true, now);
+		t.onSidebar(HUB, true, now);
 		assertEquals(0, t.session.totalMs());
 		// Party Finder: Uhr läuft weiter, auch ohne Bewegung
 		for (int i = 0; i < 9; i++) {
@@ -449,9 +461,11 @@ class TrackerTest {
 	@Test
 	void paulBadge() {
 		t.setMayor(PAUL, now + 1000);
-		assertEquals("Paul", badge());
 		chat(HOLIDAYS); // beides zugleich, wie im Dezember 2026
-		assertEquals("XP +30% | Paul", badge());
+		assertEquals("+30%", bonus());
+		assertEquals("Paul", badge());
+		now += 1000;
+		assertEquals("", badge());
 	}
 
 	@Test
@@ -520,15 +534,45 @@ class TrackerTest {
 		assertEquals("-14.37M (–/h)", row("profit"));
 	}
 
+	/** Sidebar lesen, dann zeichnen, wie im Spiel. */
+	private boolean shown(Panel.Show s, List<String> sidebar) {
+		t.onSidebar(sidebar, false, now);
+		return s.visible(t.area, t.runs.running());
+	}
+
+	/** Gemeldet am 29.12.2026: „wird pre run und im dhub angezeigt, aber leider nicht after run“. Nach M7 fehlt die Ortszeile. */
 	@Test
 	void panelVisibility() {
 		for (Panel.Show s : Panel.Show.values()) {
-			assertEquals(s != Panel.Show.AFTER_RUNS, s.visible(true, false, true), s + " im Run");
-			assertTrue(s.visible(true, false, false), s + " nach dem Run, noch im Dungeon");
-			assertTrue(s.visible(true, true, false), s + " im Dungeon Hub");
-			assertTrue(s.visible(true, true, true), s + " Run verlassen, im Hub");
-			assertEquals(s == Panel.Show.ALWAYS, s.visible(false, false, false), s + " andere Insel");
-			assertEquals(s == Panel.Show.ALWAYS, s.visible(false, false, true), s + " Run verlassen, andere Insel");
+			t = new Tracker(null, null, null, null, null, new Valuer(k -> Quote.NONE));
+			boolean always = s == Panel.Show.ALWAYS, inRun = s != Panel.Show.AFTER_RUNS;
+			t.onWorldChange(now);
+			assertEquals(always, shown(s, ISLAND), s + " andere Insel");
+			t.onWorldChange(now);
+			assertTrue(shown(s, HUB), s + " im Dungeon Hub");
+			t.onWorldChange(now);
+			assertTrue(shown(s, M7), s + " vor dem Run");
+			chat(RunLines.START);
+			assertEquals(inRun, shown(s, M7), s + " im Run");
+			assertEquals(inRun, shown(s, DRAGONS), s + " bei den Drachen");
+			for (int i = 0; i < 280; i++) t.tick(now += 1000);
+			chat("Team Score: 305 (S+)");
+			chat("☠ Defeated Maxor, Storm, Goldor, Necron, and Wither King in 04m 40s");
+			assertTrue(shown(s, DRAGONS), s + " nach dem Run");
+			for (int i = 0; i < 50; i++) t.tick(now += 1000);
+			assertTrue(shown(s, DRAGONS), s + " nach dem Run, später");
+			assertTrue(shown(s, List.of()), s + " nach dem Run, Sidebar kurz weg");
+			t.onWorldChange(now);
+			assertEquals(always, shown(s, List.of()), s + " andere Insel, noch keine Sidebar");
+			assertEquals(always, shown(s, ISLAND), s + " danach andere Insel");
+			// Run verlassen
+			t.onWorldChange(now);
+			shown(s, M7);
+			chat(RunLines.START);
+			t.onWorldChange(now);
+			assertTrue(shown(s, HUB), s + " Run verlassen, im Hub");
+			t.onWorldChange(now);
+			assertEquals(always, shown(s, ISLAND), s + " Run verlassen, andere Insel");
 		}
 	}
 

@@ -44,10 +44,23 @@ class WallTest {
 		after(s, 7, "Necron's Handle", HANDLE).rerolled = true;
 		after(s, 8, "Recombobulator 3000", 10e6);
 		Wall w = wall(s, Map.of("M7", 1337));
-		assertEquals(List.of("Necron's Handle 1335 true 2", "Implosion 1330 false 7"), w.signs.stream()
+		assertEquals(List.of("Necron's Handle 1335 true 3", "Implosion 1330 false 8"), w.signs.stream()
 				.map(x -> x.drop().name + " " + x.number() + " " + x.chest().rerolled + " " + x.ago()).toList());
 		assertEquals(10, w.runs);
 		assertTrue(w.uncounted.isEmpty());
+	}
+
+	/** Fall des Nutzers (29.12.2026): Drop in Run 1138, danach 1139 bis 1142. Das ist „vor 5 Runs“, der Run des Drops zählt mit wie in der Liste bei Croesus. */
+	@Test
+	void theRunOfTheDropCounts() {
+		Stats s = runs("M7", 0, 10);
+		after(s, 5, "Fifth Master Star", 105e6);
+		Wall w = wall(s, Map.of("M7", 1142));
+		assertEquals(1138, w.signs.getFirst().number());
+		assertEquals(5, w.signs.getFirst().ago());
+		assertEquals(5, count(w, "Fifth Master Star").ago());
+		after(s, 9, "Implosion", 179e6);
+		assertEquals(1, count(wall(s, Map.of("M7", 1142)), "Implosion").ago()); // gerade eben
 	}
 
 	/** Ohne die Zahl von Hypixel zählt die Nummer ab dem ersten mitgeschriebenen Run, das Fenster sagt es dazu. */
@@ -102,7 +115,7 @@ class WallTest {
 		assertEquals(List.of(1337, 0, 1336), numbers(s, Map.of("M7", 1337), "Lime"));
 		Wall w = new Wall(List.of(s), Map.of("M7", 1337), "Lime", null, 0);
 		assertTrue(w.uncounted.isEmpty());
-		assertEquals(List.of(0, 1, 3), w.signs.stream().map(Wall.Sign::ago).toList()); // „vor N Runs“ zählt alle
+		assertEquals(List.of(1, 2, 4), w.signs.stream().map(Wall.Sign::ago).toList()); // „vor N Runs“ zählt alle
 		// dort selbst: ab dem ersten mitgeschriebenen gezählt, mit Hinweis
 		s.runLog.get(0).profile = s.runLog.get(3).profile = "Lime";
 		assertEquals(List.of(0, 2, 0), numbers(s, Map.of(), "Kiwi"));
@@ -128,7 +141,7 @@ class WallTest {
 		ChestEntry old = after(s, 19, "Wither Shield", 173e6), guess = after(s, 19, "Implosion", 179e6);
 		old.run = s.runLog.get(4).at;
 		Wall w = wall(s, Map.of("M7", 100));
-		assertEquals(List.of("Implosion 100 false 0", "Wither Shield 85 true 15"), w.signs.stream()
+		assertEquals(List.of("Implosion 100 false 1", "Wither Shield 85 true 16"), w.signs.stream()
 				.map(x -> x.drop().name + " " + x.number() + " " + x.exact() + " " + x.ago()).toList()); // nach Runs sortiert, nicht nach dem Kauf
 		assertSame(s.runLog.get(4), w.signs.getLast().run());
 		assertSame(guess, w.signs.getFirst().chest());
@@ -149,7 +162,7 @@ class WallTest {
 		for (Wall.Sign x : w.signs) {
 			assertNull(x.run());
 			assertEquals(0, x.number());
-			assertEquals(0, x.ago());
+			assertEquals(1, x.ago());
 		}
 	}
 
@@ -164,7 +177,7 @@ class WallTest {
 		Wall.Count h = count(w, "Necron's Handle"), shield = count(w, "Wither Shield"), implosion = count(w, "Implosion");
 		assertEquals(2, h.count());
 		assertEquals(1, h.shiny());
-		assertEquals(22, h.ago());
+		assertEquals(23, h.ago());
 		assertEquals(40, h.runs());
 		assertEquals(20, h.every());
 		assertEquals(3 * HANDLE, h.coins(), 1);
@@ -190,14 +203,14 @@ class WallTest {
 		after(m5, 28, "Livid Dye", 43e6);
 		List<Stats> all = List.of(m5, f7, m7);
 		Wall w = new Wall(all, Map.of(), "", null, 0);
-		assertEquals(6, count(w, "Necron's Handle").ago());
+		assertEquals(7, count(w, "Necron's Handle").ago());
 		assertEquals(15, count(w, "Necron's Handle").runs());
-		assertEquals(1, count(w, "Fifth Master Star").ago());
-		assertEquals(1, count(w, "Livid Dye").ago());
+		assertEquals(2, count(w, "Fifth Master Star").ago());
+		assertEquals(2, count(w, "Livid Dye").ago());
 		assertEquals(30, count(w, "Livid Dye").runs());
 		assertNull(count(w, "First Master Star")); // nie auf M3 gewesen
 		Wall only = new Wall(all, Map.of(), "", "M7", 0);
-		assertEquals(1, count(only, "Necron's Handle").ago());
+		assertEquals(2, count(only, "Necron's Handle").ago());
 		assertEquals(10, only.runs);
 		assertEquals(2, only.signs.size());
 		assertEquals(Set.of("M7"), only.uncounted);
@@ -216,7 +229,7 @@ class WallTest {
 		Wall.Count h = count(w, "Necron's Handle");
 		assertEquals(0, h.count());
 		assertEquals(10, h.runs());
-		assertEquals(16, h.ago());
+		assertEquals(17, h.ago());
 		// genau auf der Kante gehört dazu; ein unbekannter Drop davor bekommt keine leere Zeile
 		after(s, 1, "Wither Relic", 80e6);
 		w = new Wall(List.of(s), Map.of(), "", null, s.chestLog.get(1).at);
@@ -259,7 +272,7 @@ class WallTest {
 		after(s, 1, "Implosion", 179e6);
 		s.runLog.get(3).ok = false;
 		Wall w = wall(s, Map.of("M7", 50));
-		assertEquals(2, w.signs.getFirst().ago());
+		assertEquals(3, w.signs.getFirst().ago());
 		assertEquals(48, w.signs.getFirst().number());
 		assertEquals(4, w.runs);
 	}
@@ -326,7 +339,7 @@ class WallTest {
 		m7.chestLog.add(chest(30 * MIN, "M7", 1, "Necron's Handle", 1, HANDLE));
 		Wall.Sign x = new Wall(List.of(f7, m7), Map.of(), "", null, 0).signs.getFirst();
 		assertFalse(x.exact());
-		assertEquals(1, x.ago());
+		assertEquals(2, x.ago());
 	}
 
 	/** Jedes Schild ist beschriftbar, und die Namen passen zu dem, was wirklich in den Truhen steht. */

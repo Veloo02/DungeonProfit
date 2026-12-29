@@ -12,6 +12,7 @@ import dev.dungeonprofit.core.rtca.ClassMenuParser;
 import dev.dungeonprofit.core.rtca.DungeonClass;
 import dev.dungeonprofit.core.rtca.RtcaCalc;
 import dev.dungeonprofit.core.rtca.XpRates;
+import dev.dungeonprofit.core.run.Area;
 import dev.dungeonprofit.core.run.Records;
 import dev.dungeonprofit.core.run.Run;
 import dev.dungeonprofit.core.run.RunLines;
@@ -63,6 +64,7 @@ public final class Tracker {
 	public final Valuer valuer;
 	public final ChestTracker chests;
 	public final RunTracker runs;
+	public final Area area = new Area();
 	private Mayor mayor = Mayor.NONE;
 	private long mayorUntil;
 	public final XpNotice notice = new XpNotice();
@@ -162,10 +164,12 @@ public final class Tracker {
 		}
 	}
 
-	/** Zweimal pro Sekunde. @param here im Dungeon oder Dungeon Hub, @param active Spieler bewegt sich oder benutzt ein Menü */
-	public void onArea(boolean here, boolean active, long at) {
-		if (here && active && !runs.stopped()) activity(at);
-		runs.onArea(here);
+	/** Zweimal pro Sekunde. @param sidebar nach Text.clean, @param active Spieler bewegt sich oder benutzt ein Menü */
+	public void onSidebar(List<String> sidebar, boolean active, long at) {
+		area.onSidebar(sidebar);
+		runs.onFloor(area.floor(), area.server(), at);
+		if (area.here() && active && !runs.stopped()) activity(at);
+		runs.onArea(area.here());
 		if (active) runs.onActivity();
 	}
 
@@ -233,6 +237,7 @@ public final class Tracker {
 	public void onWorldChange(long at) {
 		clicked = null;
 		alert.reset();
+		area.onWorldChange();
 		runs.onWorldChange(at);
 		otherRun();
 	}

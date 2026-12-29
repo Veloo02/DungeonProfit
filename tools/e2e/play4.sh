@@ -7,6 +7,7 @@ s(){ import -window root $O/$1.png; }
 cmd "/function t:side" 2; s sicht1-vor-run
 cmd "/function t:start" 3; s sicht2-im-run
 xdotool key e; sleep 1.5; s sicht3-inventar-im-run; xdotool key Escape; sleep 1
-cmd "/function t:end" 5; s sicht4-nach-run
+cmd "/function t:dragons" 2; s sicht7-drachen-im-run
+cmd "/function t:end" 5; s sicht4-nach-run # die Ortszeile fehlt weiter
 cmd "/function t:hub" 2; s sicht5-hub
 cmd "/function t:f7b" 2; cmd "/function t:start" 3; cmd "/function t:hub" 2; s sicht6-verlassen-hub

@@ -20,7 +20,7 @@ public final class Wall {
 	 * @param run    null = kein Run dazu im Protokoll
 	 * @param number der wievielte Run auf diesem Floor, 0 = unbekannt
 	 * @param exact  false = der Run ist nur vermutet: der letzte vor dem Kauf
-	 * @param ago    seither geschaffte Runs, in denen es den Drop gibt
+	 * @param ago    vor wie vielen Runs: geschaffte Runs, in denen es den Drop gibt, ab diesem gezählt (1 = der letzte Run)
 	 */
 	public record Sign(RngItem item, ChestEntry.Drop drop, ChestEntry chest, RunEntry run, int number, boolean exact, int ago) {
 		public boolean shiny() {
@@ -35,7 +35,7 @@ public final class Wall {
 	/**
 	 * @param shiny davon „Shiny“
 	 * @param runs  geschaffte Runs im Zeitraum, in denen es den Drop gibt
-	 * @param ago   Runs seit dem letzten, auch vor dem Zeitraum; -1 = noch keiner
+	 * @param ago   vor wie vielen Runs der letzte kam, auch vor dem Zeitraum; -1 = noch keiner
 	 * @param priced false = für mindestens einen fehlt noch der Preis
 	 */
 	public record Count(RngItem item, long count, long shiny, int runs, int ago, double coins, boolean priced) {
@@ -146,6 +146,6 @@ public final class Wall {
 		List<RunEntry> own = byFloor.getOrDefault(e.floor, List.of());
 		int before = newer(own, mark);
 		RunEntry run = before < own.size() ? own.get(before) : null;
-		return new Sign(i, d, e, run, numbers.getOrDefault(run, 0), run != null && run.at == e.run, newer(chances, run == null ? mark : run.at));
+		return new Sign(i, d, e, run, numbers.getOrDefault(run, 0), run != null && run.at == e.run, 1 + newer(chances, run == null ? mark : run.at));
 	}
 }

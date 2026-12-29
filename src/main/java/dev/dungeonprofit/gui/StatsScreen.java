@@ -694,9 +694,9 @@ public class StatsScreen extends Screen {
 		return priced ? coins(coins) : coins > 0 ? coins(coins) + " ?" : "no price";
 	}
 
-	/** „last run“, „105 runs ago“ */
+	/** „last run“, „2 runs ago“, „105 runs ago“ */
 	private static String ago(int runs) {
-		return runs == 0 ? "last run" : runs(runs) + " ago";
+		return runs <= 1 ? "last run" : runs(runs) + " ago";
 	}
 
 	private static String runs(int n) {

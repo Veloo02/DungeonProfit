@@ -44,10 +44,10 @@ public final class RunLines {
 		return m.find() ? m.group(1) : null;
 	}
 
-	/** Sidebar-Zeile → „M7“ oder null. */
+	/** Sidebar-Zeile → „M7“ oder null. In der Warteschlange steht der Floor schon im Hub da. */
 	public static String floor(String line) {
 		Matcher m = FLOOR.matcher(line);
-		return m.find() ? m.group(1) : null;
+		return m.find() && !line.contains("Queue") ? m.group(1) : null;
 	}
 
 	/** „VII“ → „F7“ oder „M7“, sonst null */

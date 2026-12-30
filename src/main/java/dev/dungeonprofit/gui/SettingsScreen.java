@@ -42,7 +42,7 @@ public class SettingsScreen extends Screen {
 	@Override
 	protected void init() {
 		Config c = DungeonProfit.config();
-		int w = Math.min(170, (width - 24) / 2), left = width / 2 - w - 4, right = width / 2 + 4, y = 26, row = 21;
+		int w = Math.min(170, (width - 24) / 2), left = width / 2 - w - 4, right = width / 2 + 4, y = 26, row = 20;
 		button(left, y, w, "Tracker: " + onOff(c.enabled), k -> k.enabled = !k.enabled);
 		button(left, y += row, w, "Prices: §e" + (c.sellOffer ? "Sell Offer" : "Instant Sell") + (c.fees ? " after tax" : " before tax"), k -> {
 			if (!k.fees) k.sellOffer = !k.sellOffer;
@@ -62,8 +62,9 @@ public class SettingsScreen extends Screen {
 			ry += row;
 		}
 		button(right, ry, w, "Healer low HP alert: " + onOff(c.healerAlert), k -> k.healerAlert = !k.healerAlert);
-		action(right, ry + row, w, "Open statistics", () -> minecraft.gui.setScreen(new StatsScreen(-1)));
-		int bw = (2 * w + 8 - 12) / 4, by = y + row + 8;
+		button(right, ry += row, w, "Dungeon score alert: " + onOff(c.scoreAlert), k -> k.scoreAlert = !k.scoreAlert);
+		action(right, ry += row, w, "Open statistics", () -> minecraft.gui.setScreen(new StatsScreen(-1)));
+		int bw = (2 * w + 8 - 12) / 4, by = Math.max(y, ry) + row + 8;
 		action(left, by, bw, "Edit position", () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
 		action(left + bw + 4, by, bw, "Reset session", () -> {
 			DungeonProfit.realTracker().resetSession();

@@ -18,7 +18,7 @@ cmd "/function t:buy" 1; cmd "/function t:jackpot" 2; s after; cmd "/gamemode su
 cmd "/dgp" 2; s settings; xdotool key Escape; sleep 1; cmd "/dgp dump" 2
 # HUD-Editor: ziehen, Pfeiltaste, Rechtsklick
 pos(){ python3 -c "import json;c=json.load(open('run/config/dungeonprofit/config.json'));print('$1',c['hudX'],c['hudY'])"; }
-ed(){ cmd "/dgp" 2; c 375 422 1 2; }
+ed(){ cmd "/dgp" 2; c 375 446 1 2; }
 pos vorher; ed; xdotool mousemove 60 150; sleep .5; xdotool mousedown 1; sleep .4; xdotool mousemove 200 250; sleep .4; xdotool mousemove 460 350; sleep .5; xdotool mouseup 1; sleep .5; s editor; xdotool key Escape; sleep 1; xdotool key Escape; sleep 1; pos gezogen
 ed; xdotool key Right; sleep .3; xdotool key Down; sleep .5; xdotool key Escape; sleep 1; xdotool key Escape; sleep 1; pos pfeile
 ed; c 470 360 3 1; xdotool key Escape; sleep 1; xdotool key Escape; sleep 1; pos rechtsklick

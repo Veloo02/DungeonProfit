@@ -11,11 +11,11 @@ print('$1',*re.findall(r'\"(?:runMs|downtimeMs)\": \d+',t)[:2],*re.findall(r'\"s
 # noch kein Run in dieser Session: im Hub muss die Downtime laufen
 cmd "/gamemode creative"; cmd "/function t:side"; cmd "/function t:hub"; cmd "/dgp reset session"; cmd "/function t:queue" 5; s downtime; dt "vor dem ersten Run:"
 # im Run: erst ausgeblendet, nach einem Klick auf „Show panel“ da, nach zwei weiteren wieder wie vorher
-cmd "/function t:side"; cmd "/function t:start" 3; s run-aus; cmd "/dgp" 1.5; c 462 322; s einstellungen; xdotool key Escape; sleep 1; s run-an; dt "im Run:"
-cmd "/dgp" 1.5; c 462 322; c 462 322; xdotool key Escape; sleep 1
+cmd "/function t:side"; cmd "/function t:start" 3; s run-aus; cmd "/dgp" 1.5; c 462 310; s einstellungen; xdotool key Escape; sleep 1; s run-an; dt "im Run:"
+cmd "/dgp" 1.5; c 462 310; c 462 310; xdotool key Escape; sleep 1
 # Event: Marke neben dem Titel, RTCA ohne, Hover mit Event
 cmd "/function t:event"; cmd "/function t:end_event" 4; dt "Event:"; cmd "/gamemode survival"; xdotool key e; sleep 1.5; xdotool mousemove 60 257; sleep 1; s event; xdotool key Escape; sleep 1
 xdotool key e; sleep 1.5; xdotool mousemove 60 157; sleep 1; s zeit; xdotool key Escape; sleep 1
-# nächstes Betreten mit anderer Ansage: gilt sofort. Mage ist schon 50: Die Zeile nennt die Klasse, zu der man wechseln sollte
-cmd "/function t:anniversary"; cmd "/function t:pick_mage" 2; xdotool key e; sleep 1.5; xdotool mousemove 60 257; sleep 1; s wechsel; xdotool key Escape; sleep 1; dt "Anniversary:"
-python3 tools/dump_check.py "$(ls -t run/config/dungeonprofit/dumps/* | head -1)" | sed -n '/## Panel/,/^$/p' | grep -E "RTCA|Switch|XP per run|est\.|With|Mage"; cmd "/function t:pick_healer"; cmd "/gamemode creative"
+# nächstes Betreten mit anderer Ansage: gilt sofort. Mage ist schon 50 (Tab-Zeile wie im Hub, play12.sh hat sie auf 49 gesetzt): Die Zeile nennt die Klasse, zu der man wechseln sollte
+cmd "/function t:anniversary"; cmd "/tabline Mage 50: MAX"; cmd "/function t:pick_mage" 2; xdotool key e; sleep 1.5; xdotool mousemove 60 257; sleep 1; s wechsel; xdotool key Escape; sleep 1; dt "Anniversary:"
+python3 tools/dump_check.py "$(ls -t run/config/dungeonprofit/dumps/* | head -1)" | sed -n '/## Panel/,/^$/p' | grep -E "RTCA|Switch|XP per run|est\.|With|Mage"; cmd "/tabline Profile: Mango"; cmd "/function t:pick_healer"; cmd "/gamemode creative"

@@ -80,6 +80,9 @@ def main():
     print("Mitspieler in der Sidebar:", *[x for x in sec.get("Sidebar", []) if re.search(r"\[[AMBHT]] ", clean(x))] or ["keine"], sep="\n  ")
     print("Ult-Zeilen der Tab-Liste:", *[f"{a}  →  {b}" for a, b in zip(tab, tab[1:]) if b.startswith("Ultimate:")] or ["keine"], sep="\n  ")
 
+    print("\n## Score-Meldung", *[x for x in sec.get("Score", []) if x] or ["keine"], sep="\n  ")
+    print("Zeilen der Tab-Liste:", *[repr(x) for x in sec.get("Tab list", []) if re.search(r"Rooms: |Secrets Found: |Puzzles: |: \[[✦✔✖]", clean(x))] or ["keine"], sep="\n  ")
+
     print("\n## Truhenblöcke")
     for i, (_, _, c) in enumerate(log):
         if pat["chest.bought"].match(c):

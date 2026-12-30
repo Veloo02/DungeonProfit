@@ -22,6 +22,9 @@ Zum Ansehen ohne Run: `/dgp sim`, dann `/dgp stats`.
 
 - **Croesus:** Gewinn je Truhe neben dem Menü, die beste oben. Mit der Maus verschiebbar, Mausrad ändert die Größe, Rechtsklick setzt zurück.
 - **Healer:** große Meldung, wenn ein Mitspieler wenig Leben hat. Den Amboss hörst du nur, wenn deine Ult bereit ist.
+- **Kurz vor S+:** Meldung im Run ab Score 285, wenn noch ein Puzzle fehlt, ab 290, wenn Trap oder der gelbe Raum fehlt, und ab 295, wenn nur noch Secrets fehlen. Was fehlt, liest die Mod aus der Tab-Liste und der Karte in Slot 9.
+
+![Meldung kurz vor S+](docs/screenshot-score.png)
 
 Gerechnet wird mit Instant Sell im Bazaar (minus 1 %) und Lowest BIN im Auktionshaus (minus Gebühren für 14 Tage). Truhenpreis, Dungeon Chest Keys und Kismet Feathers gehen immer ab. Steuer und Gebühren lassen sich in den Einstellungen ausschalten.
 

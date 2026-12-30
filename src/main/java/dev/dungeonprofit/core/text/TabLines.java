@@ -70,4 +70,37 @@ public final class TabLines {
 		Matcher m = TEAM.matcher(line);
 		return m.matches() ? new Team(m.group(1), Integer.parseInt(m.group(2).replace(",", ""))) : null;
 	}
+
+	private static final Pattern ROOMS = Patterns.of("tab.rooms", "^Completed Rooms: (\\d+)$");
+	private static final Pattern SECRETS = Patterns.of("tab.secrets", "^Secrets Found: (\\d+(?:\\.\\d+)?)%$");
+	private static final Pattern PUZZLES = Patterns.of("tab.puzzles", "^Puzzles: \\((\\d+)\\)$");
+	private static final Pattern PUZZLE = Patterns.of("tab.puzzle", "^(.+): \\[([✦✔✖])\\uFE0F?].*$");
+
+	/** Geschaffte Felder der Karte (ein großer Raum zählt mehrfach) oder -1 */
+	public static int rooms(String line) {
+		Matcher m = ROOMS.matcher(line);
+		return m.matches() ? Integer.parseInt(m.group(1)) : -1;
+	}
+
+	/** Gefundene Secrets in Prozent oder -1 */
+	public static double secrets(String line) {
+		Matcher m = SECRETS.matcher(line);
+		return m.matches() ? Double.parseDouble(m.group(1)) : -1;
+	}
+
+	/** „Puzzles: (4)“ → 4, sonst -1; darunter folgt je Puzzle eine Zeile */
+	public static int puzzles(String line) {
+		Matcher m = PUZZLES.matcher(line);
+		return m.matches() ? Integer.parseInt(m.group(1)) : -1;
+	}
+
+	/** @param name „???“ = noch nicht entdeckt, @param failed ✖, geht nur mit einem Neustart des Puzzles weiter */
+	public record Puzzle(String name, boolean solved, boolean failed) {
+	}
+
+	/** „Ice Fill: [✔] (Name)“ oder null */
+	public static Puzzle puzzle(String line) {
+		Matcher m = PUZZLE.matcher(line);
+		return m.matches() ? new Puzzle(m.group(1), m.group(2).equals("✔"), m.group(2).equals("✖")) : null;
+	}
 }

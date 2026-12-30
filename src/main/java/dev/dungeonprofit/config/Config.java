@@ -28,6 +28,8 @@ public class Config {
 	public float chestScale = 1f;
 	/** Healer: Mitspieler mit rotem Leben melden, Amboss nur bei bereiter Ult */
 	public boolean healerAlert = true;
+	/** 285, 290 oder 295 Score: melden, was noch bis S+ fehlt */
+	public boolean scoreAlert = true;
 	/** leer = zuletzt geschaffter Floor (Auto) */
 	public String rtcaFloor = "M7";
 	public boolean showTotal = false;

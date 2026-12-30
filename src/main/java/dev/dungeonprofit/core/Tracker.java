@@ -68,6 +68,7 @@ public final class Tracker {
 	private long mayorUntil;
 	public final XpNotice notice = new XpNotice();
 	public final HealerAlert alert = new HealerAlert();
+	public final ScoreAlert score;
 	/** null = zuletzt geschaffter Floor */
 	public String rtcaFloor;
 	public long newSessionMs = 60 * 60_000;
@@ -98,6 +99,7 @@ public final class Tracker {
 			this.session.downtimeMs += down;
 			this.total.downtimeMs += down;
 		});
+		this.score = new ScoreAlert(runs);
 	}
 
 	/** Profilwechsel: Klassen, Bestzeiten und XP-Messung austauschen (null = leer). */
@@ -151,6 +153,7 @@ public final class Tracker {
 		now = at;
 		notice.onChat(clean, at);
 		alert.onChat(clean, at);
+		score.onChat(clean);
 		if (clean.startsWith("Party Finder > ")) runs.onActivity();
 		Matcher m = SELECTED.matcher(clean);
 		if (m.matches() && DungeonClass.of(m.group(1)) != null) classes.played = DungeonClass.of(m.group(1));

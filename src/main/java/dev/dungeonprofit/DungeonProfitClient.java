@@ -52,7 +52,7 @@ public class DungeonProfitClient implements ClientModInitializer {
 		menuKey = key("menu", category);
 		statsKey = key("stats", category);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), PanelHud::render);
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("healer_alert"), AlertHud::render);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("alerts"), AlertHud::render);
 		ChatHook.register();
 		InventoryPanel.register();
 		ChestPanel.register();

@@ -41,8 +41,9 @@ Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbr
 `tools/e2e/play11.sh 26.3 0.170.0+26.3` (nach `play.sh`): Statistik-Fenster über Taste, Einstellungen und Inventar-Knopf öffnen.
 `tools/e2e/play12.sh 26.3` (nach `play.sh`): Healer-Alarm. Sidebar mit Mitspielern (`t:mates`, `t:hp_low0` …), Tab-Liste einer Party (`/tabparty Healer Ready`), gezählt werden die Ambossschläge im Log (`TON block.anvil.land`). Erwartet: ohne bereite Ult 0, sonst 5 je Meldung.
 `tools/e2e/play13.sh 26.3` (nach `play.sh`): Klick auf unsere Flächen mit einem Item am Mauszeiger (erwartet: `ITEM NOCH DA`; bis 0.3.7 flog es weg), Truhen-Fenster ziehen, vergrößern, zurücksetzen.
-`tools/e2e/play14.sh 26.3` (nach `play.sh`): Downtime im Hub vor dem ersten Run, `Show panel` im laufenden Run, XP-Events aus dem Chat (Holidays, dann Anniversary), fertige Klasse gespielt (`H done → …`). Schreibt am Ende die RTCA-Zeile und ihren Hover aus dem Dump hin. `t:end_user` ist der echte Endblock des Nutzers vom 30.12.2026.
+`tools/e2e/play14.sh 26.3` (nach `play.sh`): Downtime im Hub vor dem ersten Run, `Show panel` im laufenden Run, XP-Events aus dem Chat (Holidays, dann Anniversary), fertige Klasse gespielt (erwartet: `RTCA  M done → …`). Schreibt am Ende die RTCA-Zeile und ihren Hover aus dem Dump hin. `t:end_user` ist der echte Endblock des Nutzers vom 30.12.2026.
 `tools/e2e/play15.sh 26.3` (nach `play.sh`): Drop-Wand. `Catacombs Profile` (`t:profile`), zwei Runs, Doppelklick auf den vorletzten in der Croesus-Übersicht (`t:overview`), Truhe kaufen. Erwartet: Nummern 1338 und 1339, „Truhe gehört zum vorletzten Run: True“. Dann zeigt das `Catacombs Profile` zwei Runs mehr (`t:profile2`, dort `Floor 7` statt `Floor VII`): Im Chat steht `(+2)`, das Skript zeigt `(1341, 2)`, und der neueste Drop rückt auf 1,340. Danach ein Run auf einem zweiten Profil: `Zwei Profile: [('Mango', 1339), ('Zucchini', 50)]`. Zuletzt eine Truhe aus einem M7 von gestern, den die Mod nicht sah: `Run ohne Mod, spätestens vor Stunden (erwartet 23.9): 23.9`, der Drop steht ganz unten mit `run unknown` und `–` statt Nummer.
+`tools/e2e/play16.sh 26.3` (nach `play.sh`): Score-Meldung in drei Runs. `/dungeon <Cleared> <Zahl> <Räume> <Secrets> <Crypts> <fertige Räume> <Puzzles>` stellt Sidebar, Tab-Liste und Karte nach, die Karte kommt wie auf Hypixel als Paket; `/dungeonmap` legt sie in Slot 9 oder nimmt sie weg. Hinter jeder Zeile steht, was erwartet wird, z. B. `trap: 290 Trap left (erwartet: 290 Trap left)`.
 `tools/e2e/perf.sh 26.3 0.170.0+26.3` (nach `play.sh`): Zeit und neuer Speicher je Bild und je Tick, für Panel, Menüs und jeden Reiter im Statistik-Fenster. Misst über `/perf` in der Test-Mod. Für viele Runs vorher eine große Session-Datei nach `run/config/dungeonprofit/sessions/` legen.
 `drive.sh` verschiebt ein vorhandenes `run/` nach `run-old-*`.
 
@@ -67,17 +68,18 @@ Vorher `run/options.txt` mit `onboardAccessibility:false`, `pauseOnLostFocus:fal
 core/           reines Java, JUnit
   Tracker       verbindet alles; Eingang onChat/onChestMenu/onFloor/tick, Ausgang rtca()
   Panel         HUD-Zeilen, Titelmarke und Hover als Daten
-  run/          RunLines (Muster), RunTracker (Zustände, Uhr), Splits, Stats, Records, Run, Area (Dungeon, Hub oder anderswo), FloorMenu (geschaffte Runs bei Mort)
+  run/          RunLines (Muster), RunTracker (Zustände, Uhr), Splits, Stats, Records, Run, Area (Dungeon, Hub oder anderswo), FloorMenu (geschaffte Runs bei Mort), DungeonMap (Karte: Trap, Gelb, Blood)
   chest/        ChestParser (Lore), ChestTracker (Kauf, Kismet, Key, Helm), ChestProfit (Vorschau), Croesus (Eintrag → Run), Valuer
   log/          RunEntry, ChestEntry (Protokoll einer Session), Report (Auswertung für das Fenster), Wall + RngItem (Drop-Wand)
   rtca/         ClassXp, RtcaCalc, XpRates, ClassBook, ClassMenuParser
   event/        Mayor (Perks, Amtszeit), XpNotice (Ansage im Chat)
   HealerAlert   Mitspieler mit rotem Leben, Ult bereit?, Takt des Ambosses
+  ScoreAlert    Score aus Tab-Liste, Karte und Sidebar; Meldung bei 285, 290, 295 (docs/SCORE.md)
   Spot          Platz des Truhen-Fensters
   price/        aus GardenProfit; Feed (Preisantworten im Vorbeigehen lesen)
   text/         Text, Fmt, Patterns (überschreibbare Muster), TabLines
-mc/             Keys (26.2/26.3), ChatHook, MenuReader, SidebarReader, TabReader (Anzeigereihenfolge), PriceService, MayorService, DumpWriter, Simulation
-hud/            PanelHud, InventoryPanel, ChestPanel, AlertHud (Healer-Alarm), OwnMouse, Lines (fertige Zeilen für alle Panels), Theme, Ui
+mc/             Keys (26.2/26.3), ChatHook, MenuReader, SidebarReader, TabReader (Anzeigereihenfolge), MapReader (Karte in Slot 9), PriceService, MayorService, DumpWriter, Simulation
+hud/            PanelHud, InventoryPanel, ChestPanel, AlertHud (Healer-Alarm und Score-Meldung), OwnMouse, Lines (fertige Zeilen für alle Panels), Theme, Ui
 gui/            SettingsScreen, HudEditorScreen, StatsScreen, RngArt (Bilder, Schein und große Schrift der Drop-Wand)
 config/         Config, ConfigManager, SessionStore (sessions/)
 command/
@@ -98,5 +100,6 @@ command/
 | Croesus-Übersicht | SkyHanni `features/dungeon/CroesusChestTracker.kt` |
 | Truhenwert | Skyblocker `skyblock/ChestValue.java`; NoammAddons `features/impl/dungeon/ChestProfit.kt` |
 | Klassen-Menüs | Skyblocker `skyblock/item/slottext/adders/CatacombsLevelAdder.java` |
+| Dungeon Score, Karte | NoammAddons `utils/dungeons/map/handlers/ScoreTracker.kt`, Skyblocker `skyblock/dungeon/DungeonScore.java`, Odin `utils/skyblock/dungeon/DungeonUtils.kt` |
 | RTCA | `BLACKUM/rtca-bot-hypixel` `services/simulation_logic.py`; FishMod `pv/dungeons/ClassXpCalculator.kt` |
 | Skills-Menü-Fortschritt | SkyHanni `data/SkillExperience.kt` |

@@ -32,9 +32,10 @@ public class TabMod implements ClientModInitializer {
 	public void onInitializeClient() {
 		Perf.register();
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> mc.getSoundManager().addListener((sound, events, range) -> DungeonProfit.LOG.info("TON " + sound.getIdentifier().getPath())));
+		Dungeon.register();
 		ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tabparty")
 				.then(ClientCommands.argument("class", StringArgumentType.word()).then(ClientCommands.argument("ult", StringArgumentType.greedyString()).executes(x -> {
-					party(StringArgumentType.getString(x, "class"), StringArgumentType.getString(x, "ult"));
+					show(party(StringArgumentType.getString(x, "class"), StringArgumentType.getString(x, "ult")));
 					return 1;
 				})))));
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !hide);
@@ -51,20 +52,24 @@ public class TabMod implements ClientModInitializer {
 				}))));
 	}
 
-	/** Je Spieler vier Zeilen wie auf Hypixel, in Einträgen „!A-a“, „!A-b“ …; absichtlich in falscher Reihenfolge eingetragen. */
-	private static void party(String clazz, String ult) {
-		Minecraft mc = Minecraft.getInstance();
-		String me = mc.getUser().getName(), own = clazz.equals("DEAD") ? "§cDEAD" : "§d" + clazz + " XLIX";
+	/** Erste Spalte: je Spieler vier Zeilen wie auf Hypixel. */
+	static List<String> party(String clazz, String ult) {
+		String me = Minecraft.getInstance().getUser().getName(), own = clazz.equals("DEAD") ? "§cDEAD" : "§d" + clazz + " XLIX";
 		List<String> lines = new ArrayList<>(List.of("         §b§lParty §f(3)"));
 		for (String[] p : new String[][]{{"Anna", "§dMage XXIV", "Ready"}, {me, own, ult}, {"Ben", "§dTank XXX", "Ready"}})
 			lines.addAll(List.of("§8[§e85§8] §b" + p[0] + " §f(" + p[1] + "§f)", " Ultimate: §a" + p[2], " Revive Stones: §c0", ""));
+		return lines;
+	}
+
+	/** Einträge „!A-a“, „!A-b“ … mit 20 je Spalte wie auf Hypixel, absichtlich in falscher Reihenfolge eingetragen. */
+	static void show(List<String> lines) {
 		try {
 			Field f = ClientPacketListener.class.getDeclaredField("listedPlayers");
 			f.setAccessible(true);
-			@SuppressWarnings("unchecked") Set<PlayerInfo> listed = (Set<PlayerInfo>) f.get(mc.getConnection());
+			@SuppressWarnings("unchecked") Set<PlayerInfo> listed = (Set<PlayerInfo>) f.get(Minecraft.getInstance().getConnection());
 			listed.clear();
 			for (int i = lines.size() - 1; i >= 0; i--) {
-				String name = "!A-" + (char) ('a' + i);
+				String name = "!" + (char) ('A' + i / 20) + "-" + (char) ('a' + i % 20);
 				PlayerInfo info = new PlayerInfo(new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name), false);
 				info.setTabListDisplayName(Component.literal(lines.get(i)));
 				listed.add(info);

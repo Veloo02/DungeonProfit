@@ -37,6 +37,11 @@ Beispieldaten aus `/dgp sim`. Regeln:
 ## Healer-Alarm
 `Name is low` groß im oberen Fünftel, darunter das Leben. Nur als Healer im Dungeon, Schalter `Healer low HP alert`. Regeln: `docs/SIGNALE.md`.
 
+## Meldung kurz vor S+
+![290 Score, Trap left](screenshot-score.png)
+
+An derselben Stelle, 3 s lang: `285 Score` (orange), `290 Score` (golden) oder `295 Score` (grün), darunter, was fehlt. Kommt gleichzeitig der Healer-Alarm, steht er oben und die Score-Meldung darunter. Ohne Ton, Schalter `Dungeon score alert`. Regeln: `docs/SCORE.md`.
+
 ## Gewinn je Truhe bei Croesus
 Direkt im geöffneten Menü verschiebbar: ziehen, Mausrad = Größe, Rechtsklick = wieder automatisch neben dem Menü. Gespeichert wird der Abstand zur Bildschirmmitte (`core/Spot`), so bleibt der Abstand zum Menü auch bei anderer Fenster- oder GUI-Größe.
 ![Croesus](screenshot-croesus.png)

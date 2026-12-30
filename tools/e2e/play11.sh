@@ -11,6 +11,6 @@ c(){ xdotool mousemove $1 $2; sleep .5; xdotool click 1; sleep 1.5; }
 cmd "/function t:chest" 2 # auf die Steinplattform, sonst ertrinkt der Testspieler
 cmd "/gamemode survival"; cmd "/dgp sim" 4
 xdotool key k; sleep 1.5; s taste; xdotool key Escape; sleep 1
-xdotool key j; sleep 1.5; s taste-menue; c 818 364; s einstellungen; xdotool key Escape; sleep 1
+xdotool key j; sleep 1.5; s taste-menue; c 818 390; s einstellungen; xdotool key Escape; sleep 1
 xdotool key e; sleep 1.5; c 247 287; s inventar; xdotool key Escape; sleep 1
 cmd "/gamemode creative"

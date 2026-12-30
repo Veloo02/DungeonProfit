@@ -1,0 +1,84 @@
+# Dungeon Score und die Meldung vor S+
+
+Wunsch des Nutzers (30.12.2026): „285 wenn ein puzzle fehlt, 290 wenn trap/yellow fehlt, 295 wenn nur noch secrets fehlen“. 300 ist S+, dann geht es in den Boss. Weil jede Karte anders ist, soll die Mod selbst sehen, was fehlt.
+
+| Es fehlt | Meldung ab | Beispiele |
+|---|---|---|
+| ein Puzzle, offen oder gescheitert | **285** | `Ice Fill left`, `Quiz + Trap left`, `Higher Or Lower failed`; noch nicht entdeckt: `Puzzle left` |
+| Trap oder der gelbe Raum | **290** | `Trap left`, `Trap + Yellow left` |
+| nichts davon | **295** | `Only secrets left`; ist noch ein normaler Raum offen: `1 room left` |
+
+- Es zählt der erste Treffer von oben: Fehlen Puzzle und Trap, gilt 285, und beides steht da.
+- 3 s lang, ohne Ton, nur auf dem eigenen Bildschirm. Je Run jede Stufe höchstens einmal und nur aufwärts: nach 290 kommt keine 285 mehr. Ab 300 kommt nichts mehr.
+- Im Boss, nach dem Run und draußen ist sie sofort weg. Schalter: `Dungeon score alert`.
+- Springt der Score über die Schwelle auf 300 oder mehr, kommt keine Meldung. In den nachgespielten Runs (unten) war das bei 30 von 214 mit S+ so, meist nach dem letzten Puzzle.
+
+Code: `core/ScoreAlert` (rechnen, Regeln), `core/run/DungeonMap` (Karte), `core/text/TabLines` (Tab-Liste), `mc/MapReader` (Slot 9), `hud/AlertHud` (Anzeige).
+
+## Warum nicht die Zahl aus der Sidebar
+In der Sidebar steht `Cleared: 92% (214)`. Die Zahl in der Klammer ist der Score, aber:
+- **Sie ist vor dem Boss rund 30 zu klein**, weil Blood und Boss fehlen und das Tempo anders gerechnet wird. Bei 300 auf der Karte von NoammAddons steht dort etwa 270.
+- **Sie ist nur alle 10 Sekunden neu.**
+
+Die Mod rechnet deshalb wie NoammAddons, Skyblocker und Odin aus der Tab-Liste, als wären Blood und Boss schon geschafft. Aus der Sidebar kommt nur, was sonst nirgends steht: Mimic, Prince und die Bats der Mitspieler.
+
+## Formel
+Räume zählen in Feldern der Karte: Ein großer Raum aus vier Feldern zählt vier. `N` = alle Felder, ab F5 meist 36, der Boss zählt mit. `c` = `Completed Rooms` aus der Tab-Liste. `u` = ungelöste Puzzles, `d` = Tode.
+
+| Teil | bis | So rechnet die Meldung |
+|---|---|---|
+| Speed | 100 | 100, nach Ablauf des Zeitlimits weniger |
+| Exploration, Räume | 60 | `60 × c' / N`, abgerundet |
+| Exploration, Secrets | 40 | `40 × Secrets % / nötige %`, abgerundet |
+| Skill | 100 | `20 + 80 × c' / N − 10 × u − (2 × d − 1)`, mindestens 20 |
+| Bonus | | Crypts bis 5, Mimic 2, Prince 1, je Spieler ein Bat 1, Paul mit EZPZ 10 |
+
+`c'` = `c` + Boss, solange der Raum des Watchers offen ist auch + Blood.
+
+- Nötige Secrets: Entrance und F1 30 %, F2 40, F3 50, F4 60, F5 70, F6 85, F7 und Master Mode 100.
+- Zeitlimit: F1–F3, F5 und Entrance 10 min, F4 und F6 12, F7 14; M1–M5 8, M6 10, M7 14.
+- Der erste Tod kostet 1, jeder weitere 2. Dass der erste mit einem Spirit Pet 1 weniger kostet, ist nicht zu erkennen: gerechnet wird mit Pet.
+- `N` steht nirgends. Es ist die Zahl, bei der `Completed Rooms` und `Cleared` am öftesten zusammenpassen: 33 Räume und 92 % gibt es nur bei 36.
+- Ein Puzzle bringt rund 15 Punkte, Trap oder Gelb 4 bis 5 und ihre Secrets. Genau deshalb passen 285, 290 und 295.
+
+**Die Zahl in der Sidebar** ist dieselbe Rechnung mit `c` statt `c'` und `100 × c / N` statt Speed. Belegt an 1.589 Messpunkten aus echten F7- und M7-Runs. Was darüber hinaus dort steht, sind Mimic, Prince und Bats. Verglichen wird 2 s nach jeder neuen Zahl, weil die Tab-Liste nur jede Sekunde neu ist, und nicht kurz nach einem Tod.
+
+## Signale
+IDs in `docs/SIGNALE.md` (G44–G49).
+
+**Tab-Liste** (echter Mitschnitt vom 20.10.2026):
+```
+ Opened Rooms: 3
+ Completed Rooms: 3
+ Secrets Found: 0%
+Puzzles: (3)
+ ???: [✦]
+```
+`[✔]` gelöst, `[✖]` gescheitert, dahinter manchmal der Name des Spielers.
+
+**Karte in Slot 9:** 128 × 128 Farbwerte. Die Mod liest genau das Bild, das der Spieler dort sieht. Unentdeckte Räume sucht sie nicht in der Welt.
+
+| Farbe | Raum | | Farbe | Raum |
+|---|---|---|---|---|
+| 30 | Eingang (grün) | | 74 | gelb (Miniboss) |
+| 63 | normal | | 82 | Fairy |
+| 66 | Puzzle | | 18 | Blood |
+| 62 | Trap | | 85 | noch zu, mit Fragezeichen |
+
+- Jede Karte ist anders gebaut. Der grüne Eingang verrät, wie groß ein Feld ist und wo das Raster anfängt (F7: 16 Pixel, dazwischen 4).
+- Geschafft ist ein Raum mit weißem (34) oder grünem (30) Haken in der Mitte.
+- Ist Trap oder Gelb noch nicht entdeckt, fehlt der Raum auch. Erst wenn alle Felder zu sehen sind und keiner davon dabei ist, gibt es ihn nicht. Trap gibt es ab Floor 3.
+- Liegt die Karte gerade nicht im Slot, kommt ihr Bild trotzdem weiter: Die Mod merkt sich die Nummer der Karte. Liegt dort ein anderes Bild (am Ende des Runs), zählt es nicht.
+- Karte und Tab-Liste sind nicht gleichzeitig neu. Deshalb muss eine Sekunde lang dasselbe fehlen.
+
+## Geprüft
+- **Nachgespielt:** 121 aufgezeichnete F7- und M7-Runs mit echter Anordnung der Räume und echten Zeiten; Secrets, Crypts, Boni und Tode je fünfmal gewürfelt. In allen 605 Läufen stimmt die Stufe, und keine Meldung kommt zu früh. Mit Paul als Bürgermeister kamen 3 von 567 höchstens 2 Punkte zu früh. Von der letzten Meldung bis 300 vergehen im Median 13 s.
+- **Im echten Client** (26.2 und 26.3) mit nachgestellter Karte: `tools/e2e/play16.sh`.
+- Auf Hypixel noch nicht gesehen. `/dgp dump` schreibt dafür die Abschnitte `Score` und `Map`.
+
+## Offen
+- ❓ Ob Hypixel Pauls 10 Punkte schon in die Sidebar rechnet. Beides ist abgedeckt: Liegt die Sidebar 6 oder mehr über der eigenen Rechnung, sind sie schon drin.
+- ❓ NoammAddons zählt höchstens einen Bat, die Mod alle. Ihre Zahl kann deshalb 1 bis 3 höher sein.
+- Wer nach einem Absturz mitten in den Run kommt, bekommt keine Meldung: Der Anfang fehlt.
+
+Quellen: Wiki „Dungeon Score“, Hypixel-Forum (Thread 5041310), Regeln nachgelesen bei NoammAddons, Skyblocker, Odin und SkyHanni (kein Code übernommen).

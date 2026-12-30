@@ -2,13 +2,16 @@ package dev.dungeonprofit.hud;
 
 import dev.dungeonprofit.DungeonProfit;
 import dev.dungeonprofit.core.HealerAlert;
+import dev.dungeonprofit.core.ScoreAlert;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Meldung des Healer-Alarms: „Name is low“ groß im oberen Drittel, darunter das Leben. Hypixels eigene Titel stehen tiefer. */
+/** Kurze Meldungen groß im oberen Drittel: „Name is low“ mit dem Leben und „285 Score“ mit dem, was fehlt. Hypixels eigene Titel stehen tiefer. */
 public final class AlertHud {
+	/** Höhe einer Meldung: kommen beide zugleich, steht die zweite darunter */
+	private static final int HEIGHT = 50;
 	private static boolean errorLogged;
 
 	private AlertHud() {
@@ -21,31 +24,44 @@ public final class AlertHud {
 		} catch (Exception e) {
 			if (!errorLogged) {
 				errorLogged = true;
-				DungeonProfit.LOG.warn("Fehler im Healer-Alarm (weitere werden nicht geloggt)", e);
+				DungeonProfit.LOG.warn("Fehler in einer Meldung (weitere werden nicht geloggt)", e);
 			}
 		}
 	}
 
 	private static void draw(GuiGraphicsExtractor g, Minecraft mc) {
-		HealerAlert.Alert a = DungeonProfit.realTracker().alert.shown(System.currentTimeMillis());
-		if (a == null || !DungeonProfit.config().healerAlert || mc.gui.hud.isHidden()) return;
-		int x = g.guiWidth() / 2, y = g.guiHeight() / 5;
-		String low = " is low";
-		int w = mc.font.width(a.name() + low);
-		g.pose().pushMatrix();
-		g.pose().translate(x, y);
-		g.pose().scale(2.5f, 2.5f);
-		g.text(mc.font, a.name(), -w / 2, 0, Theme.BAD, true);
-		g.text(mc.font, low, -w / 2 + mc.font.width(a.name()), 0, Theme.TEXT, true);
-		g.pose().popMatrix();
-		centered(g, mc.font, a.health() + "❤", x, y + 28);
+		if (mc.gui.hud.isHidden()) return;
+		long now = System.currentTimeMillis();
+		int y = g.guiHeight() / 5;
+		HealerAlert.Alert low = DungeonProfit.config().healerAlert ? DungeonProfit.realTracker().alert.shown(now) : null;
+		if (low != null) {
+			message(g, mc.font, y, low.name(), " is low", low.health() + "❤", Theme.BAD, Theme.BAD);
+			y += HEIGHT;
+		}
+		ScoreAlert.Alert score = DungeonProfit.config().scoreAlert ? DungeonProfit.realTracker().score.shown(now) : null;
+		if (score != null) message(g, mc.font, y, String.valueOf(score.score()), " Score", score.text(), color(score.score()), Theme.TEXT);
 	}
 
-	private static void centered(GuiGraphicsExtractor g, Font font, String s, int x, int y) {
-		g.pose().pushMatrix();
-		g.pose().translate(x, y);
-		g.pose().scale(1.5f, 1.5f);
-		g.text(font, s, -font.width(s) / 2, 0, Theme.BAD, true);
+	private static int color(int score) {
+		return score == ScoreAlert.PUZZLE ? Theme.ACCENT : score == ScoreAlert.TRAP ? Theme.GOLD : Theme.GOOD;
+	}
+
+	/** Zwei Zeilen in der Mitte: {@code big} farbig und {@code rest} weiß, darunter kleiner {@code small}. */
+	private static void message(GuiGraphicsExtractor g, Font font, int y, String big, String rest, String small, int color, int smallColor) {
+		int left = scaled(g, font.width(big + rest), y, 2.5f);
+		g.text(font, big, left, 0, color, true);
+		g.text(font, rest, left + font.width(big), 0, Theme.TEXT, true);
 		g.pose().popMatrix();
+		g.text(font, small, scaled(g, font.width(small), y + 28, 1.5f), 0, smallColor, true);
+		g.pose().popMatrix();
+	}
+
+	/** Verschiebt in die Mitte und vergrößert, aber nie über den Rand hinaus. @return linker Rand des Texts */
+	private static int scaled(GuiGraphicsExtractor g, int width, int y, float scale) {
+		float s = Math.min(scale, (g.guiWidth() - 10f) / width);
+		g.pose().pushMatrix();
+		g.pose().translate(g.guiWidth() / 2, y);
+		g.pose().scale(s, s);
+		return -width / 2;
 	}
 }

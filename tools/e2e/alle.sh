@@ -7,7 +7,7 @@ for p in "$@"; do
 	set -- $p
 	tools/e2e/drive.sh "$1" "$2"
 	tools/e2e/play.sh "$1"
-	for k in 2 3 4 5 6 7 8 12 13 14 15; do echo "== play$k"; tools/e2e/play$k.sh "$1"; done
+	for k in 2 3 4 5 6 7 8 12 13 14 15 16; do echo "== play$k"; tools/e2e/play$k.sh "$1"; done
 	grep -o "Unknown function.*" "/tmp/client-$1.log" | sort -u # müsste leer sein
 	for k in 9 10 11; do echo "== play$k"; tools/e2e/play$k.sh "$1" "$2"; done
 	echo "ENDE $1, Fehler im Log: $(grep -c Fehler "/tmp/client-$1.log")"

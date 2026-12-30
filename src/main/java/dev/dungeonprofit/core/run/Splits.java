@@ -59,6 +59,16 @@ public final class Splits {
 		}
 	}
 
+	/** Boss betreten? */
+	boolean boss() {
+		return marks.containsKey("entry");
+	}
+
+	/** Wann der Watcher fertig war, -1 = noch nicht */
+	long watcher() {
+		return at("camp", null);
+	}
+
 	private void known(boolean match, String name, long now) {
 		if (match) mark(name, now);
 	}

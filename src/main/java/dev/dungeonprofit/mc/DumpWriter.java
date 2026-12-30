@@ -4,6 +4,7 @@ import dev.dungeonprofit.DungeonProfit;
 import dev.dungeonprofit.DungeonProfitClient;
 import dev.dungeonprofit.config.ConfigManager;
 import dev.dungeonprofit.core.Panel;
+import dev.dungeonprofit.core.run.DungeonMap;
 import dev.dungeonprofit.core.text.Text;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -24,7 +25,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Debug-Dump: Panel samt Hover der RTCA-Zeile, Chat mit Farbcodes, Sidebar, Tab-Liste, interner Stand und die letzten 12 Menüs.
+ * Debug-Dump: Panel samt Hover der RTCA-Zeile, Chat mit Farbcodes, Sidebar, Tab-Liste, Dungeon-Karte, interner Stand und die letzten 12 Menüs.
  * Menüs werden beim Ansehen gemerkt, weil man bei offenem Menü keinen Befehl tippen kann.
  */
 public final class DumpWriter {
@@ -94,6 +95,8 @@ public final class DumpWriter {
 		b.append("\n== Settings ==\n").append(ConfigManager.GSON.toJson(DungeonProfit.config())).append('\n');
 		b.append("\n== Session ==\n").append(ConfigManager.GSON.toJson(t.session)).append("\n\n== Classes ==\n").append(ConfigManager.GSON.toJson(t.classes))
 				.append("\n\n== XP samples ==\n").append(ConfigManager.GSON.toJson(t.rates)).append('\n');
+		byte[] map = MapReader.colors(mc);
+		b.append("\n== Score ==\n").append(DungeonProfit.realTracker().score).append("\n\n== Map ==\n").append(map == null ? "none\n" : DungeonMap.text(map));
 		b.append("\n== Sidebar ==\n");
 		for (String l : SidebarReader.rawLines(mc)) b.append(l).append('\n');
 		b.append("\n== Tab list ==\n");

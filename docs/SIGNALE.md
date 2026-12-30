@@ -13,7 +13,7 @@ Alle Texte nach `Text.clean` (Farbcodes weg, Leerzeichen zusammengefasst, getrim
 | G6 | XP | `^\+([\d,.]+) (Catacombs|Archer|Berserk|Healer|Mage|Tank) Experience( \(Team Bonus\))?$` | ✅ Zeilen vom Oktober 2026 (`+42,783.3 Berserk Experience (Team Bonus)`) und Endblock des Nutzers vom 30.12.2026 (M7: `+718,458 Catacombs Experience`, `+513,400 Berserk Experience`, viermal `+128,350 … (Team Bonus)`). In den ersten fünf geschafften Runs des Tages stecken 40 % mehr drin, im Endblock steht keine eigene Zeile dafür (`docs/EVENTS.md`) |
 | G7 | Trenner | `> EXTRA STATS <` | ✅, auch beim Nutzer (30.12.2026) |
 | G8 | Eigene Klasse, Mitspieler | Tab-Liste `[393] Name (Mage XL)`, evtl. Rang davor; tot: `(DEAD)`, leer: `(EMPTY)` | ✅ SkyHanni |
-| G9 | Team-Zahlen | Tab-Liste ` Secrets Found: 45`, ` Crypts: 5`, `Team Deaths: 1`; dazu ` Secrets Found: 87.5%` (ignorieren) | ✅ FishMod, Devonian, NoammAddons, Skyblocker |
+| G9 | Team-Zahlen | Tab-Liste ` Secrets Found: 45`, ` Crypts: 5`, `Team Deaths: 1`; dazu ` Secrets Found: 87.5%`, das braucht nur die Score-Meldung (G46) | ✅ FishMod, Devonian, NoammAddons, Skyblocker |
 
 Beispiel (Forum, gekürzt):
 ```
@@ -116,6 +116,17 @@ Wunsch des Nutzers: wie der `Low Health Alert` von SkyHanni, der Amboss aber nur
 
 Meldung bei jeder neuen roten Zahl, 1 s lang, wie bei SkyHanni; der Amboss schlägt fünfmal alle 100 ms und beginnt höchstens einmal pro Sekunde neu. Die Tab-Liste hinkt hinterher, darum gilt 5 s nach einer Chatzeile nur der Chat. Selbst tot = Ult nicht bereit.
 
+## Score-Meldung (`core/ScoreAlert`)
+Wunsch des Nutzers vom 30.12.2026, Rechnung und Belege in `docs/SCORE.md`.
+| ID | Signal | Status |
+|---|---|---|
+| G44 | Sidebar `Cleared: 92% (214)`: geschaffte Räume, dahinter der Score. Nur alle 10 s neu und vor dem Boss rund 30 zu klein | ✅ 1.589 Messpunkte aus echten Runs |
+| G45 | Tab-Liste ` Completed Rooms: 33`, in Feldern der Karte, der Boss zählt mit | ✅ wie G44 |
+| G46 | Tab-Liste ` Secrets Found: 87.5%` neben der Anzahl aus G9 | ✅ Mitschnitt vom 20.10.2026 |
+| G47 | Tab-Liste `Puzzles: (3)`, darunter ` Ice Fill: [✦]`: `✦` offen, `✔` gelöst, `✖` gescheitert, dahinter manchmal der Spieler. Noch nicht entdeckt: ` ???: [✦]` | ✅ Mitschnitt vom 20.10.2026 (`???`, `✦`), übrige Zeichen aus drei Mods |
+| G48 | Karte in Hotbar-Slot 9 (`Magical Map`), 128 × 128 Farbwerte: Eingang 30, Trap 62, Gelb 74, Blood 18, Haken weiß 34 oder grün 30 | ✅ NoammAddons, Skyblocker, Odin; Anordnung aus echten Runs |
+| G49 | `A Prince falls. +1 Bonus Score`, `A Bat has been slain. +1 Bonus Score`: eigener Bonus, zählt sofort statt erst mit G44. Der Mimic hat keine Zeile von Hypixel | ✅ drei Mods |
+
 ## Dump-Plan für den Nutzer
 Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `/dgp dump` tippen.
 1. SkyBlock-Menü → Skills → **Dungeoneering** öffnen, 2 s offen lassen. Dann steht bei RTCA eine Zahl statt `open Dungeoneering`.
@@ -124,7 +135,8 @@ Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `
 3. Bei **Croesus** Übersicht, Run-Menü und Truhe öffnen, eine Truhe **kaufen**.
 4. Wenn ohnehin geplant: eine mit Kismet, eine mit Chest Key.
    Kurz `/dgp stats` ansehen: Stimmen Zeit, Score, Splits, Secrets, Tode und der Truheninhalt? Was fehlt oder falsch ist, dazuschreiben.
+   Für die Score-Meldung ein zweiter Dump **mitten im Run**, am besten kurz vor S+: Er enthält Tab-Liste, Karte und die eigene Rechnung.
 5. `/dgp dump` **im Dungeon Hub** tippen und die Datei aus `config/dungeonprofit/dumps/` schicken. Dazu dein Klassenlevel laut Spiel, zum Vergleichen.
 
 ## Muster ohne Update ändern
-`config/dungeonprofit/config.json` → `"patterns": {"run.score": "…"}`, wirkt nach Neustart. IDs: `run.start`, `run.header`, `run.score`, `run.defeated`, `run.record`, `run.xp`, `run.cata`, `sidebar.floor`, `sidebar.server`, `chest.title`, `chest.runMenu`, `chest.croesus` (Gruppe 1 = Seite), `croesus.floor`, `croesus.completed`, `croesus.expires`, `croesus.unopened`, `profile.floor`, `profile.kills`, `chest.bought`, `chest.helmet`, `chest.kismet`, `chest.key`, `class.percent`, `class.fraction`, `tab.profile`, `tab.unclaimed`, `tab.class`, `tab.classProgress`, `tab.team`, `tab.state`, `tab.ultimate`, `sidebar.mate`, `ult.ready`, `ult.used`, `chat.class`, `event.bonus`, `event.join`. Gruppenreihenfolge beibehalten; Fehlerhaftes wird ignoriert.
+`config/dungeonprofit/config.json` → `"patterns": {"run.score": "…"}`, wirkt nach Neustart. IDs: `run.start`, `run.header`, `run.score`, `run.defeated`, `run.record`, `run.xp`, `run.cata`, `sidebar.floor`, `sidebar.server`, `chest.title`, `chest.runMenu`, `chest.croesus` (Gruppe 1 = Seite), `croesus.floor`, `croesus.completed`, `croesus.expires`, `croesus.unopened`, `profile.floor`, `profile.kills`, `chest.bought`, `chest.helmet`, `chest.kismet`, `chest.key`, `class.percent`, `class.fraction`, `tab.profile`, `tab.unclaimed`, `tab.class`, `tab.classProgress`, `tab.team`, `tab.state`, `tab.ultimate`, `tab.rooms`, `tab.secrets`, `tab.puzzles`, `tab.puzzle`, `sidebar.cleared`, `sidebar.mate`, `ult.ready`, `ult.used`, `chat.class`, `chat.bonusScore`, `event.bonus`, `event.join`. Gruppenreihenfolge beibehalten; Fehlerhaftes wird ignoriert.

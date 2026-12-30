@@ -11,6 +11,7 @@ import dev.dungeonprofit.core.chest.ChestParser;
 import dev.dungeonprofit.core.chest.Croesus;
 import dev.dungeonprofit.core.rtca.ClassMenuParser;
 import dev.dungeonprofit.core.rtca.DungeonClass;
+import dev.dungeonprofit.core.run.DungeonMap;
 import dev.dungeonprofit.core.run.FloorMenu;
 import dev.dungeonprofit.core.text.Fmt;
 import dev.dungeonprofit.core.text.TabLines;
@@ -22,7 +23,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -66,9 +66,13 @@ public final class MenuReader {
 		if (mc.player == null || mc.level == null) return;
 		Tracker t = DungeonProfit.realTracker();
 		if (tick % 10 == 0) {
-			t.onSidebar(SidebarReader.rawLines(mc).stream().map(Text::clean).toList(), active(mc), now);
+			List<String> sidebar = SidebarReader.rawLines(mc).stream().map(Text::clean).toList();
+			t.onSidebar(sidebar, active(mc), now);
 			PriceService.fast = t.area.here();
-			if (tick % 40 == 0) readTab(mc, t, now);
+			// für die Score-Meldung zählt jede Sekunde, sonst reicht die Tab-Liste alle zwei
+			boolean score = DungeonProfit.config().scoreAlert && t.runs.clearingSince() >= 0;
+			List<String> tab = score || tick % 40 == 0 ? readTab(mc, t, now) : List.of();
+			if (score) t.score.update(sidebar, tab, DungeonMap.read(MapReader.colors(mc)), t.mayor(now).bonusScore(), now);
 		}
 		healerAlert(mc, t, now);
 		if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs) || cs instanceof InventoryScreen) {
@@ -105,12 +109,12 @@ public final class MenuReader {
 		if (t.alert.strike(now)) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ANVIL_LAND, 1f, 2f));
 	}
 
-	/** Tab-Liste: Profil, ungeöffnete Runs, Secrets/Crypts/Tode des Teams, Mitspieler, eigene Klasse („[393] Name (Mage XL)“) und Ult. */
-	private static void readTab(Minecraft mc, Tracker t, long now) {
+	/** Tab-Liste: Profil, ungeöffnete Runs, Secrets/Crypts/Tode des Teams, Mitspieler, eigene Klasse („[393] Name (Mage XL)“) und Ult. @return alle Zeilen */
+	private static List<String> readTab(Minecraft mc, Tracker t, long now) {
 		String me = mc.getUser().getName(), mine = null;
 		List<DungeonClass> listed = new ArrayList<>();
-		for (Component line : TabReader.lines(mc)) {
-			String l = Text.clean(line.getString());
+		List<String> lines = TabReader.lines(mc).stream().map(c -> Text.clean(c.getString())).toList();
+		for (String l : lines) {
 			if (mine != null) t.alert.onTab(l, mine.equals("DEAD"), now);
 			mine = TabLines.state(l, me);
 			String profile = TabLines.profile(l);
@@ -131,6 +135,7 @@ public final class MenuReader {
 		}
 		// im Hub steht nur die gewählte Klasse
 		if (listed.size() == 1) t.classes.played = listed.getFirst();
+		return lines;
 	}
 
 	private static ItemStack slot(AbstractContainerScreen<?> cs, int i) {

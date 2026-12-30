@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.6.2
+## Fertig in 0.7.0
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48:12 DT)`, Downtime auch vor dem ersten Run | `RunTracker`, `Stats` |
@@ -19,6 +19,7 @@
 | D14 | Gewinn je Truhe neben dem Croesus- und Truhen-Menü, beste oben; im Menü verschiebbar | `ChestProfit`, `hud/ChestPanel`, `Spot` |
 | D15 | Healer-Alarm: `Name is low` bei rotem Leben, Amboss nur bei bereiter Ult | `HealerAlert`, `hud/AlertHud`, `mc/TabReader` |
 | D16 | **Drop-Wand** `/dgp drops`: der neueste seltene Drop groß mit Run-Nummer, alle früheren als Liste mit gerollt ja/nein und vor wie vielen Runs, je Drop ein Kästchen mit Anzahl zum Filtern (mehrere zugleich), dazu Wert, Runs seit dem letzten und Runs je Stück. Run-Nummer aus dem `Catacombs Profile` bei Mort | `core/log/Wall`, `RngItem`, `core/chest/Croesus`, `core/run/FloorMenu`, `gui/RngArt` |
+| D17 | **Meldung kurz vor S+**: ab 285, wenn ein Puzzle fehlt, ab 290, wenn Trap oder Gelb fehlt, ab 295, wenn nur noch Secrets fehlen (`docs/SCORE.md`) | `ScoreAlert`, `core/run/DungeonMap`, `mc/MapReader`, `hud/AlertHud` |
 | O1 | Ungeöffnete Runs im Profit-Hover, rot ab 50 von 60; ab 55 Marke neben dem Titel | Tab-Liste `Unclaimed chests: N`, `TabLines` |
 | O2 | Klassen-XP, PBs, Run-Nummern und XP-Messung je SkyBlock-Profil | `DungeonProfit.onProfile`, Ordner `profiles/<Name>` |
 | O3 | Muster überschreibbar: `config.json` → `patterns` | `Patterns` |
@@ -26,6 +27,15 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.6.2 → 0.7.0
+Wunsch des Nutzers vom 30.12.2026: eine Meldung mit drei Stufen, kurz bevor der Score für S+ reicht.
+- Neu: `285 Score` mit `Ice Fill left`, `290 Score` mit `Trap left` oder `Yellow left`, `295 Score` mit `Only secrets left`. Regeln, Formel und Belege: `docs/SCORE.md`.
+- Neu: Welche Räume fehlen, liest die Mod aus der Karte in Slot 9 und der Tab-Liste. Das geht mit jeder Anordnung der Räume.
+- Die Zahl in der Sidebar reicht dafür nicht: Sie ist vor dem Boss rund 30 zu klein und nur alle 10 Sekunden neu. Gerechnet wird deshalb wie bei der Karte von NoammAddons, als wären Blood und Boss schon geschafft.
+- Neu in den Einstellungen: `Dungeon score alert`.
+- Neu im Dump: die Abschnitte `Score` und `Map`.
+- Geprüft: 121 echte F7- und M7-Runs nachgespielt, je fünfmal mit anderen Secrets, Crypts und Toden. In allen 605 Läufen stimmt die Stufe.
 
 ### Änderungen 0.6.1 → 0.6.2
 Der Nutzer hat am 30.12.2026 aufgeschrieben, wie RTCA rechnen soll, dazu ein Endblock von Hypixel (M7 in den Holidays).
@@ -217,4 +227,4 @@ Nur Leistung, Zahlen und Aussehen sind gleich. Gemessen außerhalb des Spiels im
 `/dungeonprofit` oder `/dgp`: Menü · `stats [loot|runs|sessions|drops|players]` · `drops` · `reset session|total` · `dump` · `sim [derpy|stop]` · `price <Item>` · `class <klasse> <level>` · `pb <floor> <m:ss>` · `runs <floor> <total>`
 
 ## Bewusst nicht
-Karte, Solver, Secrets, Kuudra, Party-Nachrichten, API-Key.
+Eigene Karte, Solver, Secrets, Kuudra, Party-Nachrichten, API-Key.

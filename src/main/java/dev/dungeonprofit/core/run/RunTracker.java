@@ -89,6 +89,16 @@ public final class RunTracker {
 		return state == State.RUNNING && leftMs < 0;
 	}
 
+	/** Beginn des laufenden Runs, solange die Räume laufen; -1 = kein Run, verlassen oder schon im Boss */
+	public long clearingSince() {
+		return running() && !splits.boss() ? startMs : -1;
+	}
+
+	/** Wann der Watcher in diesem Run fertig war, -1 = noch nicht */
+	public long watcherDone() {
+		return splits.watcher();
+	}
+
 	public String floor() {
 		return floor;
 	}

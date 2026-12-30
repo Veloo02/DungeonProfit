@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.6.0
+## Fertig in 0.6.1
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48:12 DT)`, Downtime auch vor dem ersten Run | `RunTracker`, `Stats` |
@@ -26,6 +26,13 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.6.0 → 0.6.1
+Rückmeldung des Nutzers vom 30.12.2026: Die Wand soll nicht schätzen, und falls doch, soll es nicht dastehen.
+- Entfallen: `estimated` auf der Drop-Wand, in Liste, Karte und Hover.
+- Geändert: Wird bei Croesus eine Truhe aus einem Run geöffnet, den die Mod nicht gesehen hat, nimmt sie die Zeit aus dem Eintrag dort. Bisher galt der letzte Run vor dem Kauf, das konnte viele Runs daneben liegen.
+- Geändert: Weiß die Mod den Run einer Truhe nicht (Truhen von vor 0.5.0, Runs ohne Mod), zeigt der Hover das Kaufdatum statt Zeit und Score eines anderen Runs.
+- Geprüft: Bei 430.000 nachgestellten Klicks in die Croesus-Übersicht trifft die Mod immer den richtigen Run, solange sie alle gesehen hat. Fehlt jeder 75. Run, liegt eine Truhe daraus im Schnitt einen Run daneben (0.6.0: vier). In 30.000 zufälligen Spielverläufen stimmen Nummer, Abstand und Reihenfolge mit einer zweiten, unabhängigen Rechnung überein.
 
 ### Änderungen 0.5.1 → 0.6.0
 Der Nutzer hat am 30.12.2026 aus 20 Entwürfen das Aussehen der Drop-Wand gewählt (`ABLAUFPLAN.md`).

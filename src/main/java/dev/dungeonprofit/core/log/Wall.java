@@ -21,7 +21,7 @@ public final class Wall {
 	/**
 	 * @param run    null = kein Run dazu im Protokoll
 	 * @param number der wievielte Run auf diesem Floor, 0 = unbekannt
-	 * @param exact  false = der Run ist nur vermutet: der letzte vor dem Kauf
+	 * @param exact  false = ihr Run steht nicht im Protokoll oder nicht fest, genommen ist der letzte davor
 	 * @param ago    vor wie vielen Runs: geschaffte Runs, in denen es den Drop gibt, ab diesem gezählt (1 = der letzte Run),
 	 *               auch die, die hier fehlen: auf einem Floor also immer Gesamtzahl minus Nummer plus 1
 	 */
@@ -31,7 +31,7 @@ public final class Wall {
 		}
 
 		private long at() {
-			return run == null ? chest.at : run.at;
+			return run == null ? mark(chest) : run.at;
 		}
 	}
 
@@ -234,8 +234,13 @@ public final class Wall {
 		return low;
 	}
 
+	/** Ende des Runs, aus dem die Truhe stammt; unbekannt (Truhen von vor 0.5.0): der Kauf */
+	private static long mark(ChestEntry e) {
+		return e.run > 0 ? e.run : e.at;
+	}
+
 	private Entry entry(RngItem i, ChestEntry.Drop d, ChestEntry e) {
-		long mark = e.run > 0 ? e.run : e.at;
+		long mark = mark(e);
 		List<RunEntry> own = byFloor.getOrDefault(e.floor, List.of());
 		int before = newer(own, mark);
 		RunEntry run = before < own.size() ? own.get(before) : null;

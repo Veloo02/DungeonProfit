@@ -48,9 +48,9 @@ class CroesusTest {
 		return s;
 	}
 
-	/** Vor so vielen Minuten endete der Run hinter dem Eintrag; -1 = keiner gefunden. */
-	static double ago(RunEntry r) {
-		return r == null ? -1 : (NOW - r.at) / (double) MIN;
+	/** Vor so vielen Minuten endete der Run hinter dem Eintrag; -1 = kein Eintrag. */
+	static double ago(long end) {
+		return end == 0 ? -1 : (NOW - end) / (double) MIN;
 	}
 
 	@Test
@@ -107,11 +107,11 @@ class CroesusTest {
 		kiwi.profile = "Kiwi";
 		lime.profile = "Lime";
 		List<Croesus.Entry> one = List.of(entry(10, "10 mins"));
-		assertSame(lime, new Croesus().click(1, one, 10, List.of(s), "Lime"));
-		assertSame(kiwi, new Croesus().click(1, one, 10, List.of(s), "Kiwi"));
-		assertNull(new Croesus().click(1, one, 10, List.of(s), "Mango"));
+		assertEquals(lime.at, new Croesus().click(1, one, 10, List.of(s), "Lime"));
+		assertEquals(kiwi.at, new Croesus().click(1, one, 10, List.of(s), "Kiwi"));
+		assertUnknown(new Croesus().click(1, one, 10, List.of(s), "Mango"), s);
 		lime.profile = ""; // von vor 0.5.0
-		assertSame(lime, new Croesus().click(1, one, 10, List.of(s), "Mango"));
+		assertEquals(lime.at, new Croesus().click(1, one, 10, List.of(s), "Mango"));
 	}
 
 	/** Zwei Angaben zusammen: die genauere gilt, eine widersprüchliche oder unlesbare zählt nicht. */
@@ -179,7 +179,21 @@ class CroesusTest {
 		assertEquals(5, ago(new Croesus().click(1, page, 10, List.of(s), "")));
 		assertEquals(20, ago(new Croesus().click(1, page, 12, List.of(s), "")));
 		// Run ohne Mod gespielt: kein passender im Protokoll
-		assertEquals(-1, ago(new Croesus().click(1, List.of(entry(10, "15 mins")), 10, List.of(s), "")));
+		assertUnknown(new Croesus().click(1, List.of(entry(10, "15 mins")), 10, List.of(s), ""), s);
+	}
+
+	/** Eintrag da, aber sein Run steht nicht im Protokoll. */
+	private static void assertUnknown(long end, Stats s) {
+		assertTrue(end > 0);
+		assertTrue(s.runLog.stream().noneMatch(r -> r.at == end));
+	}
+
+	/** Run ohne Mod gespielt: Wann er spätestens zu Ende war, steht trotzdem da, nämlich vor dem Eintrag darüber. */
+	@Test
+	void runWithoutTheModKeepsItsTime() {
+		assertEquals(14.2, ago(new Croesus().click(1, List.of(entry(10, "10 mins"), entry(11, "15 mins"), entry(12, "20 mins")), 11, List.of(log(10, 20)), "")), 0.1);
+		// „2 hours ago“ ist grob: der Eintrag darüber gehört zum Run vor 110 Minuten
+		assertEquals(110, ago(new Croesus().click(1, List.of(entry(10, "1 hour"), entry(11, "2 hours"), entry(12, "3 hours")), 11, List.of(log(110, 190)), "")), 0.01);
 	}
 
 	/** Seite 2 geht dort weiter, wo Seite 1 aufhört; wieder auf Seite 1 beginnt alles von vorn. */
@@ -188,7 +202,7 @@ class CroesusTest {
 		Croesus c = new Croesus();
 		Stats s = log(125, 130, 135, 140);
 		List<Croesus.Entry> one = List.of(entry(10, "2 hours"), entry(11, "2 hours")), two = List.of(entry(10, "2 hours"), entry(11, "2 hours"));
-		assertNull(c.click(1, one, 53, List.of(s), "")); // Pfeil
+		assertEquals(0, c.click(1, one, 53, List.of(s), "")); // Pfeil
 		assertEquals(140, ago(c.click(2, two, 11, List.of(s), "")));
 		assertEquals(135, ago(c.click(2, two, 10, List.of(s), "")));
 		assertEquals(125, ago(c.click(1, one, 10, List.of(s), "")));
@@ -222,9 +236,7 @@ class CroesusTest {
 				list.add(entry(list.size(), floor, age(NOW - at + r.nextInt(4_000), rounding), expiry ? left(at + 72 * H - NOW) : null, false));
 			}
 			for (int i = 0; i < list.size(); i++) {
-				RunEntry hit = new Croesus().click(1, list, i, List.of(s), "");
-				assertNotNull(hit, n + ": " + list.get(i));
-				assertEquals(times.get(i), hit.at, n + ": " + list.get(i));
+				assertEquals(times.get(i), new Croesus().click(1, list, i, List.of(s), ""), n + ": " + list.get(i));
 			}
 		}
 	}

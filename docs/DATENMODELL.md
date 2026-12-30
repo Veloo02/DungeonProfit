@@ -60,7 +60,7 @@
 - Löschen im Fenster entfernt nur die Datei in `sessions/`, nicht die Summen im Gesamt.
 - Session zu Ende mit benutztem Kismet ohne Kauf: Der Eintrag „not opened“ bleibt in der alten Session.
 - Session zu Ende (Reset oder Pause länger als E6): Datei `sessions/<Beginn>.json`. Gelesen wird der Ordner erst, wenn das Fenster zum ersten Mal aufgeht, im Hintergrund.
-- Jede Truhe merkt sich das Ende ihres Runs (`ChestEntry.run`): im Dungeon der gerade geschaffte, bei Croesus der angeklickte. 0 = unbekannt.
+- Jede Truhe merkt sich das Ende ihres Runs (`ChestEntry.run`): im Dungeon der gerade geschaffte, bei Croesus der angeklickte. Steht der nicht im Protokoll (ohne Mod gespielt), sein spätestmögliches Ende laut Croesus. 0 = unbekannt.
 - `Report` filtert nach Floor und Zeitraum. Trifft der Filter nur einen Teil einer Session, ist die Spielzeit die Summe der Run-Zeiten, sonst dieselbe wie im Panel.
 
 ## Drop-Wand (`core/log/Wall`, `RngItem`)
@@ -75,7 +75,11 @@
   - 0.5.0 merkte sich die Blicke nicht: Dort gilt der Sprung zwischen zwei Nummern als Blick. Ein Sprung danach ist eine gelöschte Session, er verschiebt nichts.
 - Gezählt wird je SkyBlock-Profil (`RunEntry.profile`), denn Hypixels Zahl gilt nur für das eigene. Runs von vor 0.5.0 kennen ihr Profil nicht und zählen zum aktuellen. Ein Run auf einem anderen Profil ohne bekannte Zahl bekommt keine Nummer. „Vor N Runs“ zählt die Runs aller Profile und den Run des Drops mit: 1 = der letzte Run (`last run`). Runs, die hier fehlen, zählen auch, wenn sie sicher nach dem Drop lagen. Auf einem Floor ist es deshalb immer Gesamtzahl minus Nummer plus 1. Der Schnitt (`Runs per handle`) nimmt nur Runs, die die Mod gesehen hat.
 - Ohne Hypixels Zahl zählt die Mod ab dem ersten Run mit der Mod, dann steht oben ein Hinweis.
-- `estimated` neben einem Drop: Der Run der Truhe ist nicht bekannt (Truhen vor 0.5.0, Run ohne Mod), genommen ist der letzte davor auf diesem Floor. Bis 0.5.1 stand dafür ein `~` vor der Nummer, das verstand der Nutzer nicht.
+- **Welcher Run?** Der gespeicherte (`ChestEntry.run`). Zwei Fälle bleiben offen, dann gilt der letzte bekannte Run davor auf diesem Floor:
+  - Truhen von vor 0.5.0 haben ihn nicht gespeichert, er lässt sich nachträglich nicht feststellen. Davor heißt hier: vor dem Kauf.
+  - Runs ohne Mod stehen nicht im Protokoll. Davor heißt hier: vor dem Ende laut Croesus. Gibt es keinen älteren, steht der Drop ganz unten, mit `–` statt Nummer und `run unknown`.
+  - Auf der Wand steht nichts davon (Wunsch des Nutzers, 30.12.2026; bis 0.5.1 war es ein `~`, in 0.6.0 `estimated`). Nur der Hover zeigt dann das Kaufdatum und weder Zeit noch Score, denn die gehören zu einem anderen Run.
+  - Bekannte Grenze: Nach einer Stunde nennt Croesus nur noch ganze Stunden. Fehlt im Protokoll ein Run aus derselben Zeit, kann eine später geöffnete Truhe beim Nachbar-Run landen (gerechnet 5 von 100 Klicks, wenn jeder 75. Run fehlt; ohne fehlende Runs keiner). Die Mitspieler zu vergleichen brächte davon nur etwa zwei weg, darum nicht gebaut.
 - **Runs seit dem letzten** und **Runs je Drop** zählen nur geschaffte Runs auf Floors, auf denen es den Drop gibt, beim Handle also F7 und M7. Der Schnitt ist einfach Runs geteilt durch Anzahl im gewählten Zeitraum.
 - `rerolled` heißt: Kismet auf genau diese Truhe.
 - **Auswahl:** Karte und Zahlen gelten für die angeklickten Drops zusammen (`Wall.sum`): Wert, Anzahl und gerollt zusammengezählt, Runs auf allen Floors, auf denen es einen davon gibt. Ohne Auswahl zählt jeder geschaffte Run, `Last handle` und `Runs per handle` gelten dann dem Handle, sonst der Auswahl.

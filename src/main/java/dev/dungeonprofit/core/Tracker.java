@@ -6,7 +6,6 @@ import dev.dungeonprofit.core.chest.Croesus;
 import dev.dungeonprofit.core.chest.Valuer;
 import dev.dungeonprofit.core.event.Mayor;
 import dev.dungeonprofit.core.event.XpNotice;
-import dev.dungeonprofit.core.log.RunEntry;
 import dev.dungeonprofit.core.rtca.ClassBook;
 import dev.dungeonprofit.core.rtca.ClassMenuParser;
 import dev.dungeonprofit.core.rtca.DungeonClass;
@@ -188,9 +187,9 @@ public final class Tracker {
 	public void onCroesusClick(int page, List<Croesus.Entry> entries, int slot) {
 		List<Stats> logs = new ArrayList<>(past.get());
 		logs.add(session);
-		RunEntry run = croesus.click(page, entries, slot, logs, profile);
+		long end = croesus.click(page, entries, slot, logs, profile);
 		// daneben, oder ein Doppelklick, bei dem der Kopf schon am Mauszeiger hängt: der erste Klick gilt weiter
-		entries.stream().filter(e -> e.slot() == slot).forEach(e -> clicked = new Picked(e.floor(), run == null ? 0 : run.at));
+		entries.stream().filter(e -> e.slot() == slot).forEach(e -> clicked = new Picked(e.floor(), end));
 	}
 
 	/** Menü eines Runs bei Croesus offen. @param floor aus dem Titel oder null */

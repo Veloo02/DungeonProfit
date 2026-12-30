@@ -755,17 +755,15 @@ public class StatsScreen extends Screen {
 		return (many ? e.drop().amount + "x " : "") + (e.shiny() ? "Shiny " : "") + (many || e.shiny() ? e.item().brief() : e.item().label());
 	}
 
-	/** „50 runs ago“; dahinter, wenn von vor 0.5.0 nicht feststeht, aus welchem Run die Truhe kam */
 	private static String when(Wall.Entry e) {
-		return e.run() == null ? "run unknown" : ago(e.ago()) + (e.exact() ? "" : "  ·  estimated");
+		return e.run() == null ? "run unknown" : ago(e.ago());
 	}
 
 	private void entryTip(Wall.Entry e) {
-		RunEntry r = e.run();
+		RunEntry r = e.exact() ? e.run() : null; // steht der Run nicht fest, sagen seine Zeit und sein Score nichts über die Truhe
 		tip.add(new Line(DATE.format(Instant.ofEpochMilli(r == null ? e.chest().at : r.at)), Theme.TEXT_2, r == null ? "" : Panel.clock(r.ms), Theme.TEXT));
 		if (r != null && r.score > 0) tip.add(new Line("Score", Theme.TEXT_2, r.score + " " + r.rank, r.sPlus() ? Theme.GOOD : Theme.TEXT));
-		if (r != null && !e.exact()) tip.add(new Line("Estimated: last run before this chest", Theme.TEXT_3, "", 0));
-		if (r != null && wall.uncounted.contains(r.floor)) tip.add(new Line("Run number counted since install", Theme.WARN, "", 0));
+		if (e.number() > 0 && wall.uncounted.contains(e.run().floor)) tip.add(new Line("Run number counted since install", Theme.WARN, "", 0));
 		chestTip(e.chest());
 	}
 

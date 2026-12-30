@@ -36,7 +36,7 @@ public final class ChestTracker {
 	private final Valuer valuer;
 	/** Floor des Runs, zu dem die Truhe gehört (Run-Menü bei Croesus, sonst Sidebar) */
 	public Supplier<String> floor = () -> null;
-	/** Ende dieses Runs, 0 = unbekannt */
+	/** Ende dieses Runs, siehe {@link ChestEntry#run} */
 	public LongSupplier run = () -> 0;
 	private final Map<String, Seen> offers = new HashMap<>();
 	private Seen lastSeen;

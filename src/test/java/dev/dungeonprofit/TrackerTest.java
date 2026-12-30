@@ -3,6 +3,7 @@ package dev.dungeonprofit;
 import dev.dungeonprofit.core.*;
 import dev.dungeonprofit.core.chest.Valuer;
 import dev.dungeonprofit.core.event.Mayor;
+import dev.dungeonprofit.core.log.Wall;
 import dev.dungeonprofit.core.price.Quote;
 import dev.dungeonprofit.core.rtca.*;
 import dev.dungeonprofit.core.run.RunLines;
@@ -688,6 +689,28 @@ class TrackerTest {
 		assertEquals(0, t.session.chestLog.getLast().run);
 	}
 
+	/** Drop aus einem Run ohne Mod, bei Croesus erst nach weiteren Runs geöffnet: Er zählt ab dem Run davor und nicht als der letzte Run. */
+	@Test
+	void chestOfARunWithoutTheMod() {
+		t.records.completions.put("M7", 100);
+		run(350_000);
+		long first = t.session.runLog.getLast().at, missed = first + 5 * 60_000;
+		t.onWorldChange(now += 6 * 60_000);
+		run(350_000);
+		long second = t.session.runLog.getLast().at;
+		t.onWorldChange(now += 1000);
+		run(350_000);
+		long third = t.session.runLog.getLast().at;
+		t.onWorldChange(now += 1000);
+		t.onCroesus(now += 1000);
+		t.onCroesusClick(1, List.of(CroesusTest.at(10, "M7", now - third, now), CroesusTest.at(11, "M7", now - second, now),
+				CroesusTest.at(12, "M7", now - missed, now), CroesusTest.at(13, "M7", now - first, now)), 12);
+		t.onRunMenu("M7", now += 1000);
+		buy();
+		var drop = new Wall(List.of(t.session), t.records, "", null, 0).entries.getFirst();
+		assertEquals("Implosion 101 false 3", drop.drop().name + " " + drop.number() + " " + drop.exact() + " " + drop.ago());
+	}
+
 	/** Titel im Master Mode können abgeschnitten sein, dann nennt der angeklickte Eintrag den Floor. */
 	@Test
 	void floorFromTheClickedEntry() {
@@ -698,7 +721,7 @@ class TrackerTest {
 		t.onRunMenu(null, now += 1000);
 		buy();
 		assertEquals("M5", t.session.chestLog.getLast().floor);
-		assertEquals(0, t.session.chestLog.getLast().run); // Run ohne Mod
+		assertEquals(40, (now - t.session.chestLog.getLast().run) / 60_000d, 1); // Run ohne Mod: nur ungefähr
 		t.onCroesus(now += 1000);
 		t.onRunMenu(null, now += 1000);
 		buy();

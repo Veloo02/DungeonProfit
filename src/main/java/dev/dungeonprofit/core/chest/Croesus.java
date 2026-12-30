@@ -85,15 +85,16 @@ public final class Croesus {
 	 * Klick in die Übersicht.
 	 *
 	 * @param entries alle Einträge dieser Seite, @param logs Sessions mit den Runs, @param profile nur seine Runs liegen dort
-	 * @return der Run hinter dem angeklickten Slot, null = kein Eintrag oder nicht im Protokoll
+	 * @return Ende des Runs hinter dem angeklickten Slot ({@link RunEntry#at}), 0 = kein Eintrag. Fehlt er im Protokoll
+	 * (ohne Mod gespielt), sein spätestmögliches Ende: vor dem Run, der in der Übersicht über ihm steht
 	 */
-	public RunEntry click(int page, List<Entry> entries, int slot, Collection<Stats> logs, String profile) {
+	public long click(int page, List<Entry> entries, int slot, Collection<Stats> logs, String profile) {
 		pages.put(page, entries);
 		Set<Long> opened = logs.stream().flatMap(s -> s.chestLog.stream()).filter(c -> c.opened).map(c -> c.run).collect(Collectors.toSet());
 		List<RunEntry> runs = logs.stream().flatMap(s -> s.runLog.stream()).filter(r -> r.ok && r.floor != null && r.on(profile))
 				.sorted(Comparator.comparingLong((RunEntry r) -> r.at).reversed()).toList();
 		Entry clicked = entries.stream().filter(e -> e.slot() == slot).findFirst().orElse(null);
-		if (clicked == null) return null;
+		if (clicked == null) return 0;
 		long before = Long.MAX_VALUE;
 		for (Entry e : pages.values().stream().flatMap(List::stream).toList()) {
 			if (!e.floor().equals(clicked.floor())) continue;
@@ -105,9 +106,9 @@ public final class Croesus {
 				hit = r;
 				break;
 			}
-			if (e == clicked) return hit;
+			if (e == clicked) return hit == null ? Math.min(e.to(), before - 1) : hit.at;
 			if (hit != null) before = hit.at;
 		}
-		return null;
+		return 0;
 	}
 }

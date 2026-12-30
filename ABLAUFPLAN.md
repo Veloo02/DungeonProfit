@@ -5,7 +5,7 @@ Start-Prompt und Einrichtung stehen in `UEBERGABE.md` Abschnitt 1. Hier stehen d
 ## Phase 1 – Prüfen (ohne Nutzer)
 | Schritt | Fertig, wenn |
 |---|---|
-| Java 25 einrichten, `tools/beide.sh` | 255 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
+| Java 25 einrichten, `tools/beide.sh` | 258 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
 | Code gegen `docs/` lesen, Fehler suchen; besonders `RunTracker`, `ChestTracker`, `XpRates` | jeder gefundene Fehler hat erst einen roten, dann grünen Test |
 | GitHub Actions | baut die Jar |
 | `tools/e2e` in beiden Versionen | wie `docs/screenshot-26.3.png`: 1 Run, 1 Kismet, Profit 708M (Preise aus `api.py`), RTCA `H ~232 (296)` |
@@ -46,7 +46,7 @@ Erst fragen, dann bauen. Ideen, die zum Tracker passen (System22 und DRT haben �
 | AVG/PB für den zuletzt gespielten Floor, Runs/S+/Profit über alle Floors? | ja |
 | Was soll „Players“ zeigen? (auf den Bildern nicht zu sehen) | Mitspieler mit gemeinsamen Runs, Durchschnitt, S+ |
 | Was steht auf der Drop-Wand? | **vom Nutzer (26. und 30.12.2026):** je Drop Run-Nummer, Drop, gerollt ja/nein; dazu Anzahl, Wert, Runs seit dem letzten und Runs je Handle. Sie ersetzt den Reiter „Rare“. Ohne Master Skulls (29.12.) |
-| Wie soll sie aussehen? | **vom Nutzer (30.12.2026):** Karte links, Kästchen oben, Liste rechts, Farben wie Leuchtröhren (unten) |
+| Wie soll sie aussehen? | **vom Nutzer (30.12.2026):** Karte links, Kästchen oben, Liste rechts, Farben wie Leuchtröhren (unten). Zur fertigen Wand: „sonst gut“, nur nicht schätzen |
 | Drops aus der Zeit vor der Mod nachtragen? | nein, die Wand beginnt mit der Installation |
 | Drops aus dem Run selbst (Mobs, Secrets) mitzählen? | nein, nur Reward Chests |
 | Verlassene Runs | zählen als „failed“, nicht in Runs/S+ |
@@ -57,5 +57,5 @@ Gewählt aus 20 Entwürfen (Bilder und Code liegen nicht im Repo): große Karte 
 - Kästchen: Ein Klick zeigt nur diesen Drop, weitere kommen dazu, ein zweiter Klick nimmt ihn heraus, `Show all` zeigt alle. Die Zahlen links gelten für die Auswahl.
 - Die drei Scrolls haben dasselbe Bild, darum `IM`, `WS`, `SW` davor.
 - `rerolled` und Run-Nummer stehen in der Liste nicht ganz am rechten Rand.
-- Kein Master Skull Tier 5, kein `~`.
+- Kein Master Skull Tier 5, kein `~`, kein `estimated`: Die Wand schreibt nicht dazu, wenn sie einen Run nicht sicher weiß.
 - Farbe je Drop: Handle `#d28e05`, Implosion `#e24d8b`, Wither Shield `#0aac23`, Shadow Warp `#9887ef`, Claymore `#eb6263`, Fifth Star `#338ced`, Dye `#e76624`, Shiny `#facc15`.

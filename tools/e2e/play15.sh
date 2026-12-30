@@ -34,3 +34,9 @@ python3 -I -c "
 import json;r=[x for x in json.load(open('run/config/dungeonprofit/session.json'))['runLog'] if x['ok']]
 print('Zwei Profile:',[(x['profile'],x.get('no',0)) for x in r][-2:])"
 cmd "/dgp drops" 2; m 640 710; s zwei-profile; esc
+# vierter Eintrag: ein M7 von gestern, den die Mod nicht sah. Kein neuer Drop: Er steht ganz unten, ohne Nummer
+open overview; c 640 226; esc; open runmenu; esc; open chest; esc; cmd "/function t:buy" 12
+python3 -I -c "
+import json,time;c=json.load(open('run/config/dungeonprofit/session.json'))['chestLog'][-1]
+print('Run ohne Mod, spätestens vor Stunden (erwartet 23.9):',round((time.time()-c['run']/1000)/3600,1) if c['run'] else 'unbekannt')"
+cmd "/dgp drops" 2; m 640 710; s ohne-mod; esc

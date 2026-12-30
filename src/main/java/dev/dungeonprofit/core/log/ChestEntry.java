@@ -26,7 +26,7 @@ public final class ChestEntry {
 	}
 
 	public long at;
-	/** {@link RunEntry#at} des Runs, aus dem sie stammt; 0 = unbekannt */
+	/** {@link RunEntry#at} des Runs, aus dem sie stammt; steht er nicht im Protokoll, sein spätestmögliches Ende; 0 = unbekannt */
 	public long run;
 	public String floor;
 	/** Bedrock, Obsidian … */

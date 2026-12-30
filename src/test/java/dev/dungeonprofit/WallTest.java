@@ -455,7 +455,7 @@ class WallTest {
 		assertEquals(0, wall(s, Map.of("M7", 4)).entries.getFirst().number());
 	}
 
-	/** Bei Croesus angeklickt: der Run steht fest. Sonst gilt der letzte vor dem Kauf, und die Nummer ist geschätzt. */
+	/** Bei Croesus angeklickt: der Run steht fest. Weiß die Mod ihn nicht (Truhen von vor 0.5.0), gilt der letzte vor dem Kauf. */
 	@Test
 	void chestBelongsToItsRun() {
 		Stats s = runs("M7", 0, 20);
@@ -466,7 +466,7 @@ class WallTest {
 				.map(x -> x.drop().name + " " + x.number() + " " + x.exact() + " " + x.ago()).toList()); // nach Runs sortiert, nicht nach dem Kauf
 		assertSame(s.runLog.get(4), w.entries.getLast().run());
 		assertSame(guess, w.entries.getFirst().chest());
-		// der Run selbst ist nicht mehr im Protokoll: der letzte davor, geschätzt
+		// der Run selbst steht nicht im Protokoll: der letzte davor
 		s.runLog.remove(4);
 		Wall.Entry x = wall(s, Map.of("M7", 100)).entries.getLast();
 		assertFalse(x.exact());
@@ -485,6 +485,18 @@ class WallTest {
 			assertEquals(0, x.number());
 			assertEquals(1, x.ago());
 		}
+	}
+
+	/** Truhe aus einem Run von vor der Mod, erst jetzt bei Croesus geöffnet: nicht der neueste Drop, sondern der älteste. */
+	@Test
+	void chestOfARunBeforeTheMod() {
+		Stats s = runs("M7", HOUR, 10);
+		after(s, 2, "Implosion", 179e6);
+		after(s, 9, "Implosion", 179e6).run = MIN;
+		Wall w = wall(s, Map.of("M7", 100));
+		assertEquals(List.of("93 8", "0 11"), w.entries.stream().map(x -> x.number() + " " + x.ago()).toList());
+		assertNull(w.entries.getLast().run());
+		assertEquals(8, count(w, "Implosion").ago());
 	}
 
 	/** „5 Handle, 3 Implosion …“, „letztes vor N Runs“ und Runs je Stück. */

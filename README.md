@@ -16,7 +16,7 @@ Zum Ansehen ohne Run: `/dgp sim`, dann `/dgp stats`.
 ## Was es zeigt
 - **Panel** nach jedem Run und im Dungeon Hub, auf Wunsch auch im Run: Zeit mit Downtime, Durchschnitt und Bestzeit der Session, Runs pro Stunde, S+-Quote, Profit und RTCA (Runs bis Class Average 50). `H 56 (1900)` heißt: noch 56 Runs als Healer, 1900 mit allen Klassen zusammen. XP-Events wie Derpy und die 40 % extra der ersten fünf Runs am Tag sind darin nicht enthalten, der Hover zeigt die Zahl mit Event.
 - **Statistik-Fenster** `/dgp stats`: Loot, Runs mit Splits, frühere Sessions, seltene Drops und Mitspieler, filterbar nach Floor und Zeitraum.
-- **Drop-Wand** `/dgp drops`: je Handle, Scroll, Claymore, Star und Dye ein Schild mit der Nummer des Runs, dem Drop und ob die Truhe gerollt war. Daneben die Anzahl je Drop, wie viele Runs der letzte her ist und wie viele Runs im Schnitt auf einen kommen. Ein Klick auf einen Drop zeigt nur seine Schilder.
+- **Drop-Wand** `/dgp drops`: links groß der neueste Handle, Scroll, Claymore, Star oder Dye mit der Nummer seines Runs, darunter Wert, Anzahl, gerollt, Runs seit dem letzten Handle und Runs je Handle. Rechts alle früheren. Ein Klick auf ein Kästchen oben zeigt nur diesen Drop, weitere kommen dazu, `Show all` zeigt wieder alle. `IM`, `WS` und `SW` sind Implosion, Wither Shield und Shadow Warp.
 
 ![Drop-Wand mit Beispieldaten](docs/screenshot-stats-drops.png)
 

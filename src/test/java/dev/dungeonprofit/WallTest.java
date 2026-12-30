@@ -48,15 +48,15 @@ class WallTest {
 		return w.counts.stream().filter(c -> c.item().name().equals(name)).findFirst().orElse(null);
 	}
 
-	/** Das Schild: Nummer des Runs laut Hypixel-Gesamtzahl, Drop, Reroll und wie lange es her ist. */
+	/** Nummer des Runs laut Hypixel-Gesamtzahl, Drop, Reroll und wie lange es her ist. */
 	@Test
-	void signShowsRunDropAndReroll() {
+	void entryHasRunDropAndReroll() {
 		Stats s = runs("M7", 0, 10);
 		after(s, 2, "Implosion", 179e6);
 		after(s, 7, "Necron's Handle", HANDLE).rerolled = true;
 		after(s, 8, "Recombobulator 3000", 10e6);
 		Wall w = wall(s, Map.of("M7", 1337));
-		assertEquals(List.of("Necron's Handle 1335 true 3", "Implosion 1330 false 8"), w.signs.stream()
+		assertEquals(List.of("Necron's Handle 1335 true 3", "Implosion 1330 false 8"), w.entries.stream()
 				.map(x -> x.drop().name + " " + x.number() + " " + x.chest().rerolled + " " + x.ago()).toList());
 		assertEquals(10, w.runs);
 		assertTrue(w.uncounted.isEmpty());
@@ -68,8 +68,8 @@ class WallTest {
 		Stats s = runs("M7", 0, 10);
 		after(s, 5, "Fifth Master Star", 105e6);
 		Wall w = wall(s, Map.of("M7", 1142));
-		assertEquals(1138, w.signs.getFirst().number());
-		assertEquals(5, w.signs.getFirst().ago());
+		assertEquals(1138, w.entries.getFirst().number());
+		assertEquals(5, w.entries.getFirst().ago());
 		assertEquals(5, count(w, "Fifth Master Star").ago());
 		after(s, 9, "Implosion", 179e6);
 		assertEquals(1, count(wall(s, Map.of("M7", 1142)), "Implosion").ago()); // gerade eben
@@ -81,11 +81,11 @@ class WallTest {
 		Stats s = runs("M7", 0, 10);
 		after(s, 2, "Implosion", 179e6);
 		Wall w = wall(s, Map.of());
-		assertEquals(3, w.signs.getFirst().number());
+		assertEquals(3, w.entries.getFirst().number());
 		assertEquals(Set.of("M7"), w.uncounted);
 	}
 
-	/** Neue Runs kennen ihre Nummer; Runs ohne Mod dazwischen verschieben ältere Schilder nicht. */
+	/** Neue Runs kennen ihre Nummer; Runs ohne Mod dazwischen verschieben ältere Drops nicht. */
 	@Test
 	void ownNumberBeatsCountingBack() {
 		Stats s = runs("M7", 0, 6);
@@ -93,14 +93,14 @@ class WallTest {
 		s.runLog.get(4).no = 1051; // dazwischen 50 Runs ohne Mod
 		s.runLog.get(5).no = 1052;
 		for (int i : new int[]{1, 3, 5}) after(s, i, "Shadow Warp", 170e6);
-		assertEquals(List.of(1052, 1000, 998), wall(s, Map.of("M7", 1052)).signs.stream().map(Wall.Sign::number).toList());
-		assertEquals(List.of(1, 53, 55), wall(s, Map.of("M7", 1052)).signs.stream().map(Wall.Sign::ago).toList()); // die 50 liegen dazwischen
+		assertEquals(List.of(1052, 1000, 998), wall(s, Map.of("M7", 1052)).entries.stream().map(Wall.Entry::number).toList());
+		assertEquals(List.of(1, 53, 55), wall(s, Map.of("M7", 1052)).entries.stream().map(Wall.Entry::ago).toList()); // die 50 liegen dazwischen
 		// Gesamtzahl verloren (records.json gelöscht): die bekannten Nummern bleiben
 		Wall other = wall(s, Map.of());
-		assertEquals(List.of(1052, 1000, 998), other.signs.stream().map(Wall.Sign::number).toList());
+		assertEquals(List.of(1052, 1000, 998), other.entries.stream().map(Wall.Entry::number).toList());
 		assertTrue(other.uncounted.isEmpty());
 		// mit /dgp runs auf eine kleinere Zahl berichtigt
-		assertEquals(List.of(500, 498, 496), wall(s, Map.of("M7", 500)).signs.stream().map(Wall.Sign::number).toList());
+		assertEquals(List.of(500, 498, 496), wall(s, Map.of("M7", 500)).entries.stream().map(Wall.Entry::number).toList());
 	}
 
 	/** Jedes SkyBlock-Profil hat seine eigene Zählung, im Protokoll stehen sie durcheinander. */
@@ -128,7 +128,7 @@ class WallTest {
 		assertEquals(List.of(1337, 0, 1336), numbers(s, Map.of("M7", 1337), "Lime"));
 		Wall w = new Wall(List.of(s), totals(Map.of("M7", 1337)), "Lime", null, 0);
 		assertTrue(w.uncounted.isEmpty());
-		assertEquals(List.of(1, 2, 4), w.signs.stream().map(Wall.Sign::ago).toList()); // „vor N Runs“ zählt alle
+		assertEquals(List.of(1, 2, 4), w.entries.stream().map(Wall.Entry::ago).toList()); // „vor N Runs“ zählt alle
 		// dort selbst: ab dem ersten mitgeschriebenen gezählt, mit Hinweis
 		s.runLog.get(0).profile = s.runLog.get(3).profile = "Lime";
 		assertEquals(List.of(0, 2, 0), numbers(s, Map.of(), "Kiwi"));
@@ -140,7 +140,7 @@ class WallTest {
 	}
 
 	static List<Integer> numbers(Stats s, Records r, String profile) {
-		return new Wall(List.of(s), r, profile, null, 0).signs.stream().map(Wall.Sign::number).toList();
+		return new Wall(List.of(s), r, profile, null, 0).entries.stream().map(Wall.Entry::number).toList();
 	}
 
 	/** {@code n} Runs mit der Mod, alle fünf Minuten einer: jeder bekommt gleich seine Nummer. @return Ende des letzten */
@@ -158,9 +158,9 @@ class WallTest {
 		return first + (n - 1) * 5 * MIN;
 	}
 
-	/** Fall des Nutzers (29.12.2026): Schild 1287, laut ihm Run 1289. Zwei Runs hat die Mod nicht enden sehen, bei Mort steht 1291. */
+	/** Fall des Nutzers (29.12.2026): angezeigt 1287, laut ihm Run 1289. Zwei Runs hat die Mod nicht enden sehen, bei Mort steht 1291. */
 	@Test
-	void missedRunsMoveTheNewestSigns() {
+	void missedRunsMoveTheNewestDrops() {
 		Records rec = new Records();
 		Stats s = new Stats();
 		rec.read("M7", 1133, 0);
@@ -172,7 +172,7 @@ class WallTest {
 		// erst am nächsten Tag bei Mort: die neuen rücken auf, die von vor der Nacht bleiben
 		assertTrue(rec.read("M7", 1291, last + 15 * HOUR));
 		assertEquals(List.of(1289, 1138), numbers(s, rec, ""));
-		assertEquals(3, new Wall(List.of(s), rec, "", null, 0).signs.getFirst().ago());
+		assertEquals(3, new Wall(List.of(s), rec, "", null, 0).entries.getFirst().ago());
 		// der nächste Run zählt von dort weiter, auch nach einem Neustart
 		play(rec, s, last + 16 * HOUR, 1);
 		after(s, 156, "Implosion", 179e6);
@@ -215,13 +215,13 @@ class WallTest {
 		for (int i : new int[]{0, 2}) after(s, i, "Implosion", 179e6);
 		rec.read("M7", 4, last + MIN); // vertippt
 		rec.read("M7", 1000, last + 2 * MIN);
-		assertEquals(List.of("1000 1", "998 3"), signs(s, rec));
+		assertEquals(List.of("1000 1", "998 3"), ages(s, rec));
 		rec.read("M7", 1001, last + 3 * HOUR); // einer ohne Mod
-		assertEquals(List.of("1000 2", "998 4"), signs(s, rec));
+		assertEquals(List.of("1000 2", "998 4"), ages(s, rec));
 		last = play(rec, s, last + 12 * HOUR, 2); // 1002 und 1003, davor fehlt einer
 		after(s, 3, "Shadow Warp", 170e6);
 		rec.read("M7", 1004, last + MIN);
-		assertEquals(List.of("1003 2", "1000 5", "998 7"), signs(s, rec));
+		assertEquals(List.of("1003 2", "1000 5", "998 7"), ages(s, rec));
 		// solange das Profil unbekannt ist, bekommt ein Run keine Nummer: er ist trotzdem der neueste
 		play(new Records(), s, last + HOUR, 1);
 		after(s, 5, "Wither Shield", 173e6);
@@ -238,24 +238,24 @@ class WallTest {
 		long last = play(rec, s, evening + 10 * HOUR, 147); // bis 1289
 		after(s, 4, "Fifth Master Star", 105e6);
 		after(s, 153, "Fifth Master Star", 105e6);
-		assertEquals(List.of("1287 3", "1138 152"), signs(s, rec));
+		assertEquals(List.of("1287 3", "1138 152"), ages(s, rec));
 		rec.completions.put("M7", 1291); // Mort mit 0.5.0
-		assertEquals(List.of("1289 3", "1138 154"), signs(s, rec));
+		assertEquals(List.of("1289 3", "1138 154"), ages(s, rec));
 		// der erste Blick mit dieser Version bestätigt die Zahl nur
 		assertFalse(rec.read("M7", 1291, last + HOUR));
-		assertEquals(List.of("1289 3", "1138 154"), signs(s, rec));
+		assertEquals(List.of("1289 3", "1138 154"), ages(s, rec));
 
 		// mit 0.5.0 nach dem Blick noch gespielt
 		rec.readings.clear();
 		last = play(rec, s, last + 2 * HOUR, 2); // 1292 und 1293
-		assertEquals(List.of("1289 5", "1138 156"), signs(s, rec));
+		assertEquals(List.of("1289 5", "1138 156"), ages(s, rec));
 		assertTrue(rec.read("M7", 1294, last + HOUR)); // und seitdem fehlt wieder einer
-		assertEquals(List.of("1289 6", "1138 157"), signs(s, rec));
+		assertEquals(List.of("1289 6", "1138 157"), ages(s, rec));
 
 		// viele auf einmal liefen ohne Mod: die alten Nummern stimmen
 		rec.readings.clear();
 		rec.completions.put("M7", 1343);
-		assertEquals(List.of("1289 55", "1138 206"), signs(s, rec));
+		assertEquals(List.of("1289 55", "1138 206"), ages(s, rec));
 	}
 
 	/** Alte Session im Fenster gelöscht: Die Runs gab es trotzdem, Nummern und Abstand der übrigen bleiben. */
@@ -269,10 +269,10 @@ class WallTest {
 		last = play(rec, s, last + 20 * HOUR, 3); // 108 bis 110
 		play(rec, s, last + 2 * HOUR, 2); // 111 und 112
 		for (int i : new int[]{2, 5, 9, 10}) after(s, i, "Implosion", 179e6);
-		List<String> before = signs(s, rec);
+		List<String> before = ages(s, rec);
 		assertEquals(List.of("111 2", "110 3", "106 7", "103 10"), before);
 		s.runLog.subList(7, 9).clear(); // 108 und 109
-		assertEquals(before, signs(s, rec));
+		assertEquals(before, ages(s, rec));
 	}
 
 	/** „Vor N Runs“ passt zur Nummer: Auch Runs, die hier fehlen, liegen dazwischen. */
@@ -285,9 +285,9 @@ class WallTest {
 		after(s, 7, "Implosion", 179e6);
 		after(s, 9, "Shadow Warp", 170e6);
 		rec.read("M7", 960, last + 20 * HOUR);
-		assertEquals(List.of("910 51", "908 53"), signs(s, rec));
+		assertEquals(List.of("910 51", "908 53"), ages(s, rec));
 		play(rec, s, last + 21 * HOUR, 3); // 961 bis 963
-		assertEquals(List.of("910 54", "908 56"), signs(s, rec));
+		assertEquals(List.of("910 54", "908 56"), ages(s, rec));
 		Wall w = new Wall(List.of(s), rec, "", null, 0);
 		assertEquals(54, count(w, "Shadow Warp").ago());
 		assertEquals(13, w.runs); // gezählt und im Schnitt nur, was die Mod gesehen hat
@@ -304,15 +304,15 @@ class WallTest {
 		after(m7, 0, "Necron's Handle", HANDLE);
 		Records rec = totals(Map.of("M7", 103, "F7", 61));
 		rec.readings.add(new Gson().fromJson("{floor:F7,at:1,total:49}", Records.Reading.class));
-		assertEquals(4, new Wall(List.of(m7, before, later), rec, "", null, 0).signs.getFirst().ago());
+		assertEquals(4, new Wall(List.of(m7, before, later), rec, "", null, 0).entries.getFirst().ago());
 		rec.completions.put("F7", 71); // zehn nach dem letzten F7
-		assertEquals(14, new Wall(List.of(m7, before, later), rec, "", null, 0).signs.getFirst().ago());
-		assertEquals(3, new Wall(List.of(m7, before, later), rec, "", "M7", 0).signs.getFirst().ago());
+		assertEquals(14, new Wall(List.of(m7, before, later), rec, "", null, 0).entries.getFirst().ago());
+		assertEquals(3, new Wall(List.of(m7, before, later), rec, "", "M7", 0).entries.getFirst().ago());
 	}
 
-	/** „Nummer vor N Runs“ je Schild */
-	static List<String> signs(Stats s, Records r) {
-		return new Wall(List.of(s), r, "", null, 0).signs.stream().map(x -> x.number() + " " + x.ago()).toList();
+	/** „Nummer vor N Runs“ je Drop */
+	static List<String> ages(Stats s, Records r) {
+		return new Wall(List.of(s), r, "", null, 0).entries.stream().map(x -> x.number() + " " + x.ago()).toList();
 	}
 
 	/** Viele fehlende Runs erklärt kein Absturz: Die liefen ohne Mod, vielleicht auch erst zuletzt. */
@@ -362,7 +362,7 @@ class WallTest {
 		}
 	}
 
-	/** Elf Runs mit einer Nacht dazwischen, Schilder an 92, 97 und 102, dann nacheinander diese Zahlen bei Mort. */
+	/** Elf Runs mit einer Nacht dazwischen, Drops in 92, 97 und 102, dann nacheinander diese Zahlen bei Mort. */
 	static List<String> after(long wait, int... totals) {
 		Records rec = new Records();
 		Stats s = new Stats();
@@ -371,7 +371,7 @@ class WallTest {
 		last = play(rec, s, last + 9 * HOUR, 6); // 97 bis 102
 		for (int i : new int[]{1, 6, 11}) after(s, i, "Implosion", 179e6);
 		for (int n : totals) rec.read("M7", n, last += wait);
-		return signs(s, rec);
+		return ages(s, rec);
 	}
 
 	/** Ohne Run dazwischen gilt die letzte Zahl: vertippt oder gleich berichtigt. */
@@ -385,16 +385,16 @@ class WallTest {
 		assertEquals(right, after(MIN, 103, 104));
 	}
 
-	/** Was Hypixel gezeigt hat, stimmt. Kommt ohne Run hier später einer dazu, lief er danach ohne Mod, und kein Schild rückt auf. */
+	/** Was Hypixel gezeigt hat, stimmt. Kommt ohne Run hier später einer dazu, lief er danach ohne Mod, und kein Drop rückt auf. */
 	@Test
-	void runBetweenTwoLooksMovesNoSign() {
+	void runBetweenTwoLooksMovesNoDrop() {
 		assertEquals(List.of("102 2", "97 7", "92 12"), after(10 * HOUR, 102, 103));
 		assertEquals(List.of("103 2", "98 7", "92 13"), after(10 * HOUR, 103, 104));
 	}
 
 	/** Zehn fehlen fünf Minuten nach dem letzten Run: Sie liefen in der Nacht davor. Daran ändert der nächste Blick am Tag darauf nichts. */
 	@Test
-	void laterLookMovesNoSign() {
+	void laterLookMovesNoDrop() {
 		List<String> night = List.of("112 1", "107 6", "92 21");
 		assertEquals(night, after(5 * MIN, 112));
 		Records rec = new Records();
@@ -405,7 +405,7 @@ class WallTest {
 		rec.read("M7", 112, last + 5 * MIN);
 		for (int day = 1; day < 4; day++) {
 			assertFalse(rec.read("M7", 112, last + day * 24 * HOUR));
-			assertEquals(night, signs(s, rec));
+			assertEquals(night, ages(s, rec));
 			assertEquals(3, rec.readings.size());
 		}
 	}
@@ -444,7 +444,7 @@ class WallTest {
 		rec.completions.put("F7", 700);
 		rec.read("M7", 105, HOUR);
 		Wall w = new Wall(List.of(f7, kiwi, s), rec, "Lime", null, 0);
-		assertEquals(List.of("Shadow Warp 700", "Implosion 50", "Wither Shield 103"), w.signs.stream().map(x -> x.drop().name + " " + x.number()).toList());
+		assertEquals(List.of("Shadow Warp 700", "Implosion 50", "Wither Shield 103"), w.entries.stream().map(x -> x.drop().name + " " + x.number()).toList());
 	}
 
 	/** Mehr mitgeschriebene Runs als Gesamtzahl: lieber keine Nummer als eine falsche. */
@@ -452,23 +452,23 @@ class WallTest {
 	void numbersNeverGoBelowOne() {
 		Stats s = runs("M7", 0, 10);
 		after(s, 1, "Implosion", 179e6);
-		assertEquals(0, wall(s, Map.of("M7", 4)).signs.getFirst().number());
+		assertEquals(0, wall(s, Map.of("M7", 4)).entries.getFirst().number());
 	}
 
-	/** Bei Croesus angeklickt: der Run steht fest. Sonst gilt der letzte vor dem Kauf, und das Schild sagt, dass es geschätzt ist. */
+	/** Bei Croesus angeklickt: der Run steht fest. Sonst gilt der letzte vor dem Kauf, und die Nummer ist geschätzt. */
 	@Test
 	void chestBelongsToItsRun() {
 		Stats s = runs("M7", 0, 20);
 		ChestEntry old = after(s, 19, "Wither Shield", 173e6), guess = after(s, 19, "Implosion", 179e6);
 		old.run = s.runLog.get(4).at;
 		Wall w = wall(s, Map.of("M7", 100));
-		assertEquals(List.of("Implosion 100 false 1", "Wither Shield 85 true 16"), w.signs.stream()
+		assertEquals(List.of("Implosion 100 false 1", "Wither Shield 85 true 16"), w.entries.stream()
 				.map(x -> x.drop().name + " " + x.number() + " " + x.exact() + " " + x.ago()).toList()); // nach Runs sortiert, nicht nach dem Kauf
-		assertSame(s.runLog.get(4), w.signs.getLast().run());
-		assertSame(guess, w.signs.getFirst().chest());
+		assertSame(s.runLog.get(4), w.entries.getLast().run());
+		assertSame(guess, w.entries.getFirst().chest());
 		// der Run selbst ist nicht mehr im Protokoll: der letzte davor, geschätzt
 		s.runLog.remove(4);
-		Wall.Sign x = wall(s, Map.of("M7", 100)).signs.getLast();
+		Wall.Entry x = wall(s, Map.of("M7", 100)).entries.getLast();
 		assertFalse(x.exact());
 		assertSame(s.runLog.get(3), x.run());
 	}
@@ -479,8 +479,8 @@ class WallTest {
 		s.chestLog.add(chest(5, "M7", 1, "Implosion", 1, 179e6));
 		s.chestLog.add(chest(6, null, 1, "Shadow Warp", 1, 170e6));
 		Wall w = wall(s, Map.of("M7", 100));
-		assertEquals(2, w.signs.size());
-		for (Wall.Sign x : w.signs) {
+		assertEquals(2, w.entries.size());
+		for (Wall.Entry x : w.entries) {
 			assertNull(x.run());
 			assertEquals(0, x.number());
 			assertEquals(1, x.ago());
@@ -511,8 +511,8 @@ class WallTest {
 		assertEquals(List.of("Necron's Handle", "Implosion", "Wither Shield", "Shadow Warp", "Dark Claymore", "Fifth Master Star", "Necron Dye"),
 				w.counts.stream().map(c -> c.item().name()).limit(7).toList());
 		assertNull(count(w, "Livid Dye")); // gibt es nur auf M5
-		assertTrue(w.signs.get(1).shiny());
-		assertFalse(w.signs.get(2).shiny());
+		assertTrue(w.entries.get(1).shiny());
+		assertFalse(w.entries.get(2).shiny());
 	}
 
 	/** Gezählt werden nur Runs, in denen es den Drop gibt: Handle auf F7 und M7, Fifth Master Star nur auf M7. */
@@ -533,19 +533,105 @@ class WallTest {
 		Wall only = new Wall(all, totals(Map.of()), "", "M7", 0);
 		assertEquals(2, count(only, "Necron's Handle").ago());
 		assertEquals(10, only.runs);
-		assertEquals(2, only.signs.size());
+		assertEquals(2, only.entries.size());
 		assertEquals(Set.of("M7"), only.uncounted);
 	}
 
-	/** Zeitraum: Schilder, Zahl und Schnitt daraus, „vor N Runs“ und die Nummern bleiben wahr. */
+	/** Oben angeklickte Drops zusammen (Wunsch des Nutzers, 30.12.2026): Anzahl, Runs, zuletzt und Wert gelten für die Auswahl. */
+	@Test
+	void sumOfTheChosenDrops() {
+		Stats m7 = runs("M7", 0, 10), f7 = runs("F7", 1000 * MIN, 5), f1 = runs("F1", 2000 * MIN, 3);
+		after(m7, 2, "Shiny Necron's Handle", 2 * HANDLE);
+		after(m7, 6, "Fifth Master Star", 105e6);
+		after(m7, 8, "Implosion", 179e6).drops.getFirst().amount = 2;
+		after(f7, 1, "Necron's Handle", HANDLE);
+		Wall w = new Wall(List.of(f1, f7, m7), totals(Map.of()), "", null, 0);
+		// nichts gewählt = alles, dann zählt jeder mitgeschriebene Run, auch auf F1 ohne seltene Drops
+		Wall.Count all = w.sum(Set.of());
+		assertEquals("null 5 1 18 4 4", line(all));
+		assertEquals(3 * HANDLE + 284e6, all.coins(), 1);
+		assertEquals("Necron's Handle 2 1 15 4 8", line(w.sum(Set.of("Necron's Handle"))));
+		assertEquals(count(w, "Necron's Handle"), w.sum(Set.of("Necron's Handle")));
+		// zwei zusammen: der neuere bestimmt „zuletzt“, gezählt wird auf allen Floors mit einem davon
+		assertEquals("null 3 1 15 4 5", line(w.sum(Set.of("Necron's Handle", "Fifth Master Star"))));
+		assertEquals("null 1 0 10 4 10", line(w.sum(Set.of("Fifth Master Star", "Necron Dye")))); // beide nur auf M7
+		assertEquals("Necron Dye 0 0 10 -1 -1", line(w.sum(Set.of("Necron Dye"))));
+		assertEquals("null 0 0 15 -1 -1", line(w.sum(Set.of("Necron Dye", "Shadow Warp"))));
+		// ein fehlender Preis gilt für die ganze Summe
+		assertTrue(all.priced());
+		m7.chestLog.getFirst().drops.getFirst().unpriced = true;
+		w = new Wall(List.of(f1, f7, m7), totals(Map.of()), "", null, 0);
+		assertFalse(w.sum(Set.of()).priced());
+		assertTrue(w.sum(Set.of("Implosion", "Fifth Master Star")).priced());
+	}
+
+	/** „Zuletzt“ kennt auch bei mehreren Drops den von vor dem Zeitraum. */
+	@Test
+	void sumKeepsTheAgeFromBeforeTheRange() {
+		Stats s = runs("M7", 0, 20);
+		after(s, 3, "Necron's Handle", HANDLE);
+		after(s, 5, "Implosion", 179e6);
+		Wall w = new Wall(List.of(s), totals(Map.of()), "", null, s.runLog.get(10).at);
+		assertEquals("null 0 0 10 15 -1", line(w.sum(Set.of("Necron's Handle", "Implosion"))));
+		assertEquals("null 0 0 10 15 -1", line(w.sum(Set.of())));
+	}
+
+	/** Name, Anzahl, davon Shiny, Runs, zuletzt, Runs je Stück */
+	static String line(Wall.Count c) {
+		return (c.item() == null ? null : c.item().name()) + " " + c.count() + " " + c.shiny() + " " + c.runs() + " " + c.ago() + " " + c.every();
+	}
+
+	/** Nummer des laufenden Stands je Floor: „vor N Runs“ ist immer dieser Stand minus die Nummer des Drops plus eins. */
+	@Test
+	void newestNumberOfEachFloor() {
+		Stats m7 = runs("M7", 0, 10), f7 = runs("F7", 1000 * MIN, 5);
+		after(m7, 5, "Fifth Master Star", 105e6);
+		Wall w = new Wall(List.of(f7, m7), totals(Map.of("M7", 1142)), "", null, 0);
+		assertEquals(Map.of("M7", 1142, "F7", 5), w.latest);
+		assertEquals(List.of("F7", "M7"), List.copyOf(w.latest.keySet())); // F7 zuletzt gespielt
+		assertEquals(w.latest.get("M7") - w.entries.getFirst().number() + 1, w.entries.getFirst().ago());
+		assertEquals(Map.of("M7", 1142), new Wall(List.of(f7, m7), totals(Map.of("M7", 1142)), "", "M7", 0).latest);
+		// nach dem letzten mitgeschriebenen Run fehlen welche: Hypixels Zahl gilt
+		Records rec = new Records();
+		Stats s = new Stats();
+		rec.read("M7", 900, 0);
+		long last = play(rec, s, 10 * MIN, 10);
+		after(s, 9, "Implosion", 179e6);
+		rec.read("M7", 960, last + 20 * HOUR);
+		w = new Wall(List.of(s), rec, "", null, 0);
+		assertEquals(960, w.latest.get("M7"));
+		assertEquals("910 51", ages(s, rec).getFirst());
+		// es zählt das aktuelle Profil, nicht das des neuesten Runs
+		s.runLog.getFirst().profile = "Lime";
+		s.runLog.getLast().profile = "Kiwi";
+		assertEquals(Map.of("M7", 960), new Wall(List.of(s), rec, "Lime", null, 0).latest);
+		for (RunEntry r : s.runLog) r.profile = "Kiwi";
+		assertEquals(Map.of(), new Wall(List.of(s), rec, "Lime", null, 0).latest);
+	}
+
+	/** Ein paar Runs auf einem anderen Floor füllen die Reihe nicht mit „×0“; was dort gefallen ist, steht trotzdem da. */
+	@Test
+	void emptyDropsOnlyOfTheUsualFloors() {
+		Stats m7 = runs("M7", 0, 40), m5 = runs("M5", 1000 * MIN, 3), f6 = runs("F6", 2000 * MIN, 4);
+		after(m5, 1, "Livid Dye", 43e6);
+		Wall w = new Wall(List.of(f6, m5, m7), totals(Map.of()), "", null, 0);
+		assertNull(count(w, "Third Master Star")); // 3 von 40 Runs
+		assertEquals(1, count(w, "Livid Dye").count());
+		assertNotNull(count(w, "Giant's Sword")); // 4 von 40, also ein Zehntel
+		assertNotNull(count(w, "Necron Dye"));
+		// auf dem Floor selbst alles
+		assertNotNull(count(new Wall(List.of(f6, m5, m7), totals(Map.of()), "", "M5", 0), "Third Master Star"));
+	}
+
+	/** Zeitraum: Drops, Zahl und Schnitt daraus, „vor N Runs“ und die Nummern bleiben wahr. */
 	@Test
 	void rangeKeepsNumbersAndAge() {
 		Stats s = runs("M7", 0, 20);
 		after(s, 3, "Necron's Handle", HANDLE);
 		after(s, 15, "Implosion", 179e6);
 		Wall w = new Wall(List.of(s), totals(Map.of("M7", 1337)), "", null, s.runLog.get(10).at);
-		assertEquals(1, w.signs.size());
-		assertEquals(1333, w.signs.getFirst().number());
+		assertEquals(1, w.entries.size());
+		assertEquals(1333, w.entries.getFirst().number());
 		assertEquals(10, w.runs);
 		Wall.Count h = count(w, "Necron's Handle");
 		assertEquals(0, h.count());
@@ -554,7 +640,7 @@ class WallTest {
 		// genau auf der Kante gehört dazu; ein unbekannter Drop davor bekommt keine leere Zeile
 		after(s, 1, "Wither Relic", 80e6);
 		w = new Wall(List.of(s), totals(Map.of()), "", null, s.chestLog.get(1).at);
-		assertEquals(1, w.signs.size());
+		assertEquals(1, w.entries.size());
 		assertNull(count(w, "Wither Relic"));
 	}
 
@@ -566,10 +652,21 @@ class WallTest {
 		after(s, 1, "Recombobulator 3000", 10e6);
 		after(s, 2, "Wither Essence", 90e6).drops.getFirst().amount = 40_000;
 		Wall w = wall(s, Map.of());
-		assertEquals(1, w.signs.size());
-		assertEquals(0xFF55FFFF, w.signs.getFirst().item().color());
+		assertEquals(1, w.entries.size());
+		assertEquals(0xFF55FFFF, w.entries.getFirst().item().color());
 		assertEquals(1, count(w, "Wither Relic").count());
 		assertEquals(3, count(w, "Wither Relic").every());
+	}
+
+	/** Alle unbekannten haben dasselbe Bild, da hilft nur ein Kürzel. Bücher heißen wie im Inventar. */
+	@Test
+	void unknownDropsGetATag() {
+		Stats s = runs("M7", 0, 3);
+		after(s, 0, "Enchanted Book (Fatal Tempo V)", 900e6);
+		after(s, 1, "Judgement Core", 250e6);
+		Wall w = wall(s, Map.of());
+		assertEquals(List.of("Judgement Core", "Fatal Tempo V"), w.entries.stream().map(e -> e.item().label()).toList());
+		assertEquals(List.of("JC", "FTV"), w.entries.stream().map(e -> e.item().tag()).toList());
 	}
 
 	/** Wunsch des Nutzers (29.12.2026): der Tier-5-Skull gehört nicht auf die Wand, auch wenn er teurer wird. */
@@ -579,7 +676,7 @@ class WallTest {
 		after(s, 0, "Master Skull - Tier 5", 31e6);
 		after(s, 1, "Master Skull - Tier 5", 60e6);
 		Wall w = wall(s, Map.of());
-		assertTrue(w.signs.isEmpty());
+		assertTrue(w.entries.isEmpty());
 		assertNull(count(w, "Master Skull - Tier 5"));
 	}
 
@@ -590,7 +687,7 @@ class WallTest {
 		s.chestLog.add(chest(6 * MIN, "M7", 1, "Necron's Handle", 1, null));
 		after(s, 2, "Implosion", 179e6);
 		Wall w = wall(s, Map.of());
-		assertEquals(2, w.signs.size());
+		assertEquals(2, w.entries.size());
 		assertFalse(count(w, "Necron's Handle").priced());
 		assertTrue(count(w, "Implosion").priced());
 		after(s, 2, "Necron's Handle", HANDLE);
@@ -604,18 +701,18 @@ class WallTest {
 		after(s, 1, "Implosion", 179e6);
 		s.runLog.get(3).ok = false;
 		Wall w = wall(s, Map.of("M7", 50));
-		assertEquals(3, w.signs.getFirst().ago());
-		assertEquals(48, w.signs.getFirst().number());
+		assertEquals(3, w.entries.getFirst().ago());
+		assertEquals(48, w.entries.getFirst().number());
 		assertEquals(4, w.runs);
 	}
 
-	/** Vom Archfiend-Helm gelöscht (Anzahl 0): kein Schild. */
+	/** Vom Archfiend-Helm gelöscht (Anzahl 0): steht nicht an der Wand. */
 	@Test
 	void deletedDropIsNoDrop() {
 		Stats s = runs("M7", 0, 3);
 		after(s, 1, "Necron's Handle", 0).drops.getFirst().amount = 0;
 		Wall w = wall(s, Map.of());
-		assertTrue(w.signs.isEmpty());
+		assertTrue(w.entries.isEmpty());
 		assertEquals(-1, count(w, "Necron's Handle").ago());
 	}
 
@@ -643,9 +740,9 @@ class WallTest {
 		assertEquals(1, count(w, "Implosion").every());
 	}
 
-	/** Der Hinweis nennt den Floor mit Schild und den zuletzt gespielten, auch ohne Schild. */
+	/** Der Hinweis nennt die Floors mit Drops und den zuletzt gespielten, auch ohne Drop. */
 	@Test
-	void hintNeedsNoSign() {
+	void hintNeedsNoDrop() {
 		Stats f7 = runs("F7", 0, 3), m7 = runs("M7", 100 * MIN, 3);
 		assertEquals(Set.of("M7"), new Wall(List.of(m7, f7), totals(Map.of()), "", null, 0).uncounted);
 		after(f7, 1, "Implosion", 179e6);
@@ -661,7 +758,7 @@ class WallTest {
 		s.runLog.get(2).no = 100;
 		after(s, 4, "Implosion", 179e6);
 		after(s, 1, "Shadow Warp", 170e6);
-		assertEquals(List.of(102, 99), wall(s, Map.of()).signs.stream().map(Wall.Sign::number).toList());
+		assertEquals(List.of(102, 99), wall(s, Map.of()).entries.stream().map(Wall.Entry::number).toList());
 	}
 
 	/** Vermuteter Run: „vor N Runs“ zählt ab diesem Run, also auch einen F7 zwischen ihm und dem Kauf. */
@@ -669,12 +766,12 @@ class WallTest {
 	void guessedRunCountsFromTheRun() {
 		Stats m7 = runs("M7", 0, 3), f7 = runs("F7", 20 * MIN, 1);
 		m7.chestLog.add(chest(30 * MIN, "M7", 1, "Necron's Handle", 1, HANDLE));
-		Wall.Sign x = new Wall(List.of(f7, m7), totals(Map.of()), "", null, 0).signs.getFirst();
+		Wall.Entry x = new Wall(List.of(f7, m7), totals(Map.of()), "", null, 0).entries.getFirst();
 		assertFalse(x.exact());
 		assertEquals(2, x.ago());
 	}
 
-	/** Jedes Schild ist beschriftbar, und die Namen passen zu dem, was wirklich in den Truhen steht. */
+	/** Jeder Name hat Platz und passt zu dem, was wirklich in den Truhen steht. */
 	@Test
 	void itemListIsConsistent() throws Exception {
 		Set<String> known = new HashSet<>();
@@ -683,8 +780,13 @@ class WallTest {
 			assertFalse(i.floors().isEmpty(), i.name());
 			for (String f : i.floors()) assertTrue(f.matches("[FM][1-7]"), f);
 			assertTrue(i.label().length() <= 16, i.label());
+			assertTrue(i.tag().length() <= 3, i.tag());
 			assertEquals(0xFF, i.color() >>> 24);
+			// auf einem Floor hat jeder Drop seine eigene Farbe
+			for (RngItem o : RngItem.KNOWN) if (o != i && !Collections.disjoint(o.floors(), i.floors())) assertNotEquals(o.color(), i.color(), i.name());
 		}
+		assertEquals(Map.of("Implosion", "IM", "Wither Shield", "WS", "Shadow Warp", "SW"), RngItem.KNOWN.stream().filter(i -> i.floors().contains("F7") && !i.tag().isEmpty())
+				.collect(java.util.stream.Collectors.toMap(RngItem::name, RngItem::tag))); // Kürzel vom Nutzer
 		Set<String> real = new HashSet<>();
 		try (var in = Objects.requireNonNull(getClass().getResourceAsStream("/drops.tsv"))) {
 			for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) real.add(line.split("\t")[0]);

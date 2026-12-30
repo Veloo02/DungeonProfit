@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.5.1
+## Fertig in 0.6.0
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48:12 DT)`, Downtime auch vor dem ersten Run | `RunTracker`, `Stats` |
@@ -18,7 +18,7 @@
 | D13 | **Statistik-Fenster** (Bilder des Nutzers vom 22.12.): Loot (alle Drops, jede Truhe mit Inhalt und Kosten im Hover), Runs (Zeiten-Diagramm, Splits mit Median und Bestzeit, jeder Run mit Klasse, Secrets, Crypts und Toden des Teams), Sessions (alle früheren, anklickbar), Drops (D16), Players (gemeinsame Runs, Durchschnitt, S+). Filter nach Floor und Zeitraum | `gui/StatsScreen`, `core/log/`, `core/run/Splits`, `config/SessionStore` |
 | D14 | Gewinn je Truhe neben dem Croesus- und Truhen-Menü, beste oben; im Menü verschiebbar | `ChestProfit`, `hud/ChestPanel`, `Spot` |
 | D15 | Healer-Alarm: `Name is low` bei rotem Leben, Amboss nur bei bereiter Ult | `HealerAlert`, `hud/AlertHud`, `mc/TabReader` |
-| D16 | **Drop-Wand** `/dgp drops`: je seltenem Drop ein Schild (Run-Nummer, Drop, gerollt ja/nein, vor wie vielen Runs), daneben Anzahl, letzter und Schnitt je Drop. Run-Nummer aus dem `Catacombs Profile` bei Mort | `core/log/Wall`, `RngItem`, `core/chest/Croesus`, `core/run/FloorMenu`, `gui/Signs` |
+| D16 | **Drop-Wand** `/dgp drops`: der neueste seltene Drop groß mit Run-Nummer, alle früheren als Liste mit gerollt ja/nein und vor wie vielen Runs, je Drop ein Kästchen mit Anzahl zum Filtern (mehrere zugleich), dazu Wert, Runs seit dem letzten und Runs je Stück. Run-Nummer aus dem `Catacombs Profile` bei Mort | `core/log/Wall`, `RngItem`, `core/chest/Croesus`, `core/run/FloorMenu`, `gui/RngArt` |
 | O1 | Ungeöffnete Runs im Profit-Hover, rot ab 50 von 60; ab 55 Marke neben dem Titel | Tab-Liste `Unclaimed chests: N`, `TabLines` |
 | O2 | Klassen-XP, PBs, Run-Nummern und XP-Messung je SkyBlock-Profil | `DungeonProfit.onProfile`, Ordner `profiles/<Name>` |
 | O3 | Muster überschreibbar: `config.json` → `patterns` | `Patterns` |
@@ -26,6 +26,16 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.5.1 → 0.6.0
+Der Nutzer hat am 30.12.2026 aus 20 Entwürfen das Aussehen der Drop-Wand gewählt (`ABLAUFPLAN.md`).
+- Geändert: Keine Minecraft-Schilder mehr. Links steht groß der neueste Drop mit seiner Run-Nummer, darüber der aktuelle Run, darunter Wert, Anzahl in N Runs, gerollt, Runs seit dem letzten Handle und Runs je Handle. Rechts alle früheren Drops als Liste.
+- Neu: Oben je Drop ein Kästchen mit Anzahl und Runs seit dem letzten. Ein Klick zeigt nur diesen Drop, weitere kommen dazu, ein zweiter Klick nimmt ihn wieder heraus, `Show all` zeigt alle. Karte und Zahlen links gelten immer für die Auswahl.
+- Neu: `IM`, `WS` und `SW` in den Kästchen, denn die drei Scrolls haben dasselbe Bild.
+- Geändert: Ist der Run einer Truhe nur vermutet (Truhen von vor 0.5.0), steht `estimated` daneben statt `~` vor der Nummer.
+- Geändert: Ein leeres Kästchen gibt es nur noch für Drops von Floors, die man auch wirklich spielt.
+- Behoben: Ein neues, teures Buch stand als `Enchanted Book (…)` auf der Wand und war abgeschnitten. Jetzt steht dort nur die Verzauberung.
+- Geprüft: In 30.000 zufälligen Spielverläufen stimmen aktueller Run, Kästchen und die Zahlen der Karte für jede Auswahl mit einer zweiten, unabhängigen Rechnung überein. Im echten Client dazu 68 Drops in 1.306 Runs, Drops von allen Floors, frisch installiert und das kleinste Fenster.
 
 ### Änderungen 0.5.0 → 0.5.1
 Rückmeldung des Nutzers vom 29.12.2026.

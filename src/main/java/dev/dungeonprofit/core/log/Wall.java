@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +16,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-/** Drop-Wand: je seltenem Drop ein Schild mit der Nummer seines Runs, dazu Anzahl, Runs seit dem letzten und Runs je Stück. */
+/** Drop-Wand: jeder seltene Drop mit der Nummer seines Runs, dazu Anzahl, Runs seit dem letzten und Runs je Stück. */
 public final class Wall {
 	/**
 	 * @param run    null = kein Run dazu im Protokoll
@@ -24,7 +25,7 @@ public final class Wall {
 	 * @param ago    vor wie vielen Runs: geschaffte Runs, in denen es den Drop gibt, ab diesem gezählt (1 = der letzte Run),
 	 *               auch die, die hier fehlen: auf einem Floor also immer Gesamtzahl minus Nummer plus 1
 	 */
-	public record Sign(RngItem item, ChestEntry.Drop drop, ChestEntry chest, RunEntry run, int number, boolean exact, int ago) {
+	public record Entry(RngItem item, ChestEntry.Drop drop, ChestEntry chest, RunEntry run, int number, boolean exact, int ago) {
 		public boolean shiny() {
 			return RngItem.shiny(drop);
 		}
@@ -35,6 +36,7 @@ public final class Wall {
 	}
 
 	/**
+	 * @param item  null = mehrere zusammen, siehe {@link #sum}
 	 * @param shiny davon „Shiny“
 	 * @param runs  geschaffte Runs im Zeitraum, in denen es den Drop gibt
 	 * @param ago   vor wie vielen Runs der letzte kam, auch vor dem Zeitraum; -1 = noch keiner
@@ -47,18 +49,25 @@ public final class Wall {
 		}
 	}
 
-	/** Neuester Run zuerst */
-	public final List<Sign> signs;
-	/** Bekannte Drops in fester Reihenfolge, soweit es sie auf den gespielten Floors gibt, dann die übrigen */
+	/** Drops im Zeitraum, neuester Run zuerst */
+	public final List<Entry> entries;
+	/** Bekannte Drops in fester Reihenfolge, soweit schon einer kam oder es sie auf einem der meistgespielten Floors gibt, dann die übrigen */
 	public final List<Count> counts = new ArrayList<>();
 	/** Geschaffte Runs im Zeitraum */
 	public final int runs;
-	/** Floors ohne Gesamtzahl von Hypixel (Schilder und letzter Run): die Nummer zählt dort erst ab dem ersten mitgeschriebenen Run dieses Profils */
+	/** Der wievielte Run war der neueste auf diesem Floor? Nur Floors, auf denen dieses Profil schon gespielt hat, der zuletzt gespielte zuerst */
+	public final Map<String, Integer> latest = new LinkedHashMap<>();
+	/** Floors ohne Gesamtzahl von Hypixel (mit Drops und der zuletzt gespielte): die Nummer zählt dort erst ab dem ersten mitgeschriebenen Run dieses Profils */
 	public final Set<String> uncounted = new TreeSet<>(Comparator.reverseOrder());
 
 	/** So viele fehlende Runs erklärt ein Absturz. Sind es mehr, lief die Mod nicht. */
 	private static final int CRASHES = 5;
+	/** Auf so viel seltener gespielten Floors zeigt niemand gern, was dort noch fehlt */
+	private static final int RARELY = 10;
 
+	private final long since;
+	/** auch von vor dem Zeitraum, neuester Run zuerst */
+	private final List<Entry> all = new ArrayList<>();
 	/** Geschaffte Runs je gezeigtem Floor, neueste zuerst */
 	private final Map<String, List<RunEntry>> byFloor;
 	private final Map<RunEntry, Integer> numbers = new IdentityHashMap<>();
@@ -69,13 +78,14 @@ public final class Wall {
 	/**
 	 * @param rec    Gesamtzahlen von Hypixel, soweit bekannt, auf dem Profil {@code profile}
 	 * @param floor  null = alle
-	 * @param since  frühester Zeitpunkt für Schilder, Anzahl und Schnitt
+	 * @param since  frühester Zeitpunkt für Drops, Anzahl und Schnitt
 	 */
 	public Wall(Collection<Stats> from, Records rec, String profile, String floor, long since) {
+		this.since = since;
 		List<RunEntry> done = from.stream().flatMap(s -> s.runLog.stream()).filter(r -> r.ok && r.floor != null && (floor == null || floor.equals(r.floor)))
 				.sorted(Comparator.comparingLong((RunEntry r) -> r.at).reversed()).toList();
 		runs = newer(done, since - 1);
-		byFloor = done.stream().collect(Collectors.groupingBy(r -> r.floor));
+		byFloor = done.stream().collect(Collectors.groupingBy(r -> r.floor, LinkedHashMap::new, Collectors.toList()));
 		byFloor.forEach((f, all) -> {
 			// jedes SkyBlock-Profil hat seine eigene Zählung
 			all.stream().collect(Collectors.groupingBy(r -> r.on(profile) ? profile : r.profile)).forEach((p, own) -> number(f, own, p.equals(profile), rec));
@@ -83,31 +93,41 @@ public final class Wall {
 			for (RunEntry r : all) unseen.put(r, sum += unseen.getOrDefault(r, 0));
 		});
 
-		List<Sign> all = new ArrayList<>();
 		for (Stats s : from)
 			for (ChestEntry e : s.chestLog) {
 				if (floor != null && !floor.equals(e.floor)) continue;
 				for (ChestEntry.Drop d : e.drops) {
 					RngItem i = RngItem.of(d);
-					if (i != null) all.add(sign(i, d, e));
+					if (i != null) all.add(entry(i, d, e));
 				}
 			}
-		all.sort(Comparator.comparingLong(Sign::at).reversed());
-		signs = all.stream().filter(s -> s.chest().at >= since).toList();
+		all.sort(Comparator.comparingLong(Entry::at).reversed());
+		entries = all.stream().filter(e -> e.chest().at >= since).toList();
 
+		int most = byFloor.values().stream().mapToInt(List::size).max().orElse(0);
+		List<String> usual = byFloor.keySet().stream().filter(f -> byFloor.get(f).size() * RARELY >= most).toList();
 		Set<RngItem> items = new LinkedHashSet<>(RngItem.KNOWN);
-		for (Sign s : signs) items.add(s.item());
-		for (RngItem i : items) {
-			List<Sign> mine = signs.stream().filter(s -> s.item().equals(i)).toList();
-			if (mine.isEmpty() && byFloor.keySet().stream().noneMatch(i::on)) continue;
-			counts.add(new Count(i, mine.stream().mapToLong(s -> s.drop().amount).sum(), mine.stream().filter(Sign::shiny).mapToLong(s -> s.drop().amount).sum(),
-					byFloor.keySet().stream().filter(i::on).mapToInt(f -> newer(byFloor.get(f), since - 1)).sum(), all.stream().filter(s -> s.item().equals(i)).mapToInt(Sign::ago).findFirst().orElse(-1),
-					mine.stream().mapToDouble(s -> s.drop().coins).sum(), mine.stream().noneMatch(s -> s.drop().unpriced)));
-		}
+		for (Entry e : entries) items.add(e.item());
+		for (RngItem i : items)
+			if (usual.stream().anyMatch(i::on) || entries.stream().anyMatch(e -> e.item().equals(i))) counts.add(count(List.of(i)));
 
 		if (!done.isEmpty()) uncounted.add(done.getFirst().floor);
-		for (Sign s : signs) if (s.run() != null) uncounted.add(s.run().floor);
+		for (Entry e : entries) if (e.run() != null) uncounted.add(e.run().floor);
 		uncounted.retainAll(guessed);
+	}
+
+	/** Die Drops mit diesen Namen zusammen. Leer = alle, dann zählt jeder Run, auch auf Floors ohne seltene Drops. */
+	public Count sum(Set<String> names) {
+		Count c = count(counts.stream().map(Count::item).filter(i -> names.isEmpty() || names.contains(i.name())).toList());
+		return names.isEmpty() ? new Count(null, c.count(), c.shiny(), runs, c.ago(), c.coins(), c.priced()) : c;
+	}
+
+	private Count count(List<RngItem> of) {
+		List<Entry> mine = entries.stream().filter(e -> of.contains(e.item())).toList();
+		return new Count(of.size() == 1 ? of.getFirst() : null, mine.stream().mapToLong(e -> e.drop().amount).sum(), mine.stream().filter(Entry::shiny).mapToLong(e -> e.drop().amount).sum(),
+				byFloor.keySet().stream().filter(f -> of.stream().anyMatch(i -> i.on(f))).mapToInt(f -> newer(byFloor.get(f), since - 1)).sum(),
+				all.stream().filter(e -> of.contains(e.item())).mapToInt(Entry::ago).findFirst().orElse(-1),
+				mine.stream().mapToDouble(e -> e.drop().coins).sum(), mine.stream().noneMatch(e -> e.drop().unpriced));
 	}
 
 	/**
@@ -129,6 +149,7 @@ public final class Wall {
 			else if (current) guessed.add(floor);
 			else return;
 		}
+		if (current) latest.put(floor, next);
 		int counted = next + 1, before = looks.isEmpty() ? -1 : newer(own, looks.getFirst().at);
 		for (int i = 0; i < own.size(); i++) {
 			// vor dem ersten Blick gab es keine Nummern, er zeigte die des neuesten Runs
@@ -213,7 +234,7 @@ public final class Wall {
 		return low;
 	}
 
-	private Sign sign(RngItem i, ChestEntry.Drop d, ChestEntry e) {
+	private Entry entry(RngItem i, ChestEntry.Drop d, ChestEntry e) {
 		long mark = e.run > 0 ? e.run : e.at;
 		List<RunEntry> own = byFloor.getOrDefault(e.floor, List.of());
 		int before = newer(own, mark);
@@ -225,6 +246,6 @@ public final class Wall {
 			int newer = newer(on, run == null ? mark : run.at), last = newer < on.size() && on.get(newer) == run ? newer : newer - 1;
 			ago += newer + (last < 0 ? 0 : unseen.get(on.get(last)));
 		}
-		return new Sign(i, d, e, run, numbers.getOrDefault(run, 0), run != null && run.at == e.run, ago);
+		return new Entry(i, d, e, run, numbers.getOrDefault(run, 0), run != null && run.at == e.run, ago);
 	}
 }

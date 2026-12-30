@@ -73,11 +73,13 @@
   - Ohne Run dazwischen: Eine neue Zahl in den zwei Minuten danach ist eine Berichtigung (`/dgp runs` vertippt), später lief ein Run ohne Mod.
   - Eine kleinere Zahl zieht alle Nummern herunter, der nächste Blick richtet es wieder.
   - 0.5.0 merkte sich die Blicke nicht: Dort gilt der Sprung zwischen zwei Nummern als Blick. Ein Sprung danach ist eine gelöschte Session, er verschiebt nichts.
-- Gezählt wird je SkyBlock-Profil (`RunEntry.profile`), denn Hypixels Zahl gilt nur für das eigene. Runs von vor 0.5.0 kennen ihr Profil nicht und zählen zum aktuellen. Ein Run auf einem anderen Profil ohne bekannte Zahl bekommt keine Nummer. „Vor N Runs“ zählt die Runs aller Profile und den Run des Drops mit: 1 = der letzte Run (`last run`). Runs, die hier fehlen, zählen auch, wenn sie sicher nach dem Drop lagen. Auf einem Floor ist es deshalb immer Gesamtzahl minus Nummer plus 1. Der Schnitt (`1 in 65`) nimmt nur Runs, die die Mod gesehen hat.
+- Gezählt wird je SkyBlock-Profil (`RunEntry.profile`), denn Hypixels Zahl gilt nur für das eigene. Runs von vor 0.5.0 kennen ihr Profil nicht und zählen zum aktuellen. Ein Run auf einem anderen Profil ohne bekannte Zahl bekommt keine Nummer. „Vor N Runs“ zählt die Runs aller Profile und den Run des Drops mit: 1 = der letzte Run (`last run`). Runs, die hier fehlen, zählen auch, wenn sie sicher nach dem Drop lagen. Auf einem Floor ist es deshalb immer Gesamtzahl minus Nummer plus 1. Der Schnitt (`Runs per handle`) nimmt nur Runs, die die Mod gesehen hat.
 - Ohne Hypixels Zahl zählt die Mod ab dem ersten Run mit der Mod, dann steht oben ein Hinweis.
-- `~` vor der Nummer: Der Run der Truhe ist nicht bekannt (Truhen vor 0.5.0, Run ohne Mod), genommen ist der letzte davor auf diesem Floor.
+- `estimated` neben einem Drop: Der Run der Truhe ist nicht bekannt (Truhen vor 0.5.0, Run ohne Mod), genommen ist der letzte davor auf diesem Floor. Bis 0.5.1 stand dafür ein `~` vor der Nummer, das verstand der Nutzer nicht.
 - **Runs seit dem letzten** und **Runs je Drop** zählen nur geschaffte Runs auf Floors, auf denen es den Drop gibt, beim Handle also F7 und M7. Der Schnitt ist einfach Runs geteilt durch Anzahl im gewählten Zeitraum.
-- „Reroll: yes“ heißt: Kismet auf genau diese Truhe.
+- `rerolled` heißt: Kismet auf genau diese Truhe.
+- **Auswahl:** Karte und Zahlen gelten für die angeklickten Drops zusammen (`Wall.sum`): Wert, Anzahl und gerollt zusammengezählt, Runs auf allen Floors, auf denen es einen davon gibt. Ohne Auswahl zählt jeder geschaffte Run, `Last handle` und `Runs per handle` gelten dann dem Handle, sonst der Auswahl.
+- Ein leeres Kästchen (`×0`) zeigt die Wand nur für Drops von Floors, die mindestens ein Zehntel so oft geschafft sind wie der meistgespielte. Wer einmal M4 war, braucht dort keinen `Second Star`.
 
 ## Dateien (`config/dungeonprofit/`)
 `config.json`, `session.json`, `total.json`, `records.json` (PB je Floor und je Abschnitt, geschaffte Runs je Floor, Blicke auf Hypixels Zahl), `classes.json` (XP je Klasse), `xprates.json` (gemessene XP pro Run), `prices.json`, `sessions/`, `dumps/`. `records`, `classes`, `xprates` liegen ab dem ersten erkannten Profil in `profiles/<Name>/`.

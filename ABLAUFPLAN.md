@@ -5,7 +5,7 @@ Start-Prompt und Einrichtung stehen in `UEBERGABE.md` Abschnitt 1. Hier stehen d
 ## Phase 1 – Prüfen (ohne Nutzer)
 | Schritt | Fertig, wenn |
 |---|---|
-| Java 25 einrichten, `tools/beide.sh` | 250 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
+| Java 25 einrichten, `tools/beide.sh` | 255 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
 | Code gegen `docs/` lesen, Fehler suchen; besonders `RunTracker`, `ChestTracker`, `XpRates` | jeder gefundene Fehler hat erst einen roten, dann grünen Test |
 | GitHub Actions | baut die Jar |
 | `tools/e2e` in beiden Versionen | wie `docs/screenshot-26.3.png`: 1 Run, 1 Kismet, Profit 708M (Preise aus `api.py`), RTCA `H ~232 (296)` |
@@ -45,23 +45,17 @@ Erst fragen, dann bauen. Ideen, die zum Tracker passen (System22 und DRT haben �
 | Welche PB steht im Panel? | **vom Nutzer (25.12.2026):** die der Session, die Bestzeit überhaupt nur im Hover |
 | AVG/PB für den zuletzt gespielten Floor, Runs/S+/Profit über alle Floors? | ja |
 | Was soll „Players“ zeigen? (auf den Bildern nicht zu sehen) | Mitspieler mit gemeinsamen Runs, Durchschnitt, S+ |
-| Was steht auf der Drop-Wand? | **vom Nutzer (26.12.2026):** je Drop Run-Nummer, Drop, gerollt ja/nein; dazu Runs seit dem letzten, Runs je Drop und Anzahl. Sie ersetzt den Reiter „Rare“. Ohne Master Skulls (29.12.) |
-| Wie soll sie aussehen? | **vom Nutzer (29.12.2026): keine Minecraft-Schilder mehr.** Zehn Entwürfe sind bei ihm, er wählt eine Nummer (unten). Bis dahin bleiben die Schilder |
+| Was steht auf der Drop-Wand? | **vom Nutzer (26. und 30.12.2026):** je Drop Run-Nummer, Drop, gerollt ja/nein; dazu Anzahl, Wert, Runs seit dem letzten und Runs je Handle. Sie ersetzt den Reiter „Rare“. Ohne Master Skulls (29.12.) |
+| Wie soll sie aussehen? | **vom Nutzer (30.12.2026):** Karte links, Kästchen oben, Liste rechts, Farben wie Leuchtröhren (unten) |
 | Drops aus der Zeit vor der Mod nachtragen? | nein, die Wand beginnt mit der Installation |
 | Drops aus dem Run selbst (Mobs, Secrets) mitzählen? | nein, nur Reward Chests |
 | Verlassene Runs | zählen als „failed“, nicht in Runs/S+ |
 
-### Entwürfe für die Drop-Wand (29.12.2026)
-Bilder und Code der Entwürfe liegen nicht im Repo. Farbe je Drop: Handle `#d28e05`, Implosion `#e24d8b`, Wither Shield `#0aac23`, Shadow Warp `#9887ef`, Claymore `#eb6263`, Fifth Star `#338ced`, Dye `#e76624`.
-| Nr. | Name | Idee |
-|---|---|---|
-| 1 | Skyline | Stadt bei Nacht, je Drop ein Hochhaus, ein Fenster je Run ohne RNG davor; links der Kran baut am nächsten |
-| 2 | Neon-Wand | leuchtende Tafeln in Reihen auf dunkler Mauer, Run-Nummer groß |
-| 3 | Slot-Machine | die neuesten fünf auf den Walzen, darunter die älteren |
-| 4 | Holo-Karten | Sammelkarten mit Glanz, Sterne nach Seltenheit |
-| 5 | Pinnwand | schief angepinnte Polaroids |
-| 6 | Arcade | Highscore-Liste am Automaten |
-| 7 | U-Bahn-Plan | je Drop eine Linie, je Fund eine Station an der Stelle der Run-Nummer |
-| 8 | Periodensystem | Kacheln mit Run-Nummer als Ordnungszahl |
-| 9 | Abfahrtstafel | Klappbuchstaben wie am Bahnhof |
-| 10 | Radar | Mitte = jetzt, außen = lange her, daneben eine Liste |
+### Aussehen der Drop-Wand (vom Nutzer, 30.12.2026)
+Gewählt aus 20 Entwürfen (Bilder und Code liegen nicht im Repo): große Karte links, Kästchen oben, Liste darunter. Farben von einem anderen Entwurf mit Leuchtröhren.
+- Karte: oben `LATEST DROP` und der aktuelle Run, dann der Drop mit Run-Nummer. Darunter in dieser Reihenfolge `Worth`, `RNG drops` mit allen gezählten Runs, `Rerolled`, eine Zeile Abstand, `Last handle`, `Runs per handle`.
+- Kästchen: Ein Klick zeigt nur diesen Drop, weitere kommen dazu, ein zweiter Klick nimmt ihn heraus, `Show all` zeigt alle. Die Zahlen links gelten für die Auswahl.
+- Die drei Scrolls haben dasselbe Bild, darum `IM`, `WS`, `SW` davor.
+- `rerolled` und Run-Nummer stehen in der Liste nicht ganz am rechten Rand.
+- Kein Master Skull Tier 5, kein `~`.
+- Farbe je Drop: Handle `#d28e05`, Implosion `#e24d8b`, Wither Shield `#0aac23`, Shadow Warp `#9887ef`, Claymore `#eb6263`, Fifth Star `#338ced`, Dye `#e76624`, Shiny `#facc15`.

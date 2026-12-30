@@ -15,6 +15,21 @@ public final class Theme {
 	private Theme() {
 	}
 
+	/** Dieselbe Farbe mit Deckkraft {@code a} (0–255) */
+	public static int alpha(int color, int a) {
+		return color & 0xFFFFFF | a << 24;
+	}
+
+	/** So weit Richtung Weiß: 0 = unverändert, 1 = weiß */
+	public static int light(int color, float by) {
+		int out = color & 0xFF000000;
+		for (int s = 0; s < 24; s += 8) {
+			int c = color >> s & 0xFF;
+			out |= Math.round(c + (255 - c) * by) << s;
+		}
+		return out;
+	}
+
 	public static int of(Panel.Tone t) {
 		return switch (t) {
 			case TEXT -> TEXT;

@@ -31,7 +31,7 @@ Beispieldaten aus `/dgp sim`. Regeln:
 - Hover erklärt alles Weitere: Karte mit „…“ → Aufschlüsselung, Drop → Stückpreis und Anteil, Truhe → Inhalt und Kosten, Run → Splits, Balken → Zeit gegen Median.
 - Balken hinter den Drops = Anteil am Loot. Diagramm = Abstand zum Median, oben langsamer (grau), unten schneller (grün), Bestzeit golden.
 - `gui/StatsScreen` zeichnet nur, gerechnet wird in `core/log/Report` und `core/log/Wall` (einmal pro Sekunde).
-- **Drops** (`/dgp drops`): Wunsch des Nutzers vom 26.12.2026, „so wie meine rng wall damals“: eine Wand mit Schildern in Reihen, auf jedem Run-Nummer, Drop, gerollt ja/nein und vor wie vielen Runs. Shiny hat einen goldenen Rahmen, ein Klick links in der Liste zeigt nur diesen Drop. Schild, Steinziegel und Item-Bilder kommen aus Minecraft (`gui/Signs`), folgen also dem Texturenpaket. Am 29.12.2026 wollte er ein anderes Aussehen als Minecraft-Schilder: Entwürfe und Stand der Wahl in `ABLAUFPLAN.md`.
+- **Drops** (`/dgp drops`): Wunsch des Nutzers vom 26.12.2026, Aussehen von ihm am 30.12.2026 aus 20 Entwürfen gewählt, Regeln in `ABLAUFPLAN.md`. Links eine Karte mit dem neuesten Drop der Auswahl, rechts oben Kästchen zum Filtern, darunter die früheren Drops. Dieser Reiter darf leuchten: Rahmen wie Leuchtröhren in der Farbe des Drops, Shiny golden (`gui/RngArt`). Item-Bilder kommen aus Minecraft, folgen also dem Texturenpaket. Wie viele Kästchen in eine Reihe passen, richtet sich nach dem breitesten Text.
 - Rahmen um ein Bild (`g.blit`) immer als Fläche **darunter** zeichnen: Minecraft ordnet nach gerundeten Rechtecken, bei halber Größe lag ein 1 Pixel breiter Strich sonst manchmal unter dem Bild.
 
 ## Healer-Alarm

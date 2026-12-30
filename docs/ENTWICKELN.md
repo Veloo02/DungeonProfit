@@ -26,6 +26,7 @@ tools/e2e/play.sh 26.3                    # Welt anlegen und Ablauf spielen, Bil
 Ohne Zugang zu `api.hypixel.net` vorher `eval "$(python3 tools/e2e/api.py)"`: nachgebaute Preis- und Wahl-API, nur für Java sichtbar. Danach prüft `python3 tools/e2e/api.py check run/config/dungeonprofit/session.json` jeden gebuchten Drop, Key und jedes Kismet gegen ihre Preise.
 Mit diesen Variablen kann Gradle nichts nachladen (eigener Zertifikatsspeicher). Liegt der letzte Build über 24 h zurück, will Gradle Loom und die Asset-Liste neu prüfen und bricht ab. Dann einmal je Version **ohne** die Variablen: `./gradlew downloadAssets configureLaunch compileJava …`, danach `./gradlew runClient --dry-run …`, beide mit `-Pminecraft_version` und `-Pfabric_api_version`.
 Klickpunkte gelten für 1280×720 bei GUI-Größe 2. `JAVA_HOME` muss auf Java 25 zeigen. Alles nacheinander: `tools/e2e/alle.sh "26.3 0.170.0+26.3" "26.2 0.161.2+26.2"`.
+Steht das Bild still und zählt der Alarm 0 Schläge: Der Software-Grafiktreiber (Mesa llvmpipe) kann sich selbst blockieren (einmal gesehen, 30.12.2026). `jstack` zeigt den Render-Thread dann in `glDrawElements…`, ohne eine Zeile von uns. Client beenden, Schritt wiederholen.
 
 Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbruch, gescheiterter Run. Erwartet: M7 1 Run + 1 failed, M5 1 failed, 2 Truhen, 1 Key, 1 Kismet, Floor bleibt M7.
 `tools/e2e/play3.sh 26.3` (nach `play.sh`): Tab-Liste mit Profilwechsel über die Test-Mod aus `tools/e2e/mod` (`/tabline <Text>`).

@@ -5,6 +5,10 @@ os.makedirs(D,exist_ok=True)
 open('pack/pack.mcmeta','w').write(json.dumps({"pack":{"description":"t","pack_format":101,"min_format":[1,0],"max_format":[999,0],"supported_formats":{"min_inclusive":1,"max_inclusive":999}}}))
 t=lambda s,c=None:json.dumps({"text":s,**({"color":c} if c else {})},ensure_ascii=False)
 def w(n,l): open(D+n+'.mcfunction','w').write('\n'.join(l)+'\n')
+# Friedliche Testwelt: Sonst sprengt nachts ein Creeper die Figur, und alles Weitere läuft hinter „You Died!“
+os.makedirs('pack/data/minecraft/tags/function',exist_ok=True)
+open('pack/data/minecraft/tags/function/load.json','w').write(json.dumps({"values":["t:load"]}))
+w('load',["difficulty peaceful"])
 def tell(*ls): return ['tellraw @a '+(x if x.startswith(('{"','["','[{')) else t(x)) for x in ls]
 side=["scoreboard objectives remove s","scoreboard objectives add s dummy "+t("SKYBLOCK")]
 for i,(n,x) in enumerate([("a","12/22/26 m12AB 730,420"),("b"," ⏣ The Catacombs (M7)"),("c","Time Elapsed: 01m 17s")]):

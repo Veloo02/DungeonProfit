@@ -35,6 +35,7 @@ Rückmeldung des Nutzers vom 29.12.2026.
 - Behoben: Zeigt Hypixel mehr Runs, als die Mod gezählt hat, rücken jetzt auch Schilder nach, die schon eine Nummer haben (`docs/DATENMODELL.md`). Der Chat nennt den Unterschied: `Run numbers read: M7 1,291 (+2).` `N runs ago` zählt solche Runs mit, Nummer und Abstand auf einem Schild passen immer zusammen.
 - Behoben: Steht ein Floor mit arabischer Zahl da (`Floor 7` statt `Floor VII`, so auf einem Bild des Nutzers), erkennt die Mod ihn jetzt auch bei Croesus und im `Catacombs Profile`.
 - Entfallen: Master Skull Tier 5 auf der Drop-Wand. Im Reiter Loot steht er weiter.
+- Behoben: Im Profit-Hover zählte `+N more` auch Drops ohne Preis, die schon in der Liste standen.
 - Geprüft: In 60.000 zufälligen Spielverläufen, die meisten mit Runs ohne Mod, stimmen Nummer und Abstand auf jedem Schild mit einer zweiten, unabhängigen Rechnung überein. Das Update mit Daten wie beim Nutzer (Drop in Run 1,287, zwei Runs danach) lief in 26.2 und 26.3: erst `1,287, 3 runs ago`, mit Hypixels 1,291 dann `1,289, 3 runs ago`.
 
 ### Änderungen 0.4.1 → 0.5.0

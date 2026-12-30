@@ -163,13 +163,17 @@ public final class Panel {
 	private static void profit(Stats st, Mayor mayor, int unclaimed, List<Row> out) {
 		var top = st.drops.entrySet().stream().sorted(Comparator.comparingDouble((java.util.Map.Entry<String, Stats.Item> e) -> -e.getValue().coins)).toList();
 		double rest = 0;
+		int more = 0;
 		for (int i = 0; i < top.size(); i++) {
 			var e = top.get(i);
 			boolean none = st.unpriced.getOrDefault(e.getKey(), 0L) >= e.getValue().amount;
 			if (i < 10 || none) line(out, Fmt.grouped(e.getValue().amount) + "x " + e.getKey(), none ? "no price" : Fmt.shortNumber(e.getValue().coins), none ? Tone.WARN : Tone.GOOD);
-			else rest += e.getValue().coins;
+			else {
+				rest += e.getValue().coins;
+				more++;
+			}
 		}
-		if (top.size() > 10) line(out, "+" + (top.size() - 10) + " more", Fmt.shortNumber(rest), Tone.GOOD);
+		if (more > 0) line(out, "+" + more + " more", Fmt.shortNumber(rest), Tone.GOOD);
 		if (!top.isEmpty()) line(out, "Loot", Fmt.shortNumber(st.revenue()), Tone.TEXT);
 		if (st.chests > 0) line(out, st.chests + "x Chest costs", "-" + Fmt.shortNumber(st.chestCoins), Tone.BAD);
 		if (st.keys > 0) line(out, st.keys + "x Dungeon Chest Key", "-" + Fmt.shortNumber(st.keyCoins), Tone.BAD);

@@ -534,6 +534,20 @@ class TrackerTest {
 		assertEquals("-14.37M (–/h)", row("profit"));
 	}
 
+	/** „+N more“ zählt nur, was oben fehlt. Drops ohne Preis stehen immer da, auch hinter Platz 10 (im Client standen sie in beidem). */
+	@Test
+	void profitHoverCountsOnlyWhatItLeavesOut() {
+		for (int i = 1; i <= 10; i++) t.session.addDrop("Drop " + i, 1, i * 1_000_000d);
+		t.session.addDrop("Foo Relic", 2, 0);
+		t.session.addUnpriced("Foo Relic", 2);
+		assertEquals("no price", hover("profit", "2x Foo Relic"));
+		assertEquals(0, Panel.tooltip("profit", t, t.session, true, now).stream().filter(r -> r.label().endsWith(" more")).count());
+		t.session.addDrop("Cheap A", 1, 1_000);
+		t.session.addDrop("Cheap B", 1, 2_000);
+		assertEquals("3k", hover("profit", "+2 more"));
+		assertEquals("no price", hover("profit", "2x Foo Relic"));
+	}
+
 	/** Sidebar lesen, dann zeichnen, wie im Spiel. */
 	private boolean shown(Panel.Show s, List<String> sidebar) {
 		t.onSidebar(sidebar, false, now);

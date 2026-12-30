@@ -6,6 +6,7 @@ import dev.dungeonprofit.core.log.RunEntry;
 import dev.dungeonprofit.core.run.FloorMenu;
 import dev.dungeonprofit.core.run.Records;
 import dev.dungeonprofit.core.run.Run;
+import dev.dungeonprofit.core.run.RunLines;
 import dev.dungeonprofit.core.run.Stats;
 import org.junit.jupiter.api.Test;
 
@@ -66,6 +67,22 @@ class CroesusTest {
 		assertNull(Croesus.parse(12, "Kuudra's Hollow", List.of("§eInfernal Tier", "", "§7Completed: §b3 hours ago"), NOW));
 		assertNull(Croesus.parse(53, "§aNext Page", List.of("§ePage 2"), NOW));
 		assertNull(Croesus.parse(0, " ", List.of(), NOW));
+	}
+
+	/** So stand es am 29.12.2026 auf dem Bild des Nutzers: „Floor 7“ statt „Floor VII“ (Namen hier erfunden). */
+	@Test
+	void arabicFloorNumbers() {
+		Croesus.Entry e = Croesus.parse(10, "§aMaster Mode The Catacombs", List.of("§eFloor 7", "", "§7Players:", " §bAnna§f: §eArcher §f(§b45§f)", " §bBen§f: §eMage §f(§b50§f)",
+				" §bCem§f: §eBerserk §f(§b46§f)", " §6Dora§f: §eHealer §f(§b47§f)", "", "§7Completed: §b23 mins ago", "", "§7Opened Chest: §5Obsidian", "§8Chests expire in 2d 23h!"), NOW);
+		assertEquals("M7", e.floor());
+		assertTrue(e.opened());
+		assertTrue(e.from() <= NOW - 23 * MIN && e.to() >= NOW - 23 * MIN && e.to() - e.from() < 6 * MIN);
+		assertNull(Croesus.parse(10, "The Catacombs", List.of("Floor 8", "Completed: 23 mins ago"), NOW));
+		// dieselbe Schreibweise an den anderen Stellen, an denen ein Floor steht
+		assertEquals("M7", ChestParser.menuFloor("Master Catacombs - Floor 7"));
+		assertEquals("F4", ChestParser.menuFloor("The Catacombs - Floor 4"));
+		assertEquals(new FloorMenu.Floor("M7", 1291), FloorMenu.parse("Master Mode The Catacombs - Floor 7", List.of("Necron Kills: 1,291")));
+		assertTrue(RunLines.header("Master Mode The Catacombs - Floor 7"));
 	}
 
 	/** „2 days ago“ allein ist ungenau, der Ablauf nennt die Stunde: 72 h nach dem Run verfallen die Truhen. */

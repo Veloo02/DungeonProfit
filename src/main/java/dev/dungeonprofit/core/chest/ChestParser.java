@@ -34,7 +34,7 @@ public final class ChestParser {
 		return RUN_MENU.matcher(title).matches();
 	}
 
-	private static final Pattern MENU_FLOOR = Pattern.compile("Catacombs - Floor ([IV]+)$");
+	private static final Pattern MENU_FLOOR = Pattern.compile("Catacombs - Floor ([IV]+|[1-7])$");
 
 	/** Titel des Run-Menüs „Master Catacombs - Floor VII“ → „M7“ oder null */
 	public static String menuFloor(String title) {

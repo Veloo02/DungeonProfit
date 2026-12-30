@@ -15,9 +15,9 @@
 **Die ersten fünf geschafften Runs eines Tages geben 40 % mehr** Catacombs- und Klassen-XP, auch im Team Bonus. ✅ (Chat-Log vom November 2024, vom Nutzer am 25.12.2026 bestätigt)
 - Alle Floors zählen zusammen, gescheiterte Runs nicht. Neuer Tag um 00:00 UTC, also 1 Uhr MEZ.
 - Er wird mit einem Event **multipliziert**: Holidays 1,3 × Tagesbonus 1,4 = 1,82. Das waren die `XP +82%`, die 0.4.0 als Event anzeigte.
-- Die Mod zählt die Runs mit und rechnet ihn aus dem Normalwert heraus. Neben dem Titel steht nur das Event, der Hover der RTCA-Zeile sagt `Daily bonus +40%  3 runs left` oder `used up today`.
+- Die Mod zählt die Runs mit und rechnet ihn aus dem Normalwert heraus. Der Hover der RTCA-Zeile sagt `Daily bonus +40%  3 runs left` oder `used up today`.
 - Wer heute schon ohne die Mod gespielt hat: Der erste Run ohne die 40 % setzt den Zähler auf „used up today“.
-- 0.4.0 rechnete beides zusammen und blieb auch nach dem fünften Run bei `XP +69%` bis `+82%`. 0.4.1 zeigt in den Holidays immer `+30%`, auch mit den alten Speicherdateien (nachgestellt mit 200 Spieltagen).
+- 0.4.0 rechnete beides zusammen und blieb auch nach dem fünften Run bei `XP +69%` bis `+82%`. Seit 0.4.1 sind es in den Holidays immer `+30%`, auch mit den alten Speicherdateien (nachgestellt mit 200 Spieltagen).
 
 ## Drei Wege, die sich ergänzen
 1. **Wahl-API** `https://api.hypixel.net/v2/resources/skyblock/election`, ohne Key, alle 10 min. Faktor aus Perk-Name (`MOAR SKILLZ`) oder aus einer Beschreibung, die Dungeon/Catacombs/Class und XP mit Prozent nennt. Minister-Perk zählt mit.
@@ -30,7 +30,7 @@ Deshalb muss kein Eventkalender gepflegt werden. Speicherdateien bis 0.4.0 kenne
 SkyBlock-Jahr = 124 h ab 1560275700 s. Wechsel am 27. Late Spring = 88 Tage à 20 min nach Jahresbeginn. Geprüft: Paul bis 26.12.2026 20:15 MEZ, um 22:50 MEZ meldete die Wahl-API den Nachfolger Aatrox. Danach gilt der Perk sofort nicht mehr, auch wenn die API noch alt ist.
 
 ## Rechnung
-- HUD: RTCA **ohne** Event, die Marke `XP +30%` steht neben dem Titel (bei Paul zusätzlich `Paul`).
+- HUD: RTCA **ohne** Event. Neben dem Titel steht nur `Paul`; die Marke `XP +30%` hat der Nutzer am 29.12.2026 abbestellt.
 - Hover: `With Holidays +30%  1490 runs` (normal 1937), als bliebe das Event bis zum Schluss. Bei Bürgermeistern mit Restzeit: `With Derpy +50%, 2d 4h left`.
 - Bei bekanntem Event zählen ab zwei Runs die gemessenen Werte statt der Hochrechnung.
 - Grenze: Dauert ein Event nicht bis Class Average 50, liegt der echte Wert zwischen beiden Zahlen.

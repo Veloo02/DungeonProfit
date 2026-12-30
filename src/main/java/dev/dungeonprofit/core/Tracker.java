@@ -209,9 +209,9 @@ public final class Tracker {
 
 	/** Geschaffte Runs laut Hypixel (Catacombs Profile). @return true, wenn die Zahl neu ist */
 	public boolean onCompletions(String floor, int count) {
-		Integer before = records.completions.put(floor, count);
-		if (before != null && before == count) return false;
-		return unsaved = true;
+		boolean fresh = records.read(floor, count, now);
+		unsaved |= fresh;
+		return fresh;
 	}
 
 	private void otherRun() {

@@ -69,12 +69,13 @@ pre=lambda cost,*items:["Contents",*items,"","Cost",*cost,"","Click to view!"]
 H='[{"text":"Necron\'s Handle","color":"gold"}]'
 w('runmenu',chest("Master Catacombs - Floor VII",[item(12,"Bedrock",pre(["80,000,000 Coins"],H,"Wither Essence x90")),item(13,"Obsidian",pre(["6,000,000 Coins","Dungeon Chest Key"],"Recombobulator 3000","Undead Essence x40")),
  item(14,"Emerald",pre(["1,000,000 Coins"],"Undead Essence x20")),item(15,"Diamond",["Contents","Recombobulator 3000","","Cost","250,000 Coins","","Already opened!"])]))
-# Croesus-Übersicht mit den letzten beiden Runs, darunter Kuudra und ein F7 von gestern. Dazu Mort › Catacombs Profile
+# Croesus-Übersicht mit den letzten beiden Runs („Floor 7“ wie beim Nutzer), darunter Kuudra und ein F7 von gestern. Dazu Mort › Catacombs Profile
 def seen(slot,name,floor,ago,left="2d 23h"): return item(slot,name,[floor,"",f"Completed: {ago} ago",f"Chests expire in {left}!","","No chests opened yet!","","Click to view chests!"],"minecraft:player_head")
 MM="Master Mode The Catacombs"
-w('overview',chest("Croesus",[seen(10,MM,"Floor VII","1 min"),seen(11,MM,"Floor VII","1 min"),seen(12,"Kuudra - Infernal","Infernal Tier","1 hour"),seen(13,"The Catacombs","Floor VII","1 day","1d 23h")],[]))
+w('overview',chest("Croesus",[seen(10,MM,"Floor 7","1 min"),seen(11,MM,"Floor 7","1 min"),seen(12,"Kuudra - Infernal","Infernal Tier","1 hour"),seen(13,"The Catacombs","Floor VII","1 day","1d 23h")],[]))
 def kills(slot,name,floor,*lore): return item(slot,f"{name} - Floor {floor}",["Fastest Time: 04:11","Best Score: 317",*lore,"","Rankings may take some time to refresh."],"minecraft:player_head")
 w('profile',chest("Catacombs Profile",[kills(10,"The Catacombs","VI","Loading stats..."),kills(11,"The Catacombs","VII","Necron Kills: 412"),kills(12,MM,"VI","Play this floor once to unlock stats!"),kills(13,MM,"VII","Necron Kills: 1,337 (Top 0.5%)")],[]))
+w('profile2',chest("Catacombs Profile",[kills(13,MM,"7","Necron Kills: 1,341 (Top 0.5%)")],[]))
 # Ganzer M7-Run mit allen Boss-Zeilen, alle 2,5 s eine; danach Kismet, Key und seltener Drop so, wie sie im Chat stehen
 boss=lambda who,text:'["",{"text":"[BOSS] %s: ","color":"dark_red"},{"text":%s,"color":"red"}]'%(who,json.dumps(text))
 m7=["[NPC] Mort: Here, I found this map when I first entered the dungeon.",'{"text":"The BLOOD DOOR has been opened!","color":"red"}',boss("The Watcher","You have proven yourself. You may pass."),

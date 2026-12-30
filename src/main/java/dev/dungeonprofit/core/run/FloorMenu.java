@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 /** Menü „Catacombs Profile“ (bei Mort): je Floor steht dort als „Necron Kills: 1,337“, wie oft er geschafft ist. */
 public final class FloorMenu {
 	public static final String TITLE = "Catacombs Profile";
-	private static final Pattern FLOOR = Patterns.of("profile.floor", "^(Master Mode )?The Catacombs - Floor ([IV]+)$");
+	private static final Pattern FLOOR = Patterns.of("profile.floor", "^(Master Mode )?The Catacombs - Floor ([IV]+|[1-7])$");
 	/** lange Boss-Namen können umgebrochen sein */
 	private static final Pattern KILLS = Patterns.of("profile.kills", "^(?:.+ )?Kills: ([\\d,]+)(?: .*)?$");
 

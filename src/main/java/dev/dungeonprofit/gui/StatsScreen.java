@@ -145,7 +145,7 @@ public class StatsScreen extends Screen {
 		}
 		if (tab == DROPS) {
 			Tracker t = DungeonProfit.tracker();
-			wall = new Wall(all, t.records.completions, t.profile, floor, since(listRange, now));
+			wall = new Wall(all, t.records, t.profile, floor, since(listRange, now));
 			if (wall.counts.stream().noneMatch(c -> c.item().name().equals(only))) only = null; // anderer Floor
 			signs = wall.signs.stream().filter(s -> only == null || s.item().name().equals(only)).toList();
 			return;

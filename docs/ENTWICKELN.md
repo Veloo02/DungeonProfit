@@ -24,11 +24,12 @@ tools/e2e/drive.sh 26.3 0.170.0+26.3      # Client starten (Pakete siehe unten)
 tools/e2e/play.sh 26.3                    # Welt anlegen und Ablauf spielen, Bilder in /tmp/e-26.3
 ```
 Ohne Zugang zu `api.hypixel.net` vorher `eval "$(python3 tools/e2e/api.py)"`: nachgebaute Preis- und Wahl-API, nur für Java sichtbar. Danach prüft `python3 tools/e2e/api.py check run/config/dungeonprofit/session.json` jeden gebuchten Drop, Key und jedes Kismet gegen ihre Preise.
+Mit diesen Variablen kann Gradle nichts nachladen (eigener Zertifikatsspeicher). Liegt der letzte Build über 24 h zurück, will Gradle Loom und die Asset-Liste neu prüfen und bricht ab. Dann einmal je Version **ohne** die Variablen: `./gradlew downloadAssets configureLaunch compileJava …`, danach `./gradlew runClient --dry-run …`, beide mit `-Pminecraft_version` und `-Pfabric_api_version`.
 Klickpunkte gelten für 1280×720 bei GUI-Größe 2. `JAVA_HOME` muss auf Java 25 zeigen. Alles nacheinander: `tools/e2e/alle.sh "26.3 0.170.0+26.3" "26.2 0.161.2+26.2"`.
 
 Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbruch, gescheiterter Run. Erwartet: M7 1 Run + 1 failed, M5 1 failed, 2 Truhen, 1 Key, 1 Kismet, Floor bleibt M7.
 `tools/e2e/play3.sh 26.3` (nach `play.sh`): Tab-Liste mit Profilwechsel über die Test-Mod aus `tools/e2e/mod` (`/tabline <Text>`).
-`tools/e2e/play4.sh 26.3` (nach `play.sh`): Sichtbarkeit des Panels vor, in und nach dem Run und im Hub.
+`tools/e2e/play4.sh 26.3` (nach `play.sh`): Sichtbarkeit des Panels vor, in und nach dem Run und im Hub. Bei den Drachen (`t:dragons`) fehlt die Ortszeile in der Sidebar wie auf Hypixel, das Panel muss danach trotzdem kommen. Gilt nur mit `Show panel: After runs + hub`; `play14.sh` stellt es um, das Skript warnt dann.
 `tools/e2e/play5.sh 26.3` (nach `play.sh`): eine andere Mod blendet alle Chatzeilen aus (`/hidechat`), Run und Truhe müssen trotzdem zählen. So arbeiten Odins „Extra Stats“ und Devonians „Chest Rewards“: `ALLOW_GAME`, Standard-Phase. `ChatHook` liest in einer früheren Phase, das nicht ändern.
 `tools/e2e/play6.sh 26.3` (nach `play.sh`): Gewinn je Truhe neben Croesus- und Truhen-Menü, andere Menüs bleiben leer, Marke „57/60 chests“.
 `tools/e2e/play7.sh 26.3` (nach `play.sh`): ganzer M7-Run mit allen Boss-Zeilen (`t:m7`, je Abschnitt 2,5 s), Kismet, Key und seltener Drop aus dem Chat (`t:real`), dann das Statistik-Fenster mit echten und mit Beispieldaten. Gibt die Einträge aus `session.json` aus.
@@ -40,7 +41,7 @@ Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbr
 `tools/e2e/play12.sh 26.3` (nach `play.sh`): Healer-Alarm. Sidebar mit Mitspielern (`t:mates`, `t:hp_low0` …), Tab-Liste einer Party (`/tabparty Healer Ready`), gezählt werden die Ambossschläge im Log (`TON block.anvil.land`). Erwartet: ohne bereite Ult 0, sonst 5 je Meldung.
 `tools/e2e/play13.sh 26.3` (nach `play.sh`): Klick auf unsere Flächen mit einem Item am Mauszeiger (erwartet: `ITEM NOCH DA`; bis 0.3.7 flog es weg), Truhen-Fenster ziehen, vergrößern, zurücksetzen.
 `tools/e2e/play14.sh 26.3` (nach `play.sh`): Downtime im Hub vor dem ersten Run, `Show panel` im laufenden Run, XP-Event aus dem Chat.
-`tools/e2e/play15.sh 26.3` (nach `play.sh`): Drop-Wand. `Catacombs Profile` (`t:profile`), zwei Runs, Doppelklick auf den vorletzten in der Croesus-Übersicht (`t:overview`), Truhe kaufen. Erwartet: Nummern 1338 und 1339, „Truhe gehört zum vorletzten Run: True“. Danach ein Run auf einem zweiten Profil: `Zwei Profile: [('Mango', 1339), ('Zucchini', 50)]`.
+`tools/e2e/play15.sh 26.3` (nach `play.sh`): Drop-Wand. `Catacombs Profile` (`t:profile`), zwei Runs, Doppelklick auf den vorletzten in der Croesus-Übersicht (`t:overview`), Truhe kaufen. Erwartet: Nummern 1338 und 1339, „Truhe gehört zum vorletzten Run: True“. Dann zeigt das `Catacombs Profile` zwei Runs mehr (`t:profile2`, dort `Floor 7` statt `Floor VII`): Im Chat steht `(+2)`, das Skript zeigt `(1341, 2)`, und das Schild rückt auf 1,340. Danach ein Run auf einem zweiten Profil: `Zwei Profile: [('Mango', 1339), ('Zucchini', 50)]`.
 `tools/e2e/perf.sh 26.3 0.170.0+26.3` (nach `play.sh`): Zeit und neuer Speicher je Bild und je Tick, für Panel, Menüs und jeden Reiter im Statistik-Fenster. Misst über `/perf` in der Test-Mod. Für viele Runs vorher eine große Session-Datei nach `run/config/dungeonprofit/sessions/` legen.
 `drive.sh` verschiebt ein vorhandenes `run/` nach `run-old-*`.
 
@@ -65,7 +66,7 @@ Vorher `run/options.txt` mit `onboardAccessibility:false`, `pauseOnLostFocus:fal
 core/           reines Java, JUnit
   Tracker       verbindet alles; Eingang onChat/onChestMenu/onFloor/tick, Ausgang rtca()
   Panel         HUD-Zeilen, Titelmarke und Hover als Daten
-  run/          RunLines (Muster), RunTracker (Zustände, Uhr), Splits, Stats, Records, Run, FloorMenu (geschaffte Runs bei Mort)
+  run/          RunLines (Muster), RunTracker (Zustände, Uhr), Splits, Stats, Records, Run, Area (Dungeon, Hub oder anderswo), FloorMenu (geschaffte Runs bei Mort)
   chest/        ChestParser (Lore), ChestTracker (Kauf, Kismet, Key, Helm), ChestProfit (Vorschau), Croesus (Eintrag → Run), Valuer
   log/          RunEntry, ChestEntry (Protokoll einer Session), Report (Auswertung für das Fenster), Wall + RngItem (Drop-Wand)
   rtca/         ClassXp, RtcaCalc, XpRates, ClassBook, ClassMenuParser

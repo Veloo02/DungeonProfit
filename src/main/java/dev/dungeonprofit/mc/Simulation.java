@@ -47,7 +47,7 @@ public final class Simulation {
 	private static final int[][] OLDER = {{1, 21}, {4, 9}, {6, 38}, {9, 27}, {13, 44}, {20, 31}, {27, 40}};
 	/** Seltene Drops, der Reihe nach verteilt */
 	private static final String[] RNG = {"§5Wither Shield", "§5Shadow Warp", "§6Necron's Handle", "§6Dark Claymore", "§5Implosion", "§5Fifth Master Star", "§6Shiny Necron's Handle",
-			"§5Wither Shield", "§6Necron's Handle", "§5Shadow Warp", "§6Necron Dye", "§5Implosion", "§9Master Skull - Tier 5", "§5Shadow Warp"};
+			"§5Wither Shield", "§6Necron's Handle", "§5Shadow Warp", "§6Necron Dye", "§5Implosion", "§5Fifth Master Star", "§5Shadow Warp"};
 
 	/** Ältere Beispiel-Sessions für das Statistik-Fenster, neueste zuerst */
 	public static List<Stats> sessions() {
@@ -124,7 +124,7 @@ public final class Simulation {
 	/** Ersatz, falls noch keine Preise geladen sind */
 	private static final Map<String, Double> DEMO = Map.ofEntries(Map.entry("Necron's Handle", 424e6), Map.entry("Shiny Necron's Handle", 520e6), Map.entry("Dark Claymore", 189e6),
 			Map.entry("Implosion", 179e6), Map.entry("Wither Shield", 173e6), Map.entry("Shadow Warp", 170e6), Map.entry("Fifth Master Star", 105e6), Map.entry("Necron Dye", 20e6),
-			Map.entry("Master Skull - Tier 5", 31e6), Map.entry("Recombobulator 3000", 9.76e6), Map.entry("ESSENCE_WITHER", 2_015.0));
+			Map.entry("Recombobulator 3000", 9.76e6), Map.entry("ESSENCE_WITHER", 2_015.0));
 
 	private static Quote price(String key) {
 		Double d = DungeonProfit.PRICES.known() > 0 ? null : DEMO.get(key);

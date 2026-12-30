@@ -65,13 +65,19 @@
 
 ## Drop-Wand (`core/log/Wall`, `RngItem`)
 - Gerechnet wird aus dem Protokoll aller Sessions, neueste Runs zuerst. Gelöschte Sessions und die Zeit vor der Mod fehlen.
-- Auf die Wand kommt, was in `RngItem.KNOWN` steht (Handle, Scrolls, Claymore, Master Stars, Skull 5, Dyes, Giant's Sword, Shadow Fury, Precursor Eye), und alles andere ab 50M je Stück. So ist auch ein neuer Drop dabei.
+- Auf die Wand kommt, was in `RngItem.KNOWN` steht (Handle, Scrolls, Claymore, Master Stars, Dyes, Giant's Sword, Shadow Fury, Precursor Eye), und alles andere ab 50M je Stück. So ist auch ein neuer Drop dabei. Master Skulls nie, egal wie teuer (Wunsch des Nutzers, 29.12.2026).
 - **Run-Nummer:** Hypixels Zahl der geschafften Runs auf diesem Floor (`Records.completions`, aus dem Menü bei Mort oder `/dgp runs M7 1234`), danach zählt die Mod mit. Jeder neue Run speichert seine Nummer (`RunEntry.no`). Ältere bekommen sie rückwärts gezählt.
-- Gezählt wird je SkyBlock-Profil (`RunEntry.profile`), denn Hypixels Zahl gilt nur für das eigene. Runs von vor 0.5.0 kennen ihr Profil nicht und zählen zum aktuellen. Ein Run auf einem anderen Profil ohne bekannte Zahl bekommt keine Nummer. „Vor N Runs“ zählt die Runs aller Profile.
+- **Fehlende Runs:** Zeigt Hypixel mehr Runs als hier gezählt, hat die Mod welche nicht enden sehen, z. B. nach einem Absturz am Schluss oder ohne Mod gespielt. `Records.readings` merkt sich jeden Blick auf Hypixels Zahl und wie viele hier gezählt waren.
+  - Wann sie waren, steht nirgends. Angenommen wird die längste Pause seit dem Blick davor: Runs nach ihr rücken auf, ältere behalten ihre Nummer. Fehlen mehr als fünf, zählt auch die Pause zwischen dem neuesten Run und dem Blick, dann lief die Mod wohl nicht.
+  - Jeder Blick legt die Runs davor fest, auch die von vor dem ersten Blick, die keine eigene Nummer haben.
+  - Ohne Run dazwischen: Eine neue Zahl in den zwei Minuten danach ist eine Berichtigung (`/dgp runs` vertippt), später lief ein Run ohne Mod.
+  - Eine kleinere Zahl zieht alle Nummern herunter, der nächste Blick richtet es wieder.
+  - 0.5.0 merkte sich die Blicke nicht: Dort gilt der Sprung zwischen zwei Nummern als Blick. Ein Sprung danach ist eine gelöschte Session, er verschiebt nichts.
+- Gezählt wird je SkyBlock-Profil (`RunEntry.profile`), denn Hypixels Zahl gilt nur für das eigene. Runs von vor 0.5.0 kennen ihr Profil nicht und zählen zum aktuellen. Ein Run auf einem anderen Profil ohne bekannte Zahl bekommt keine Nummer. „Vor N Runs“ zählt die Runs aller Profile und den Run des Drops mit: 1 = der letzte Run (`last run`). Runs, die hier fehlen, zählen auch, wenn sie sicher nach dem Drop lagen. Auf einem Floor ist es deshalb immer Gesamtzahl minus Nummer plus 1. Der Schnitt (`1 in 65`) nimmt nur Runs, die die Mod gesehen hat.
 - Ohne Hypixels Zahl zählt die Mod ab dem ersten Run mit der Mod, dann steht oben ein Hinweis.
 - `~` vor der Nummer: Der Run der Truhe ist nicht bekannt (Truhen vor 0.5.0, Run ohne Mod), genommen ist der letzte davor auf diesem Floor.
 - **Runs seit dem letzten** und **Runs je Drop** zählen nur geschaffte Runs auf Floors, auf denen es den Drop gibt, beim Handle also F7 und M7. Der Schnitt ist einfach Runs geteilt durch Anzahl im gewählten Zeitraum.
 - „Reroll: yes“ heißt: Kismet auf genau diese Truhe.
 
 ## Dateien (`config/dungeonprofit/`)
-`config.json`, `session.json`, `total.json`, `records.json` (PB je Floor und je Abschnitt, geschaffte Runs je Floor), `classes.json` (XP je Klasse), `xprates.json` (gemessene XP pro Run), `prices.json`, `sessions/`, `dumps/`. `records`, `classes`, `xprates` liegen ab dem ersten erkannten Profil in `profiles/<Name>/`.
+`config.json`, `session.json`, `total.json`, `records.json` (PB je Floor und je Abschnitt, geschaffte Runs je Floor, Blicke auf Hypixels Zahl), `classes.json` (XP je Klasse), `xprates.json` (gemessene XP pro Run), `prices.json`, `sessions/`, `dumps/`. `records`, `classes`, `xprates` liegen ab dem ersten erkannten Profil in `profiles/<Name>/`.

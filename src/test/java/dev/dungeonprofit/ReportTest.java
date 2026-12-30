@@ -2,6 +2,7 @@ package dev.dungeonprofit;
 
 import dev.dungeonprofit.core.Defaults;
 import dev.dungeonprofit.core.log.*;
+import dev.dungeonprofit.core.run.Records;
 import dev.dungeonprofit.core.run.Stats;
 import dev.dungeonprofit.core.text.Fmt;
 import org.junit.jupiter.api.Test;
@@ -158,7 +159,7 @@ class ReportTest {
 		assertNull(r.splitFloor());
 		assertEquals("?", r.drops().getFirst().name());
 		assertEquals(2, r.drops().getFirst().amount());
-		assertEquals(1, new Wall(List.of(s), Map.of(), "Mango", null, 0).runs);
+		assertEquals(1, new Wall(List.of(s), new Records(), "Mango", null, 0).runs);
 	}
 
 	@Test

@@ -65,7 +65,6 @@ final class Signs {
 			case "Dark Claymore" -> Items.STONE_SWORD;
 			case "Necron Dye" -> Items.DYE.red();
 			case "Livid Dye" -> Items.DYE.lightGray();
-			case "Master Skull - Tier 5" -> Items.SKELETON_SKULL;
 			case "Giant's Sword" -> Items.IRON_SWORD;
 			case "Shadow Fury" -> Items.DIAMOND_SWORD;
 			case "Precursor Eye" -> Items.ENDER_EYE;

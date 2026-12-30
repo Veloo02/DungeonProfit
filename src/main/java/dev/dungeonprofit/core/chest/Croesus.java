@@ -26,7 +26,7 @@ public final class Croesus {
 	private static final long KEEP_MS = 3 * DAY;
 	/** Luft für ein länger offenes Menü und eine verspätete Chatzeile */
 	private static final long OLDER_MS = 2 * MINUTE, NEWER_MS = 10 * SECOND;
-	private static final Pattern FLOOR = Patterns.of("croesus.floor", "^Floor ([IV]+)$");
+	private static final Pattern FLOOR = Patterns.of("croesus.floor", "^Floor ([IV]+|[1-7])$");
 	private static final Pattern COMPLETED = Patterns.of("croesus.completed", "^Completed: (\\d+) ([smhd])\\w* ago$");
 	private static final Pattern EXPIRES = Patterns.of("croesus.expires", "^Chests expire in (.+)!$");
 	private static final Pattern UNOPENED = Patterns.of("croesus.unopened", "^No chests opened yet!$");

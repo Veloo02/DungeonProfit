@@ -13,7 +13,7 @@ public final class RunLines {
 	private static final Pattern START_LINE = Patterns.of("run.start", "^\\[NPC] Mort: Here, I found this map when I first entered the dungeon\\.$");
 	private static final Pattern SERVER = Patterns.of("sidebar.server", "\\d+/\\d+/\\d+ ([mM]\\d+\\w+)");
 	private static final Pattern FLOOR = Patterns.of("sidebar.floor", "The Catacombs \\((E|[FM][1-7])\\)");
-	private static final Pattern HEADER = Patterns.of("run.header", "^(Master Mode )?(?:The )?Catacombs - (Entrance|Floor [IV]+)$");
+	private static final Pattern HEADER = Patterns.of("run.header", "^(Master Mode )?(?:The )?Catacombs - (Entrance|Floor (?:[IV]+|[1-7]))$");
 	private static final Pattern SCORE = Patterns.of("run.score", "^Team Score: (\\d+) \\((.{1,2})\\)(?: \\(NEW RECORD!\\))?$");
 	private static final Pattern DEFEATED = Patterns.of("run.defeated", "^☠ ?Defeated (.+) in ([\\dhms ]+?) ?(\\(NEW RECORD!\\))?$");
 	private static final Pattern RECORD = Patterns.of("run.record", "^\\(NEW RECORD!\\)$");
@@ -50,9 +50,9 @@ public final class RunLines {
 		return m.find() && !line.contains("Queue") ? m.group(1) : null;
 	}
 
-	/** „VII“ → „F7“ oder „M7“, sonst null */
-	public static String floor(String roman, boolean master) {
-		int n = ROMAN.indexOf(roman) + 1;
+	/** „VII“ oder „7“ (beides kommt vor) → „F7“ oder „M7“, sonst null */
+	public static String floor(String number, boolean master) {
+		int n = number.matches("[1-7]") ? number.charAt(0) - '0' : ROMAN.indexOf(number) + 1;
 		return n == 0 ? null : (master ? "M" : "F") + n;
 	}
 

@@ -38,8 +38,8 @@ import java.util.stream.Collectors;
 /** Liest Sidebar (Floor, Dungeon Hub) und offene Menüs. Nur lesen: keine Klicks, keine Pakete. */
 public final class MenuReader {
 	private static int tick, pose;
-	/** frisch gelesene Run-Zahlen, noch nicht gemeldet */
-	private static final Map<String, Integer> COUNTED = new TreeMap<>(Comparator.reverseOrder());
+	/** frisch gelesene Run-Zahlen, noch nicht gemeldet: „1,291 (+2)“, wenn der Mod zwei Runs fehlten */
+	private static final Map<String, String> COUNTED = new TreeMap<>(Comparator.reverseOrder());
 	private static int unchanged;
 
 	private MenuReader() {
@@ -169,8 +169,10 @@ public final class MenuReader {
 		for (int i = 0; i < cs.getMenu().slots.size() - 36; i++) {
 			ItemStack s = slot(cs, i);
 			var f = s.isEmpty() ? null : FloorMenu.parse(s.getHoverName().getString(), ItemData.lore(s));
-			if (f == null || !t.onCompletions(f.floor(), f.runs())) continue;
-			COUNTED.put(f.floor(), f.runs());
+			if (f == null) continue;
+			int more = f.runs() - t.records.completions.getOrDefault(f.floor(), f.runs());
+			if (!t.onCompletions(f.floor(), f.runs())) continue;
+			COUNTED.put(f.floor(), Fmt.grouped(f.runs()) + (more > 0 ? " (+" + more + ")" : ""));
 			unchanged = 0;
 		}
 		if (unchanged >= 5) reportRuns();
@@ -178,7 +180,7 @@ public final class MenuReader {
 
 	private static void reportRuns() {
 		if (COUNTED.isEmpty()) return;
-		Messages.info("Run numbers read: " + COUNTED.entrySet().stream().map(e -> e.getKey() + " " + Fmt.grouped(e.getValue())).collect(Collectors.joining(", ")) + ".");
+		Messages.info("Run numbers read: " + COUNTED.entrySet().stream().map(e -> e.getKey() + " " + e.getValue()).collect(Collectors.joining(", ")) + ".");
 		COUNTED.clear();
 	}
 

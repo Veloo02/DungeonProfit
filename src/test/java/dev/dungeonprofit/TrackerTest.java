@@ -818,6 +818,9 @@ class TrackerTest {
 		assertEquals(1338, t.session.runLog.getFirst().no);
 		assertFalse(t.onCompletions("M7", 1338));
 		assertTrue(t.onCompletions("M7", 1345)); // anderswo ohne Mod gespielt
+		var look = t.records.readings.getLast();
+		assertEquals(7, look.missed());
+		assertEquals(now, look.at);
 	}
 
 	/** Kismet benutzt, dann Reset, dann gekauft: in jeder Session passen Protokoll und Profit zusammen. */

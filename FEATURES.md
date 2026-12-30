@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.5.0
+## Fertig in 0.5.1
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48:12 DT)`, Downtime auch vor dem ersten Run | `RunTracker`, `Stats` |
@@ -9,7 +9,7 @@
 | D4 | `S+ 86% (48/56)` | `Stats` |
 | D5 | `Profit 520M (119.1M/h)`: gekaufte Truhen − Kosten − Keys − Kismets, Archfiend Helmet | `ChestParser`, `ChestTracker`, `Valuer` |
 | D6 | `RTCA H 56 (1900)`: gespielte Klasse, ihre Runs, alle Runs bis Class Average 50, ohne Event und Tagesbonus | `RtcaCalc`, `XpRates`, `ClassBook` |
-| D7 | Event-Erkennung über Wahl, Chat-Ansage und Messung, Marken neben dem Titel (`XP +30%`, `Paul`). Tagesbonus (+40 % in den ersten fünf Runs) im RTCA-Hover | `Mayor`, `MayorService`, `XpNotice`, `XpRates` |
+| D7 | Event-Erkennung über Wahl, Chat-Ansage und Messung. Event und Tagesbonus (+40 % in den ersten fünf Runs) stehen im RTCA-Hover, neben dem Titel nur `Paul` | `Mayor`, `MayorService`, `XpNotice`, `XpRates` |
 | D8 | Hover im Inventar: Profit, Runs, RTCA; Knöpfe Stop, Reset, Total, Stats; Titel klappt zu | `Panel`, `InventoryPanel` |
 | D9 | Session/Gesamt, Speichern 5 s nach Run oder Truhe, sonst alle 60 s und beim Beenden | `DungeonProfit` |
 | D10 | Einstellungsseite, HUD-Editor | `gui/` |
@@ -18,7 +18,7 @@
 | D13 | **Statistik-Fenster** (Bilder des Nutzers vom 22.12.): Loot (alle Drops, jede Truhe mit Inhalt und Kosten im Hover), Runs (Zeiten-Diagramm, Splits mit Median und Bestzeit, jeder Run mit Klasse, Secrets, Crypts und Toden des Teams), Sessions (alle früheren, anklickbar), Drops (D16), Players (gemeinsame Runs, Durchschnitt, S+). Filter nach Floor und Zeitraum | `gui/StatsScreen`, `core/log/`, `core/run/Splits`, `config/SessionStore` |
 | D14 | Gewinn je Truhe neben dem Croesus- und Truhen-Menü, beste oben; im Menü verschiebbar | `ChestProfit`, `hud/ChestPanel`, `Spot` |
 | D15 | Healer-Alarm: `Name is low` bei rotem Leben, Amboss nur bei bereiter Ult | `HealerAlert`, `hud/AlertHud`, `mc/TabReader` |
-| D16 | **Drop-Wand** `/dgp drops`: je seltenem Drop ein Schild (Run-Nummer, Drop, gerollt ja/nein, Runs seither), daneben Anzahl, letzter und Schnitt je Drop. Run-Nummer aus dem `Catacombs Profile` bei Mort | `core/log/Wall`, `RngItem`, `core/chest/Croesus`, `core/run/FloorMenu`, `gui/Signs` |
+| D16 | **Drop-Wand** `/dgp drops`: je seltenem Drop ein Schild (Run-Nummer, Drop, gerollt ja/nein, vor wie vielen Runs), daneben Anzahl, letzter und Schnitt je Drop. Run-Nummer aus dem `Catacombs Profile` bei Mort | `core/log/Wall`, `RngItem`, `core/chest/Croesus`, `core/run/FloorMenu`, `gui/Signs` |
 | O1 | Ungeöffnete Runs im Profit-Hover, rot ab 50 von 60; ab 55 Marke neben dem Titel | Tab-Liste `Unclaimed chests: N`, `TabLines` |
 | O2 | Klassen-XP, PBs, Run-Nummern und XP-Messung je SkyBlock-Profil | `DungeonProfit.onProfile`, Ordner `profiles/<Name>` |
 | O3 | Muster überschreibbar: `config.json` → `patterns` | `Patterns` |
@@ -26,6 +26,16 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.5.0 → 0.5.1
+Rückmeldung des Nutzers vom 29.12.2026.
+- Behoben: Nach einem M7-Run fehlte das Panel mit `Show panel: After runs + hub`. Bei den Drachen ist die Sidebar voll, die Zeile `The Catacombs (M7)` fällt heraus, und die Mod hielt das für „nicht im Dungeon“. Jetzt gilt man bis zum Weltwechsel als im Dungeon (`core/run/Area`).
+- Geändert: Die Titelzeile zeigt kein `XP +30%` und keinen Floor mehr. Das Event steht weiter im RTCA-Hover.
+- Geändert: `N runs ago` zählt den Run des Drops mit, wie die Liste bei Croesus: der letzte Run ist `last run`, der davor `2 runs ago`. Bisher war es einer zu wenig.
+- Behoben: Zeigt Hypixel mehr Runs, als die Mod gezählt hat, rücken jetzt auch Schilder nach, die schon eine Nummer haben (`docs/DATENMODELL.md`). Der Chat nennt den Unterschied: `Run numbers read: M7 1,291 (+2).` `N runs ago` zählt solche Runs mit, Nummer und Abstand auf einem Schild passen immer zusammen.
+- Behoben: Steht ein Floor mit arabischer Zahl da (`Floor 7` statt `Floor VII`, so auf einem Bild des Nutzers), erkennt die Mod ihn jetzt auch bei Croesus und im `Catacombs Profile`.
+- Entfallen: Master Skull Tier 5 auf der Drop-Wand. Im Reiter Loot steht er weiter.
+- Geprüft: In 60.000 zufälligen Spielverläufen, die meisten mit Runs ohne Mod, stimmen Nummer und Abstand auf jedem Schild mit einer zweiten, unabhängigen Rechnung überein. Das Update mit Daten wie beim Nutzer (Drop in Run 1,287, zwei Runs danach) lief in 26.2 und 26.3: erst `1,287, 3 runs ago`, mit Hypixels 1,291 dann `1,289, 3 runs ago`.
 
 ### Änderungen 0.4.1 → 0.5.0
 Wunsch des Nutzers vom 26.12.2026: eine Wand wie seine frühere, mit einem Schild je Drop.

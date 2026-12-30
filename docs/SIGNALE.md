@@ -6,8 +6,8 @@ Alle Texte nach `Text.clean` (Farbcodes weg, Leerzeichen zusammengefasst, getrim
 | ID | Signal | Muster | Status |
 |---|---|---|---|
 | G1 | Run startet | `[NPC] Mort: Here, I found this map when I first entered the dungeon.` | ✅ SkyHanni, Odin, FishMod |
-| G2 | Floor (Sidebar) | `The Catacombs \((E|[FM][1-7])\)`, davor ein Gebietssymbol (`⏣` oder U+E067) | ✅ SkyHanni |
-| G3 | Endblock, Floor | `^(Master Mode )?(?:The )?Catacombs - (Entrance|Floor [IV]+)$` | ✅ SkyHanni, Odin |
+| G2 | Floor (Sidebar) | `The Catacombs \((E|[FM][1-7])\)`, davor ein Gebietssymbol (`⏣` oder U+E067). Fehlt bei den Drachen in M7 und danach, weil die Sidebar voll ist: Man gilt trotzdem bis zum Weltwechsel als im Dungeon (`core/run/Area`). Im Hub nennt die Warteschlange den Floor schon (`Queued: The Catacombs (M7)`), das zählt nicht | ✅ SkyHanni; Drachen: andere Mods, passt zum Bericht des Nutzers vom 29.12.2026 |
+| G3 | Endblock, Floor | `^(Master Mode )?(?:The )?Catacombs - (Entrance|Floor (?:[IV]+|[1-7]))$` | ✅ SkyHanni, Odin; mit arabischer Zahl nur zur Sicherheit (G24) |
 | G4 | Score + Rang | `^Team Score: (\d+) \((.{1,2})\)( \(NEW RECORD!\))?$`, Rang `S+`, `S`, `A` … | ✅ Odin |
 | G5 | Boss besiegt + offizielle Zeit | `^☠ Defeated (.+) in 0?([\dhms ]+?)\s*(\(NEW RECORD!\))?$`; auf F7 steht `(NEW RECORD!)` allein in der Zeile darunter | ✅ Odin, Skyblocker; eigene Zeile: Chat-Log vom November 2024 |
 | G6 | XP | `^\+([\d,.]+) (Catacombs|Archer|Berserk|Healer|Mage|Tank) Experience( \(Team Bonus\))?$` | ✅ Zeilen vom Oktober 2026 (`+42,783.3 Berserk Experience (Team Bonus)`). In den ersten fünf geschafften Runs des Tages stecken 40 % mehr drin, im Endblock steht keine eigene Zeile dafür (`docs/EVENTS.md`) |
@@ -48,8 +48,8 @@ Team Score: 301 (S+)
 | G21 | Kismet benutzt | `You used a Kismet Feather!` | ✅ aktuelle Mods; zählt zusammen mit G16 nur einmal je Run |
 | G22 | Key benutzt | `You used a Dungeon Chest Key to open another chest!` | ✅ aktuelle Mods; bucht den Key nur, wenn das Menü ihn nicht nannte |
 | G23 | Kauf abgelehnt | `You cannot afford this!`, `You need a Dungeon Chest Key to open another chest!` | ✅; bucht nichts |
-| G24 | Eintrag in der Croesus-Übersicht | Name `The Catacombs` / `Master Mode The Catacombs`, Lore `Floor VII`, `Completed: 12 mins ago` (auch `20 hours ago`, `2 days ago`), `Chests expire in 2d 23h!`, `No chests opened yet!` / `Opened Chest: Diamond` / `No more chests to open!`; neueste zuerst, 28 je Seite | ✅ SkyBlockZH-Mitschnitt; ob auf- oder abgerundet wird ❓ |
-| G25 | **Geschaffte Runs je Floor** | Mort (`Catacombs Gate`) → Menü `Catacombs Profile`, Items `The Catacombs - Floor VII` / `Master Mode The Catacombs - Floor VII`, Lore `Necron Kills: 1,234 (Top 0.5%)`, auch ohne Rang. Noch nicht geladen: `Loading stats...`, nie gespielt: `Play this floor once to unlock stats` | ✅ SkyBlockZH-Mitschnitt; dass „Kills“ die geschafften Runs sind ❓ |
+| G24 | Eintrag in der Croesus-Übersicht | Name `The Catacombs` / `Master Mode The Catacombs`, Lore `Floor VII` oder `Floor 7`, `Players:` mit Zeilen wie `Anna: Archer (45)`, `Completed: 12 mins ago` (auch `20 hours ago`, `2 days ago`), `Chests expire in 2d 23h!`, `No chests opened yet!` / `Opened Chest: Diamond` / `No more chests to open!`; neueste zuerst, 28 je Seite | ✅ SkyBlockZH-Mitschnitt, Bild des Nutzers vom 29.12.2026 (dort `Floor 7`; ob das Hypixel oder eine andere Mod schreibt ❓); ob auf- oder abgerundet wird ❓ |
+| G25 | **Geschaffte Runs je Floor** | Mort (`Catacombs Gate`) → Menü `Catacombs Profile`, Items `The Catacombs - Floor VII` / `Master Mode The Catacombs - Floor VII` (oder `7`), Lore `Necron Kills: 1,234 (Top 0.5%)`, auch ohne Rang. Noch nicht geladen: `Loading stats...`, nie gespielt: `Play this floor once to unlock stats` | ✅ SkyBlockZH-Mitschnitt; dass „Kills“ die geschafften Runs sind ❓ |
 
 Echter Block (F5, 12.10.2026):
 ```
@@ -118,7 +118,7 @@ Meldung bei jeder neuen roten Zahl, 1 s lang, wie bei SkyHanni; der Amboss schl�
 ## Dump-Plan für den Nutzer
 Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `/dgp dump` tippen.
 1. SkyBlock-Menü → Skills → **Dungeoneering** öffnen, 2 s offen lassen. Dann steht bei RTCA eine Zahl statt `open Dungeoneering`.
-   Danach bei **Mort** das `Catacombs Profile` öffnen. Im Chat steht dann `Run numbers read: M7 1,337, …`.
+   Danach bei **Mort** das `Catacombs Profile` öffnen. Im Chat steht dann `Run numbers read: M7 1,337, …`. Fehlten der Mod Runs, steht dahinter, wie viele: `M7 1,291 (+2)`.
 2. **Zwei Runs** spielen. Nach dem ersten auf `EXTRA STATS` klicken.
 3. Bei **Croesus** Übersicht, Run-Menü und Truhe öffnen, eine Truhe **kaufen**.
 4. Wenn ohnehin geplant: eine mit Kismet, eine mit Chest Key.

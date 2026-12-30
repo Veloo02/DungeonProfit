@@ -13,6 +13,7 @@ cmd "/gamemode creative"; cmd "/tabline Profile: Mango" 3
 # ohne Zahl von Hypixel: Nummern ab dem ersten Run mit Mod, oben ein Hinweis, wo es sie gibt
 cmd "/dgp drops" 2; m 640 710; s ohne-zahl; m 1080 176; s hinweis; esc
 open profile; s profil; esc; s gemeldet
+sleep 15 # die längste Pause: hierhin gehören die Runs, die unten fehlen
 run; run; sleep 8
 # zweiter Eintrag = vorletzter Run. Doppelklick: beim zweiten Mal hängt der Kopf schon am Mauszeiger, der erste Klick muss weiter gelten
 open overview; c 568 226; s croesus; c 568 226; esc
@@ -21,6 +22,11 @@ python3 -I -c "
 import json;s=json.load(open('run/config/dungeonprofit/session.json'));r=[x for x in s['runLog'] if x['ok']];c=s['chestLog'][-1]
 print('Nummern:',[x.get('no',0) for x in r][-3:],'| Truhe gehört zum vorletzten Run:',c['run']==r[-2]['at'])"
 cmd "/dgp drops" 2; m 640 710; s wand; m 500 250; s schild; m 200 270; xdotool click 1; m 640 710; s nur-implosion; m 200 270; xdotool click 1; esc
+# Hypixel zählt zwei Runs mehr, als die Mod gesehen hat: das neueste Schild rückt von 1,338 auf 1,340
+open profile2; esc; s nachgelesen; sleep 6; cmd "/dgp drops" 2; m 640 710; s nachgerueckt; esc
+python3 -I -c "
+import json;r=json.load(open('run/config/dungeonprofit/profiles/Mango/records.json'))
+print('Blicke auf Hypixels Zahl:',[(x['total'],x['total']-x['counted']) for x in r['readings'] if x['floor']=='M7'],'| M7 jetzt',r['completions']['M7'])"
 cmd "/dgp runs M7 1234" 1; cmd "/dgp runs X9 5" 1; s befehl; cmd "/dgp drops" 2; m 640 710; s neue-zahl; esc
 # zweites Profil mit eigener Zählung: sein Run bekommt die 50, die Nummern des ersten Profils bleiben
 cmd "/tabline Profile: Zucchini" 4; cmd "/dgp runs M7 49" 1; run; sleep 8; cmd "/dgp drops" 2; m 640 710; s profil2; esc; cmd "/tabline Profile: Mango" 4

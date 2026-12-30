@@ -31,7 +31,7 @@ Andere Rechner schätzen die Boni. **Der Endblock nennt die echten Zahlen**, als
 
 **Obergrenze ohne Event (F7 und M1–M7):** Ohne Perk sind es höchstens ×1,30. Gibt ein Run mehr als ×1,36, umgerechnet auf Score 300 und ohne Tagesbonus, läuft ein Event, auch wenn es der erste gemessene Run ist. Fehlt ein Vergleichswert, wird sein Faktor geschätzt: gemessen ÷ 1,28, gerundet auf 10 %. Die Zahl trägt ein `~`, bis ein Run ohne Event oder in einem angesagten Event da ist.
 
-Beispiel (Nutzer, Dezember 2026, Holidays +30 %): normal 399.550 XP, mit Event 519.415, in den ersten fünf Runs des Tages 727.181, also +82 %. Bis 0.3.7 galt das Mittel aus zehn solchen Runs (rund 620.000) als normal, daher `RTCA 1251`. 0.4.0 hielt den Tagesbonus für einen Teil des Events und zeigte `XP +82%`. Seit 0.4.1 steht dort `XP +30%`.
+Beispiel (Nutzer, Dezember 2026, Holidays +30 %): normal 399.550 XP, mit Event 519.415, in den ersten fünf Runs des Tages 727.181, also +82 %. Bis 0.3.7 galt das Mittel aus zehn solchen Runs (rund 620.000) als normal, daher `RTCA 1251`. 0.4.0 hielt den Tagesbonus für einen Teil des Events und zeigte `XP +82%`. Seit 0.4.1 sind es `+30%`, seit 0.5.1 nur noch im Hover der RTCA-Zeile.
 
 ### Warum NoammAddons weniger Runs zeigt
 NoammAddons bekommt die Zahl von einem eigenen Server, dessen Code nicht offen ist. Zurückgerechnet passt sie genau zu festen 420.000 XP pro eigenem M7-Run und 105.000 Team Bonus: alle Boni und Perks voll, Score 300. Beim Nutzer sind es 399.550 und 99.888, sein Berserk-Perk steht auf 0 % (beides aus seinen Bildern gerechnet). Derselbe Stand ergibt dort 1842 Runs und hier 1937. Die Zahl mit vollen Boni steht zum Vergleich im Hover: `With maxed boosts (420k)  1842 runs`.

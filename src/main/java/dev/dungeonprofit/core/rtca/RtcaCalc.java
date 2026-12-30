@@ -1,19 +1,35 @@
 package dev.dungeonprofit.core.rtca;
 
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Map;
 
 /**
  * Runs bis Class Average 50 (docs/RTCA.md): kleinstes N, bei dem jede Klasse mit x[c] eigenen Runs und N − x[c] Team-Bonus-Runs
  * auf Level 50 kommt und Σ x[c] ≤ N gilt. Exakt per Binärsuche. Annahme: Party mit allen fünf Klassen.
+ * <p>Gerechnet wird ganzzahlig in Hundertsteln XP: Hypixel nennt eine Nachkommastelle, das Mittel aus zehn Runs hat höchstens zwei.
  */
 public final class RtcaCalc {
 	/** @param runs insgesamt nötige Runs (0 = fertig), @param plays davon je Klasse selbst gespielt, zusammen {@code runs} */
 	public record Result(long runs, Map<DungeonClass, Long> plays) {
+		/** Klasse mit den meisten eigenen Runs */
+		public DungeonClass most() {
+			return Collections.max(plays.entrySet(), Map.Entry.comparingByValue()).getKey();
+		}
 	}
 
 	/** XP pro Run: selbst gespielt / als Team Bonus. */
 	public record Rate(double main, double off) {
+	}
+
+	/** Eine Klasse in Hundertsteln XP. @param left fehlt bis 50, @param off kommt mit jedem Run, @param more obendrauf, wenn man sie selbst spielt */
+	private record Need(long left, long off, long more) {
+		/** So oft muss man sie bei n Runs insgesamt selbst spielen. */
+		long own(long n) {
+			long miss = off > 0 && n > left / off ? 0 : left - n * off;
+			return miss <= 0 ? 0 : (miss - 1) / more + 1; // aufgerundet
+		}
 	}
 
 	private RtcaCalc() {
@@ -26,57 +42,44 @@ public final class RtcaCalc {
 		return out;
 	}
 
+	private static long hundredths(double xp) {
+		return Math.round(xp * 100);
+	}
+
 	/** @return null, wenn eine Klasse ohne XP-Stand oder brauchbare Rate ist */
 	public static Result calc(Map<DungeonClass, Double> xp, Map<DungeonClass, Rate> rates) {
-		Map<DungeonClass, Double> need = new EnumMap<>(DungeonClass.class);
-		boolean done = true;
+		Map<DungeonClass, Need> need = new EnumMap<>(DungeonClass.class);
 		for (DungeonClass c : DungeonClass.values()) {
 			Double have = xp.get(c);
 			if (have == null) return null;
-			double n = Math.max(0, ClassXp.LEVEL_50 - have);
-			need.put(c, n);
-			if (n <= 0) continue;
-			done = false;
-			Rate r = rates.get(c);
-			if (r == null || !(r.main() > r.off()) || r.off() < 0) return null;
-		}
-		if (done) {
-			Map<DungeonClass, Long> zero = new EnumMap<>(DungeonClass.class);
-			for (DungeonClass c : DungeonClass.values()) zero.put(c, 0L);
-			return new Result(0, zero);
-		}
-		long lo = 0, hi = 1;
-		while (total(plays(hi, need, rates)) > hi) hi *= 2;
-		while (lo < hi) {
-			long mid = (lo + hi) >>> 1;
-			if (total(plays(mid, need, rates)) <= mid) hi = mid;
-			else lo = mid + 1;
-		}
-		Map<DungeonClass, Long> plays = plays(lo, need, rates);
-		// durch das Aufrunden bleiben ein paar Runs übrig: die spielt man mit der Klasse, die am meisten braucht
-		DungeonClass most = java.util.Collections.max(plays.entrySet(), Map.Entry.comparingByValue()).getKey();
-		plays.merge(most, lo - total(plays), Long::sum);
-		return new Result(lo, plays);
-	}
-
-	private static Map<DungeonClass, Long> plays(long n, Map<DungeonClass, Double> need, Map<DungeonClass, Rate> rates) {
-		Map<DungeonClass, Long> out = new EnumMap<>(DungeonClass.class);
-		for (DungeonClass c : DungeonClass.values()) {
-			double left = need.get(c);
+			long left = hundredths(ClassXp.LEVEL_50 - Math.max(0, have));
 			if (left <= 0) {
-				out.put(c, 0L);
+				need.put(c, new Need(0, 0, 1));
 				continue;
 			}
 			Rate r = rates.get(c);
-			double miss = left - n * r.off();
-			out.put(c, miss <= 0 ? 0L : (long) Math.ceil(miss / (r.main() - r.off()) - 1e-9));
+			long main = r == null ? 0 : hundredths(r.main()), off = r == null ? 0 : hundredths(r.off());
+			if (off < 0 || main <= off) return null;
+			need.put(c, new Need(left, off, main - off));
 		}
-		return out;
+		long lo = 0, hi = 1;
+		while (total(need, hi) > hi) hi *= 2;
+		while (lo < hi) {
+			long mid = (lo + hi) >>> 1;
+			if (total(need, mid) <= mid) hi = mid;
+			else lo = mid + 1;
+		}
+		Map<DungeonClass, Long> plays = new EnumMap<>(DungeonClass.class);
+		for (var e : need.entrySet()) plays.put(e.getKey(), e.getValue().own(lo));
+		// durch das Aufrunden bleiben ein paar Runs übrig: die spielt man mit der Klasse, die am meisten braucht
+		DungeonClass most = Collections.max(plays.keySet(), Comparator.comparing(plays::get).thenComparing(c -> need.get(c).left()));
+		plays.merge(most, lo - total(need, lo), Long::sum);
+		return new Result(lo, plays);
 	}
 
-	private static long total(Map<DungeonClass, Long> plays) {
+	private static long total(Map<DungeonClass, Need> need, long n) {
 		long s = 0;
-		for (long v : plays.values()) s += v;
+		for (Need c : need.values()) s += c.own(n);
 		return s;
 	}
 }

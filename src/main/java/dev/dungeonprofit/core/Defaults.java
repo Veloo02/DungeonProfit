@@ -21,14 +21,21 @@ public final class Defaults {
 				if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) continue;
 				f.setAccessible(true);
 				if (f.get(o) == null) f.set(o, f.get(fresh));
-				Collection<?> inner = f.get(o) instanceof Collection<?> c ? c : f.get(o) instanceof Map<?, ?> m ? m.values() : null;
-				if (inner == null) continue;
-				inner.removeIf(Objects::isNull);
-				for (Object e : inner) if (e.getClass().getName().startsWith("dev.dungeonprofit") && !e.getClass().isEnum()) fill(e);
+				elements(f.get(o));
 			}
 		} catch (ReflectiveOperationException e) {
 			// Klasse ohne leeren Konstruktor: so lassen
 		}
 		return o;
+	}
+
+	/** Inhalt von Listen und Maps, auch wenn sie ineinander stecken. */
+	private static void elements(Object o) {
+		Collection<?> inner = o instanceof Collection<?> c ? c : o instanceof Map<?, ?> m ? m.values() : null;
+		if (inner == null) return;
+		inner.removeIf(Objects::isNull);
+		for (Object e : inner)
+			if (e.getClass().getName().startsWith("dev.dungeonprofit") && !e.getClass().isEnum()) fill(e);
+			else elements(e);
 	}
 }

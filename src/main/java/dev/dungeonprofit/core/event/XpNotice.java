@@ -7,13 +7,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * XP-Bonus, den Hypixel im Chat ansagt: „HOLIDAYS! Temporarily earn 30% more skill AND dungeon experience!“ (docs/EVENTS.md).
- * Die Zeile kommt nur beim Betreten von SkyBlock, zusammen mit der Begrüßung. Begrüßung ohne sie = kein Bonus.
+ * XP-Bonus, den Hypixel im Chat ansagt: „HOLIDAYS! Temporarily earn 30% more skill AND dungeon experience!“ oder „7TH
+ * ANNIVERSARY! Earn +20% Dungeons and Skill EXP and +10✯ Magic Find!“ (docs/EVENTS.md). Die Zeile kommt nur beim Betreten von
+ * SkyBlock, zusammen mit der Begrüßung. Begrüßung ohne sie = kein Bonus.
  */
 public final class XpNotice {
-	/** Ohne Doppelpunkt davor: Chat von Spielern hat immer einen. */
-	private static final Pattern BONUS = Patterns.of("event.bonus", "(?i)^(?:([^:!]{1,40})! )?[^:]*\\bearn \\+?(\\d{1,3})% more [^:]*\\bdungeon (?:experience|xp)\\b[^:]*$");
-	private static final Pattern JOIN = Patterns.of("event.join", "^Welcome to Hypixel SkyBlock!$");
+	/** Ohne Doppelpunkt: Chat von Spielern hat immer einen. Der Name steht direkt vor dem Satz mit „earn“, die Zahl ist die letzte vor „dungeon“. */
+	private static final Pattern BONUS = Patterns.of("event.bonus",
+			"(?i)^(?:[^:]*?! )??(?:([^:!]{1,40})! )?[^:!]*\\bearn [^:!]*?(?<![\\d.,])(\\d{1,3})% [^:!%]*\\bdungeons?\\b[^:!%]*\\b(?:experience|exp|xp)\\b[^:]*$");
+	private static final Pattern JOIN = Patterns.of("event.join", "(?i)^Welcome to Hypixel SkyBlock!$");
 	private static final long SAME_JOIN_MS = 10_000;
 
 	private String name = "";

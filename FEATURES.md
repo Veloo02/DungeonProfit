@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.6.1
+## Fertig in 0.6.2
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48:12 DT)`, Downtime auch vor dem ersten Run | `RunTracker`, `Stats` |
@@ -8,7 +8,7 @@
 | D3 | `Runs 56 (12.8/h)` | `Stats` |
 | D4 | `S+ 86% (48/56)` | `Stats` |
 | D5 | `Profit 520M (119.1M/h)`: gekaufte Truhen − Kosten − Keys − Kismets, Archfiend Helmet | `ChestParser`, `ChestTracker`, `Valuer` |
-| D6 | `RTCA H 56 (1900)`: gespielte Klasse, ihre Runs, alle Runs bis Class Average 50, ohne Event und Tagesbonus | `RtcaCalc`, `XpRates`, `ClassBook` |
+| D6 | `RTCA H 56 (1900)`: gespielte Klasse, ihre Runs, alle Runs bis Class Average 50, ohne Event und Tagesbonus. Ist sie fertig, steht dahinter die Klasse, zu der man wechseln sollte: `H done → M 670 (1813)` | `RtcaCalc`, `XpRates`, `ClassBook` |
 | D7 | Event-Erkennung über Wahl, Chat-Ansage und Messung. Event und Tagesbonus (+40 % in den ersten fünf Runs) stehen im RTCA-Hover, neben dem Titel nur `Paul` | `Mayor`, `MayorService`, `XpNotice`, `XpRates` |
 | D8 | Hover im Inventar: Profit, Runs, RTCA; Knöpfe Stop, Reset, Total, Stats; Titel klappt zu | `Panel`, `InventoryPanel` |
 | D9 | Session/Gesamt, Speichern 5 s nach Run oder Truhe, sonst alle 60 s und beim Beenden | `DungeonProfit` |
@@ -26,6 +26,21 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.6.1 → 0.6.2
+Der Nutzer hat am 30.12.2026 aufgeschrieben, wie RTCA rechnen soll, dazu ein Endblock von Hypixel (M7 in den Holidays).
+- Behoben: RTCA zeigte zu viele Runs, wenn während eines Events gemessen wurde, in den Holidays rund 7 %. Hypixel zählt ein Event zu den eigenen Boni dazu, die Mod rechnete es als „mal 1,3“ heraus. Für denselben Stand sind es jetzt 1813 statt 1937, NoammAddons zeigt 1842. Nachweis und Rechnung: `docs/RTCA.md`. Die gespeicherten Messwerte bleiben und werden neu gelesen.
+- Behoben: Der erste normale Run nach einem Event konnte als neues Event mit +10 % gelten.
+- Geändert: XP pro Run wird für jede Klasse einzeln gemessen, auch aus dem Team Bonus. Ein Run mit voller Party genügt, bisher musste man jede Klasse einmal selbst spielen.
+- Geändert: Neue Perks und Ausrüstung zählen auch in einem angesagten Event sofort, bisher erst danach.
+- Behoben: Kam durch neue Ausrüstung viel auf einmal dazu (ab 8 % für alle Klassen), konnte die Mod das für immer für ein Event halten, wenn man auch andere Floors spielte.
+- Neu: Braucht die gespielte Klasse keine eigenen Runs mehr, nennt die Zeile die mit den meisten: `H done → M 670 (1813)`, im Hover `Switch to  Mage`.
+- Geändert: Statt `~` vor der Zahl steht `est.` dahinter, solange etwas geschätzt ist. Der Hover sagt, was fehlt.
+- Neu: Der Hover zeigt den gemessenen Anteil des Team Bonus: `XP per run (M7)  427k, others 106.8k (25%)`.
+- Neu: Die Ansage zum SkyBlock Anniversary (+20 %) wird erkannt.
+- Geändert: gerechnet wird mit ganzen Zahlen.
+- Neu im Dump: die Zeilen des Panels mit Hover. `tools/dump_check.py` listet dazu die Klassen-XP je Run und meldet, wenn der Team Bonus kein Viertel ist.
+- Geprüft: Alle Testfälle aus der Datei des Nutzers stimmen, dazu 300.000 zufällige gegen seine Formel. Sein Endblock läuft als Test und im echten Client mit. In rund 74.000 nachgestellten Runs liegt die gemessene XP-Zahl jeder Klasse nie mehr als 0,3 % neben dem wahren Wert.
 
 ### Änderungen 0.6.0 → 0.6.1
 Rückmeldung des Nutzers vom 30.12.2026: Die Wand soll nicht schätzen, und falls doch, soll es nicht dastehen.

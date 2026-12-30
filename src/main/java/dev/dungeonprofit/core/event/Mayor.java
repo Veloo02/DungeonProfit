@@ -20,7 +20,7 @@ public record Mayor(String name, List<Perk> perks) {
 	private static final Pattern PERCENT = Pattern.compile("(\\d+)%");
 	public static final Mayor NONE = new Mayor("", List.of());
 
-	/** Faktor auf Klassen-XP, 1 = kein Bonus. */
+	/** Bonus auf Klassen-XP als 1 + Anteil am Tabellenwert, 1 = keiner. */
 	public double classXpFactor() {
 		double best = 1;
 		for (Perk p : perks) {

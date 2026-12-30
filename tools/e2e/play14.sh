@@ -1,5 +1,5 @@
 #!/bin/bash
-# play14.sh <version>: Downtime vor dem ersten Run, „Show panel“ im laufenden Run, XP-Event aus dem Chat. Nach play.sh im selben Client
+# play14.sh <version>: Downtime vor dem ersten Run, „Show panel“ im laufenden Run, XP-Events aus dem Chat, fertige Klasse gespielt. Nach play.sh im selben Client
 REPO=$(cd "$(dirname "$0")/../.." && pwd); cd "$REPO"
 V=$1; export DISPLAY=:7; O=/tmp/e-$V; mkdir -p $O
 cmd(){ xdotool key t; sleep .9; xdotool type --delay 25 "$1"; sleep .3; xdotool key Return; sleep ${2:-1}; }
@@ -15,4 +15,7 @@ cmd "/function t:side"; cmd "/function t:start" 3; s run-aus; cmd "/dgp" 1.5; c 
 cmd "/dgp" 1.5; c 462 322; c 462 322; xdotool key Escape; sleep 1
 # Event: Marke neben dem Titel, RTCA ohne, Hover mit Event
 cmd "/function t:event"; cmd "/function t:end_event" 4; dt "Event:"; cmd "/gamemode survival"; xdotool key e; sleep 1.5; xdotool mousemove 60 257; sleep 1; s event; xdotool key Escape; sleep 1
-xdotool key e; sleep 1.5; xdotool mousemove 60 157; sleep 1; s zeit; xdotool key Escape; sleep 1; cmd "/gamemode creative"
+xdotool key e; sleep 1.5; xdotool mousemove 60 157; sleep 1; s zeit; xdotool key Escape; sleep 1
+# nächstes Betreten mit anderer Ansage: gilt sofort. Mage ist schon 50: Die Zeile nennt die Klasse, zu der man wechseln sollte
+cmd "/function t:anniversary"; cmd "/function t:pick_mage" 2; xdotool key e; sleep 1.5; xdotool mousemove 60 257; sleep 1; s wechsel; xdotool key Escape; sleep 1; dt "Anniversary:"
+python3 tools/dump_check.py "$(ls -t run/config/dungeonprofit/dumps/* | head -1)" | sed -n '/## Panel/,/^$/p' | grep -E "RTCA|Switch|XP per run|est\.|With|Mage"; cmd "/function t:pick_healer"; cmd "/gamemode creative"

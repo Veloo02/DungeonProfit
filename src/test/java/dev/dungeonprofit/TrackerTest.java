@@ -40,16 +40,16 @@ class TrackerTest {
 	}
 
 	/**
-	 * M7-Run mit den Werten des Nutzers (Bilder vom 25.12.2026): 31 % Boni, Score 305, kein Essence-Perk, also 399.55k ohne Bonus.
-	 * @param bonus Event × Tagesbonus
+	 * M7-Run mit den Werten des Nutzers (Endblock vom 30.12.2026): alle Boni voll, also 40 %, hier mit Score 305. Normal sind das 427k.
+	 * @param event Anteil am Tabellenwert, @param daily Tagesbonus, 1 oder 1,4
 	 */
-	void userRun(DungeonClass played, double bonus, int seconds) {
+	void userRun(DungeonClass played, double event, double daily, int seconds) {
 		t.runs.onFloor("M7");
 		chat(RunLines.START);
 		for (int i = 0; i < seconds; i++) t.tick(now += 1000);
 		chat("Team Score: 305 (S+)");
 		chat(String.format(java.util.Locale.ROOT, "☠ Defeated Maxor, Storm, Goldor, Necron, and Wither King in %02dm %02ds", seconds / 60, seconds % 60));
-		double xp = 300_000 * 1.31 * 305 / 300 * bonus;
+		double xp = 305_000 * (1.4 + event) * daily;
 		for (DungeonClass c : DungeonClass.values())
 			chat(String.format(java.util.Locale.ROOT, "+%,.1f %s Experience%s", c == played ? xp : xp / 4, c.label, c == played ? "" : " (Team Bonus)"));
 		for (int i = 0; i < 50; i++) t.tick(now += 1000);
@@ -124,9 +124,9 @@ class TrackerTest {
 		assertEquals("AVG – PB –", row("runtime"));
 		assertNull(hover("runtime", "All-time PB (null)"));
 		t.records.set("M7", 221_000);
-		userRun(DungeonClass.BERSERK, 1, 280);
-		userRun(DungeonClass.BERSERK, 1, 261);
-		userRun(DungeonClass.BERSERK, 1, 290);
+		userRun(DungeonClass.BERSERK, 0, 1, 280);
+		userRun(DungeonClass.BERSERK, 0, 1, 261);
+		userRun(DungeonClass.BERSERK, 0, 1, 290);
 		assertEquals("AVG 4:37 PB 4:21", row("runtime"));
 		assertEquals("3:41", hover("runtime", "All-time PB (M7)"));
 		t.resetSession();
@@ -143,7 +143,7 @@ class TrackerTest {
 		assertEquals("H 327", row("rtca"));
 		assertEquals("+50%", bonus());
 		assertEquals("", badge());
-		assertEquals("218 runs", hover("rtca", "With Derpy +50%, 1h left"));
+		assertEquals("228 runs", hover("rtca", "With Derpy +50%, 1h left"));
 		now += 3_600_001;
 		assertEquals("H 327", row("rtca"));
 		assertEquals("", bonus());
@@ -153,15 +153,16 @@ class TrackerTest {
 	void unknownEventIsShown() {
 		levels(45);
 		for (int i = 0; i < 6; i++) run(350_000);
-		run(525_000);
-		run(525_000);
-		assertEquals("+50%", bonus());
-		assertNotNull(hover("rtca", "With XP event +50%"));
+		run(441_500); // +30 % vom Tabellenwert bei Score 305
+		run(441_500);
+		assertEquals("+30%", bonus());
+		assertNotNull(hover("rtca", "With XP event +30%"));
 		run(350_000);
 		assertEquals("", bonus());
 	}
 
-	static final String HOLIDAYS = "HOLIDAYS! Temporarily earn 30% more skill AND dungeon experience!", WELCOME = "Welcome to Hypixel SkyBlock!";
+	static final String HOLIDAYS = "HOLIDAYS! Temporarily earn 30% more skill AND dungeon experience!", WELCOME = "Welcome to Hypixel SkyBlock!",
+			MAXED = "With maxed boosts, score 300 (420k)";
 
 	/** Fehlende XP so, dass NoammAddons mit seinen festen 420k pro Run (Team Bonus 105k) genau diese Zahlen zeigt. */
 	void userLevels(int all, int archer, int berserk, int healer, int mage) {
@@ -173,8 +174,9 @@ class TrackerTest {
 	}
 
 	/**
-	 * Gemeldet am 25.12.2026: „XP +82%“ und RTCA B ~683 (1934) statt 1842 (NoammAddons). Die 82 % waren 30 % Holidays × 40 %
-	 * Tagesbonus, ein Event ist nur das erste. Die Zahl stimmt: der Nutzer bekommt keine 420k pro Run, das steht jetzt im Hover.
+	 * Gemeldet am 25.12.2026: „XP +82%“ und RTCA B ~683 (1934) statt 1842 (NoammAddons). Die 82 % waren 30 % Holidays und 40 %
+	 * Tagesbonus, ein Event ist nur das erste. Und die Holidays zählen zu den Boni dazu, statt alles zu vervielfachen: Der Normalwert
+	 * war deshalb bis 0.6.1 zu klein und die Zahl zu groß (1937). Die von NoammAddons steht im Hover, dort zählt jeder Run als Score 300.
 	 */
 	@Test
 	void userCaseDailyBonusDuringHolidays() {
@@ -182,28 +184,41 @@ class TrackerTest {
 		chat(WELCOME);
 		chat(HOLIDAYS);
 		for (int i = 1; i <= 7; i++) {
-			userRun(DungeonClass.BERSERK, i <= 5 ? 1.82 : 1.3, 277);
+			userRun(DungeonClass.BERSERK, 0.3, i <= 5 ? 1.4 : 1, 277);
 			userLevels(1842, 506, 656, 0, 680);
 			assertEquals("+30%", bonus(), "Run " + i);
-			assertEquals("B ~690 (1937)", row("rtca"), "Run " + i);
-			assertEquals("Archer, Mage", hover("rtca", "Not measured yet"));
-			assertTrue(hover("rtca", "XP per run (M7)").matches("399\\.[56]k, others 99\\.89k"), "Run " + i); // 399 550
+			assertEquals("B 645 (1813)", row("rtca"), "Run " + i); // ein Endblock misst alle Klassen
+			assertEquals("427k, others 106.8k (25%)", hover("rtca", "XP per run (M7)"), "Run " + i);
 			assertEquals(i < 4 ? 5 - i + " runs left" : i == 4 ? "1 run left" : "used up today", hover("rtca", "Daily bonus +40%"));
 		}
-		assertEquals("1842 runs", hover("rtca", "With maxed boosts (420k)"));
-		assertEquals("1490 runs", hover("rtca", "With Holidays +30%"));
-		// ohne „~“ erst, wenn jede Klasse unter 50 einmal selbst gespielt ist: vorher fehlt ihr Essence-Perk
-		userRun(DungeonClass.ARCHER, 1.3, 277);
-		assertEquals("Mage", hover("rtca", "Not measured yet"));
-		userRun(DungeonClass.MAGE, 1.3, 277);
-		userLevels(1842, 506, 656, 0, 680);
-		assertNull(hover("rtca", "Not measured yet"));
-		assertEquals("M 715 (1937)", row("rtca"));
+		assertEquals("1842 runs", hover("rtca", MAXED));
+		assertEquals("1493 runs", hover("rtca", "With Holidays +30%"));
 		now += 86_400_000; // neuer Tag
 		assertEquals("5 runs left", hover("rtca", "Daily bonus +40%"));
 	}
 
-	/** Der Essence-Perk zählt nur für seine Klasse. Wer schon mehr als 420k bekommt, braucht die Zeile „With maxed boosts“ nicht. */
+	/**
+	 * Echter Endblock des Nutzers vom 30.12.2026 aus den Holidays. 513,400 ist genau 302 × 1700, also Score 302 und
+	 * 1 + 40 % Boni + 30 % Event; mit „mal 1,3“ geht keine Kombination der Boni auf. Der Score stand nicht dabei.
+	 */
+	@Test
+	void realBlockOfTheUser() {
+		chat(WELCOME);
+		chat(HOLIDAYS);
+		t.runs.onFloor("M7");
+		chat(RunLines.START);
+		for (int i = 0; i < 280; i++) t.tick(now += 1000);
+		for (String l : List.of("Team Score: 302 (S+)", "☠ Defeated Maxor, Storm, Goldor, Necron, and Wither King in 04m 40s", "> EXTRA STATS <")) chat(l);
+		RealLinesTest.USER_XP.forEach(this::chat);
+		for (int i = 0; i < 50; i++) t.tick(now += 1000);
+		userLevels(1842, 506, 656, 0, 680);
+		assertEquals("+30%", bonus());
+		assertEquals("422.8k, others 105.7k (25%)", hover("rtca", "XP per run (M7)"));
+		assertEquals("B 652 (1831)", row("rtca"));
+		assertEquals("1842 runs", hover("rtca", MAXED));
+	}
+
+	/** Jede Klasse hat ihren eigenen Essence-Perk. Die Zahl mit festen 420k steht immer da, wenn sie abweicht: So rechnet NoammAddons. */
 	@Test
 	void hoverShowsOwnXp() {
 		levels(49);
@@ -211,17 +226,22 @@ class TrackerTest {
 		t.rates.addRun(RtcaTest.block("M7", DungeonClass.MAGE, 418_000, 95_000), 1, 1);
 		t.rtcaFloor = "M7";
 		t.classes.played = DungeonClass.HEALER;
-		assertEquals("380k, others 95k", hover("rtca", "XP per run (M7)"));
+		assertEquals("380k, others 95k (25%)", hover("rtca", "XP per run (M7)"));
 		t.classes.played = DungeonClass.MAGE;
-		assertEquals("418k, others 95k", hover("rtca", "XP per run (M7)"));
-		assertNotNull(hover("rtca", "With maxed boosts (420k)"));
+		assertEquals("418k, others 95k (22.7%)", hover("rtca", "XP per run (M7)"));
+		assertEquals("277 runs", hover("rtca", MAXED));
 		t = new Tracker(null, null, null, null, null, new Valuer(k -> Quote.NONE));
 		levels(49);
-		t.rates.addRun(RtcaTest.m7(317, 0.3, 0.1, 1.4), 1, 0); // alles voll, dazu Score 317
+		t.rates.addRun(RtcaTest.m7(317, 0.3, 0.1, 0, 1.4), 1, 0); // alles voll, dazu Score 317
 		t.rtcaFloor = "M7";
 		t.classes.played = DungeonClass.HEALER;
-		assertEquals("443.8k, others 103k", hover("rtca", "XP per run (M7)"));
-		assertNull(hover("rtca", "With maxed boosts (420k)"));
+		assertEquals("443.8k, others 103k (23.2%)", hover("rtca", "XP per run (M7)"));
+		assertEquals("H 262", row("rtca"));
+		assertEquals("277 runs", hover("rtca", MAXED));
+		t.rates = new XpRates();
+		RtcaTest.run(t.rates, 420_000, 1, 0);
+		assertEquals("H 277", row("rtca"));
+		assertNull(hover("rtca", MAXED));
 	}
 
 	/** Ohne Event darf der Tagesbonus nie als eines gelten. */
@@ -229,10 +249,10 @@ class TrackerTest {
 	void dailyBonusAloneIsNoEvent() {
 		for (int day = 0; day < 3; day++) {
 			for (int i = 1; i <= 7; i++) {
-				userRun(DungeonClass.BERSERK, i <= 5 ? 1.4 : 1, 277);
+				userRun(DungeonClass.BERSERK, 0, i <= 5 ? 1.4 : 1, 277);
 				userLevels(1842, 506, 656, 0, 680);
 				assertEquals("", bonus(), "Tag " + day + ", Run " + i);
-				assertEquals("B ~690 (1937)", row("rtca"), "Tag " + day + ", Run " + i);
+				assertEquals("B 645 (1813)", row("rtca"), "Tag " + day + ", Run " + i);
 			}
 			now += 86_400_000;
 		}
@@ -242,22 +262,22 @@ class TrackerTest {
 	@Test
 	void userCaseHealerDuringUnknownEvent() {
 		for (int i = 1; i <= 10; i++) {
-			userRun(DungeonClass.HEALER, i <= 5 ? 1.82 : 1.3, 271);
+			userRun(DungeonClass.HEALER, 0.3, i <= 5 ? 1.4 : 1, 271);
 			userLevels(1900, 507, 657, 56, 680);
-			assertEquals("H ~59 (1998)", row("rtca"), "Run " + i); // Normalwert nur geschätzt
+			assertEquals("H 55 (1870) est.", row("rtca"), "Run " + i); // Normalwert nur geschätzt
+			assertEquals("rejoin SkyBlock", hover("rtca", "est. until the event is known"));
 			assertEquals("+30%", bonus(), "Run " + i);
 		}
-		assertEquals("1900 runs", hover("rtca", "With maxed boosts (420k)"));
+		assertEquals("1900 runs", hover("rtca", MAXED));
 		chat(WELCOME);
 		chat(HOLIDAYS); // nach dem nächsten Betreten steht das Event fest
 		assertEquals("+30%", bonus());
-		assertEquals("1538 runs", hover("rtca", "With Holidays +30%"));
-		assertEquals("1998 runs", hover("rtca", "All classes"));
-		userRun(DungeonClass.HEALER, 1.3, 271);
+		assertEquals("1540 runs", hover("rtca", "With Holidays +30%"));
+		assertEquals("1870 runs", hover("rtca", "All classes"));
+		userRun(DungeonClass.HEALER, 0.3, 1, 271);
 		userLevels(1900, 507, 657, 56, 680);
-		assertEquals("Archer, Berserk, Mage", hover("rtca", "Not measured yet"));
-		for (DungeonClass c : DungeonClass.values()) t.rates.perks.putIfAbsent(c, 1d);
-		assertEquals("H 59 (1998)", row("rtca"));
+		assertNull(hover("rtca", "est. until the event is known"));
+		assertEquals("H 55 (1870)", row("rtca"));
 	}
 
 	/** Event endet, während der Spieler online bleibt: der erste normale Run räumt die Ansage weg, auch an einem Tag mit Tagesbonus. */
@@ -268,12 +288,12 @@ class TrackerTest {
 			now += 2 * 86_400_000 - now % 86_400_000;
 			chat(WELCOME);
 			chat(HOLIDAYS);
-			for (int i = 1; i <= start; i++) userRun(DungeonClass.HEALER, i <= 5 ? 1.82 : 1.3, 271);
+			for (int i = 1; i <= start; i++) userRun(DungeonClass.HEALER, 0.3, i <= 5 ? 1.4 : 1, 271);
 			assertEquals("+30%", bonus());
 			for (int i = start + 1; i <= start + 4; i++) {
-				userRun(DungeonClass.HEALER, i <= 5 ? 1.4 : 1, 271);
+				userRun(DungeonClass.HEALER, 0, i <= 5 ? 1.4 : 1, 271);
 				assertEquals("", bonus(), "Run " + i);
-				assertEquals(399_550, t.rates.main("M7", DungeonClass.HEALER), 1);
+				assertEquals(427_000, t.rates.main("M7", DungeonClass.HEALER), 1);
 			}
 		}
 	}
@@ -284,12 +304,12 @@ class TrackerTest {
 		t.setMayor(DERPY, now + 5 * 86_400_000);
 		chat(WELCOME);
 		chat(HOLIDAYS);
-		for (int i = 0; i < 6; i++) userRun(DungeonClass.HEALER, 1.95 * (i < 5 ? 1.4 : 1), 271);
-		assertEquals("+95%", bonus());
+		for (int i = 0; i < 6; i++) userRun(DungeonClass.HEALER, 0.8, i < 5 ? 1.4 : 1, 271);
+		assertEquals("+80%", bonus()); // beides zusammengezählt
 		for (int i = 0; i < 2; i++) {
-			userRun(DungeonClass.HEALER, 1.5, 271);
+			userRun(DungeonClass.HEALER, 0.5, 1, 271);
 			assertEquals("+50%", bonus());
-			assertEquals(399_550, t.rates.main("M7", DungeonClass.HEALER), 1);
+			assertEquals(427_000, t.rates.main("M7", DungeonClass.HEALER), 1);
 		}
 	}
 
@@ -313,12 +333,34 @@ class TrackerTest {
 		run(350_000);
 		for (String l : List.of("[312] [MVP+] Someone: HOLIDAYS! Temporarily earn 50% more skill AND dungeon experience!",
 				"Party > Someone: Temporarily earn 50% more skill AND dungeon experience!", "Gain +20% more Dungeons class experience.",
-				"HOLIDAYS! Temporarily earn 30% more skill experience!")) {
+				"HOLIDAYS! Temporarily earn 30% more skill experience!", "[MVP+] Someone: 7TH ANNIVERSARY! Earn +20% Dungeons and Skill EXP!",
+				"7TH ANNIVERSARY! Earn +20% Skill EXP and +10✯ Magic Find!", "Earn 1300% more dungeon experience!", "You earned 20% of the Dungeon experience!")) {
 			chat(l);
 			assertEquals("", bonus(), l);
 		}
 		chat("Temporarily earn 20% more skill and dungeon experience!");
 		assertEquals("+20%", bonus());
+	}
+
+	/** Ansage zum SkyBlock Anniversary, Wortlaut aus dem Wiki. Sie nennt „+20%“ statt „20% more“ und „EXP“ statt „experience“. */
+	@Test
+	void anniversaryNotice() {
+		levels(49);
+		run(350_000);
+		String line = "7TH ANNIVERSARY! Earn +20% Dungeons and Skill EXP and +10✯ Magic Find!";
+		for (List<String> join : List.of(List.of(WELCOME, line), List.of(WELCOME + " " + line), List.of("Welcome to Hypixel Skyblock!", line))) {
+			join.forEach(this::chat);
+			assertEquals("+20%", bonus(), join.toString());
+			assertEquals("282 runs", hover("rtca", "With 7th anniversary +20%"), join.toString()); // 115,9 Mio. ÷ (350k + 61k)
+			assertEquals("H 332", row("rtca"));
+			now += 3_600_000;
+			chat(join.size() == 1 ? WELCOME : join.getFirst());
+			assertEquals("", bonus());
+		}
+		// Skills und Dungeons mit eigenen Zahlen: es zählt die der Dungeons
+		chat("SUMMER! Earn +30% Skill EXP and +10% Dungeons EXP!");
+		assertEquals("+10%", bonus());
+		assertNotNull(hover("rtca", "With Summer +10%"));
 	}
 
 	/** Die Klasse steht schon im Run in der Tab-Liste und bleibt danach gemerkt, je Profil. */
@@ -327,17 +369,65 @@ class TrackerTest {
 		for (DungeonClass c : DungeonClass.values()) t.classes.set(c, ClassXp.xpAt(48), true);
 		RtcaTest.run(t.rates, 350_000, 1, 0);
 		t.rtcaFloor = "M7";
-		assertEquals("~1495", row("rtca")); // noch keine Klasse gesehen
-		for (DungeonClass c : DungeonClass.values()) t.rates.perks.put(c, 1d);
-		assertEquals("1495", row("rtca"));
+		assertEquals("1495", row("rtca")); // noch keine Klasse gesehen
 		t.onOwnClass(ClassMenuParser.parse("Healer 48", List.of()));
 		assertEquals("H 299 (1495)", row("rtca"));
 		chat("You have selected the Tank Dungeon Class!");
 		assertEquals("T 299 (1495)", row("rtca"));
 		t.classes.set(DungeonClass.TANK, ClassXp.xpAt(50), true);
-		assertEquals("T done (1368)", row("rtca"));
+		assertEquals("T done → A 342 (1368)", row("rtca"));
 		var gson = new com.google.gson.Gson();
 		assertEquals(DungeonClass.TANK, gson.fromJson(gson.toJson(t.classes), ClassBook.class).played);
+	}
+
+	/** Wunsch aus der RTCA-Datei des Nutzers (30.12.2026): Braucht die gespielte Klasse keine eigenen Runs mehr, steht da, zu welcher er wechseln soll. */
+	@Test
+	void finishedClassNamesTheNextOne() {
+		RtcaTest.run(t.rates, 420_000, 1, 0);
+		t.rtcaFloor = "M7";
+		userLevels(1842, 506, 656, 0, 680);
+		t.classes.played = DungeonClass.MAGE;
+		assertEquals("M 680 (1842)", row("rtca"));
+		assertNull(hover("rtca", "Switch to"));
+		t.classes.played = DungeonClass.HEALER;
+		assertEquals("H done → M 680 (1842)", row("rtca"));
+		assertEquals("done", hover("rtca", "Healer 50.00"));
+		assertEquals("Mage", hover("rtca", "Switch to"));
+		// noch unter 50, aber den Rest bringt der Team Bonus
+		t.classes.set(DungeonClass.HEALER, ClassXp.xpAt(49.5), true);
+		assertEquals("H done → M 680 (1842)", row("rtca"));
+		assertEquals("team bonus only", hover("rtca", "Healer 49.50"));
+		// nur noch eine Klasse übrig: keine zweite Zahl
+		levels(49);
+		t.classes.played = DungeonClass.TANK;
+		assertEquals("T done → H 277", row("rtca"));
+		levels(50);
+		assertEquals("done", row("rtca"));
+	}
+
+	/** Jeder Grund für „est.“ steht im Hover und sagt, wie er weggeht. */
+	@Test
+	void hoverSaysWhyItIsAnEstimate() {
+		for (DungeonClass c : DungeonClass.values()) t.classes.set(c, ClassXp.xpAt(48), false);
+		t.rtcaFloor = "M7";
+		t.classes.played = DungeonClass.HEALER;
+		assertTrue(row("rtca").matches("H \\d+ \\(\\d+\\) est\\."), row("rtca"));
+		assertEquals("", hover("rtca", "est. until your first M7 run"));
+		assertEquals("Dungeoneering", hover("rtca", "est. until you open"));
+		assertEquals("414.8k, others 103.7k", hover("rtca", "XP per run (M7)")); // noch nichts gemessen: kein Anteil
+		var noTank = RtcaTest.block("M7", DungeonClass.HEALER, 350_000, 87_500);
+		noTank.xp.remove(DungeonClass.TANK);
+		t.rates.addRun(noTank, 1, 0);
+		assertNull(hover("rtca", "est. until your first M7 run"));
+		assertEquals("Tank", hover("rtca", "est. until your party has"));
+		assertEquals("350k, others 87.5k (25%)", hover("rtca", "XP per run (M7)"));
+		assertEquals("H 299 (1495) est.", row("rtca"));
+		for (DungeonClass c : DungeonClass.values()) t.classes.set(c, ClassXp.xpAt(48), true);
+		assertEquals("H 299 (1495) est.", row("rtca"));
+		RtcaTest.run(t.rates, 350_000, 1, 1);
+		assertNull(hover("rtca", "est. until your party has"));
+		assertNull(hover("rtca", "est. until you open"));
+		assertEquals("H 299 (1495)", row("rtca"));
 	}
 
 	/** Nach dem Update kennt die Mod die Klasse aus den schon gespeicherten Runs. */
@@ -511,6 +601,16 @@ class TrackerTest {
 		assertEquals("open Dungeoneering", row("rtca"));
 		assertTrue(t.session.runMs > 7);
 		assertNull(Defaults.fill(null));
+	}
+
+	/** Auch in Listen innerhalb einer Liste: sonst startet das Spiel mit der Mod nicht mehr. */
+	@Test
+	void nullRunsInTheXpFileAreRepaired() {
+		var x = new com.google.gson.Gson().fromJson("{\"samples\":{\"M7\":[null,{\"team\":null},{\"team\":{\"MAGE\":null,\"BARD\":5}}],\"M6\":null},\"ratios\":[null]}", XpRates.class);
+		t = new Tracker(null, null, null, null, Defaults.fill(x), new Valuer(k -> Quote.NONE));
+		levels(49);
+		run(350_000);
+		assertEquals("H 332", row("rtca"));
 	}
 
 	@Test

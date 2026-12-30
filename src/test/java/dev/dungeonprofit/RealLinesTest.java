@@ -59,6 +59,22 @@ class RealLinesTest {
 		assertEquals(302, RunLines.score("Team Score: 302 (S+)").score());
 	}
 
+	/** Endblock des Nutzers vom 30.12.2026, M7. Was der Mod daraus rechnet, steht in TrackerTest. */
+	static final java.util.List<String> USER_XP = java.util.List.of("+718,458 Catacombs Experience", "+513,400 Berserk Experience", "+128,350 Mage Experience (Team Bonus)",
+			"+128,350 Healer Experience (Team Bonus)", "+128,350 Tank Experience (Team Bonus)", "+128,350 Archer Experience (Team Bonus)");
+
+	@Test
+	void xpLinesOfTheUser() {
+		assertEquals(718_458, RunLines.cata(USER_XP.getFirst()));
+		assertNull(RunLines.xp(USER_XP.getFirst()));
+		for (String l : USER_XP.subList(1, 6)) {
+			var x = RunLines.xp(Text.clean("                  §r§8+§r§3" + l.substring(1)));
+			assertEquals(!l.contains("Berserk"), x.teamBonus(), l);
+			assertEquals(x.teamBonus() ? 128_350 : 513_400, x.amount(), l);
+			assertEquals(-1, RunLines.cata(l));
+		}
+	}
+
 	@Test
 	void tab() {
 		assertNotNull(TabLines.ownClass(Text.clean("[273] Ovi_1 Ӄ (Mage XXXVI)"), "Ovi_1"));

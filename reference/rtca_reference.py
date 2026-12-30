@@ -7,22 +7,18 @@ XP50=sum(STEP)
 def xp_at(level):
     i=int(level); return sum(STEP[:i])+(STEP[i]*(level-i) if i<50 else 0)
 def rtca(xp, main, off):
-    """xp/main/off je Klasse. Kleinstes N mit Summe(x_i) <= N, x_i*main_i+(N-x_i)*off_i >= Rest_i."""
-    need={c:max(0,XP50-xp[c]) for c in xp}
+    """xp/main/off je Klasse. Kleinstes N mit Summe(x_i) <= N, x_i*main_i+(N-x_i)*off_i >= Rest_i. Ganze Zahlen, in Hundertsteln XP."""
+    z=lambda v:math.floor(v*100+.5)
+    need={c:max(0,z(XP50-xp[c])) for c in xp}; o={c:z(off[c]) for c in xp}; more={c:z(main[c])-o[c] for c in xp}
     if not any(need.values()): return 0,{c:0 for c in xp}
-    def plays(N):
-        out={}
-        for c in xp:
-            miss=need[c]-N*off[c]
-            out[c]=0 if miss<=0 else math.ceil(miss/(main[c]-off[c])-1e-9)
-        return out
+    def plays(N): return {c:max(0,-((N*o[c]-need[c])//more[c])) for c in xp} # -(-a//b) = aufgerundet
     lo,hi=0,1
     while sum(plays(hi).values())>hi: hi*=2
     while lo<hi:
         m=(lo+hi)//2
         if sum(plays(m).values())<=m: hi=m
         else: lo=m+1
-    p=plays(lo); most=max(p,key=p.get); p[most]+=lo-sum(p.values()) # Rest vom Aufrunden: Klasse, die am meisten braucht
+    p=plays(lo); most=max(p,key=lambda c:(p[c],need[c])); p[most]+=lo-sum(p.values()) # Rest vom Aufrunden: Klasse, die am meisten braucht
     return lo,p
 def greedy(xp,main,off):
     left={c:XP50-xp[c] for c in xp}; n=0
@@ -44,6 +40,11 @@ if __name__=="__main__":
     show("D fertig",(50,51,50,55,50),350000)
     show("E ungleiche Boni",(44,44,44,44,44),dict(archer=385000,berserk=385000,healer=350000,mage=385000,tank=350000))
     show("F F7",(30,30,30,30,30),36000)
+    # Tabelle aus der RTCA-Datei des Nutzers (30.12.2026), die letzte Zeile mit den XP aus seinem Endblock
+    m=1e6
+    for soll,main,xp in ((4750,3e5,(0,)*5),(3083,3e5,(300*m,250*m,200*m,150*m,100*m)),(4343,3e5,(XP50,0,0,0,0)),(1900,3e5,(500*m,500*m,500*m,500*m,0)),
+            (0,3e5,(XP50,)*5),(3959,3.6e5,(0,)*5),(3655,3.9e5,(0,)*5),(2775,513400,(0,)*5)):
+        n,p=rtca(dict(zip(C,xp)),dict.fromkeys(C,main),dict.fromkeys(C,main/4)); print("Datei des Nutzers:",soll,"->",n,list(p.values()),"" if n==soll else "FALSCH")
     random.seed(1);worse=0;diff=0
     for _ in range(300):
         lv=[random.uniform(30,50) for _ in C]; m={c:random.uniform(3e5,4.5e5) for c in C}; o={c:m[c]/4 for c in C}

@@ -87,16 +87,37 @@ public final class Panel {
 		if (r == null) return List.of(s("play a run", Tone.MUTED));
 		long all = r.normal().runs();
 		if (all == 0) return List.of(s("done", Tone.GOOD));
-		String about = r.estimated() ? "~" : "";
 		DungeonClass me = t.classes.played;
-		if (me == null) return List.of(s(about + all, Tone.TEXT));
-		long own = r.normal().plays().get(me);
-		List<Seg> out = new ArrayList<>(List.of(s(me.letter() + " ", Tone.ACCENT)));
-		if (done(t, me)) out.addAll(List.of(s("done", Tone.GOOD), s(" (" + about + all + ")", Tone.MUTED)));
+		List<Seg> out = new ArrayList<>();
+		if (me == null) out.add(s(Long.toString(all), Tone.TEXT));
 		else {
-			out.add(s(about + own, Tone.TEXT));
+			out.add(s(me.letter() + " ", Tone.ACCENT));
+			if (enough(r, me)) { // dahinter die Klasse, zu der man wechseln sollte
+				out.add(s("done", Tone.GOOD));
+				out.add(s(" → ", Tone.MUTED));
+				me = r.normal().most();
+				out.add(s(me.letter() + " ", Tone.ACCENT));
+			}
+			long own = r.normal().plays().get(me);
+			out.add(s(Long.toString(own), Tone.TEXT));
 			if (own != all) out.add(s(" (" + all + ")", Tone.MUTED));
 		}
+		if (!estimates(t, r).isEmpty()) out.add(s(" est.", Tone.MUTED));
+		return out;
+	}
+
+	/** Braucht die Klasse keine eigenen Runs mehr? Dann ist sie 50, oder den Rest bringt der Team Bonus. */
+	private static boolean enough(Tracker.Rtca r, DungeonClass c) {
+		return r.normal().plays().get(c) == 0;
+	}
+
+	/** Was an der Zahl noch geschätzt ist und wie es weggeht; leer = alles gemessen. */
+	private static List<Row> estimates(Tracker t, Tracker.Rtca r) {
+		List<Row> out = new ArrayList<>();
+		if (!t.rates.measured(r.floor())) line(out, "est. until your first " + r.floor() + " run", "", Tone.WARN);
+		if (t.rates.rough(r.floor())) line(out, "est. until the event is known", "rejoin SkyBlock", Tone.WARN);
+		if (!r.unmeasured().isEmpty()) line(out, "est. until your party has", String.join(", ", r.unmeasured().stream().map(c -> c.label).toList()), Tone.WARN);
+		if (!t.classes.exact()) line(out, "est. until you open", "Dungeoneering", Tone.WARN);
 		return out;
 	}
 
@@ -106,6 +127,11 @@ public final class Panel {
 
 	private static long percent(double factor) {
 		return Math.round((factor - 1) * 100);
+	}
+
+	/** Anteil: „25%“, „22.7%“ */
+	private static String share(double part) {
+		return String.format(Locale.ROOT, "%.1f", 100 * part).replace(".0", "") + "%";
 	}
 
 	/** Hypixel behält höchstens 60 ungeöffnete Runs, danach verfällt der älteste. */
@@ -194,15 +220,18 @@ public final class Panel {
 			return;
 		}
 		line(out, "Class Average", String.format(Locale.ROOT, "%.2f", t.classes.average()), Tone.TEXT);
+		DungeonClass me = t.classes.played;
 		for (DungeonClass c : DungeonClass.values())
-			line(out, c.label + String.format(Locale.ROOT, " %.2f", ClassXp.levelOf(t.classes.xp.get(c))), done(t, c) ? "done" : r.normal().plays().get(c) + " runs",
-					done(t, c) ? Tone.GOOD : c == t.classes.played ? Tone.ACCENT : Tone.TEXT);
+			line(out, c.label + String.format(Locale.ROOT, " %.2f", ClassXp.levelOf(t.classes.xp.get(c))), done(t, c) ? "done" : enough(r, c) ? "team bonus only" : r.normal().plays().get(c) + " runs",
+					enough(r, c) ? Tone.GOOD : c == me ? Tone.ACCENT : Tone.TEXT);
 		long all = r.normal().runs();
 		if (all == 0) return;
+		if (me != null && enough(r, me)) line(out, "Switch to", r.normal().most().label, Tone.ACCENT);
 		line(out, "All classes", all + " runs", Tone.TEXT);
-		line(out, "XP per run (" + r.floor() + ")", Fmt.shortNumber(r.own()) + ", others " + Fmt.shortNumber(r.team()), Tone.TEXT);
-		if (!r.unplayed().isEmpty()) line(out, "Not measured yet", String.join(", ", r.unplayed().stream().map(c -> c.label).toList()), Tone.WARN);
-		if (r.maxed() != null && r.maxed().runs() < all) line(out, "With maxed boosts (" + Fmt.shortNumber(XpRates.maxed(r.floor())) + ")", r.maxed().runs() + " runs", Tone.MUTED);
+		line(out, "XP per run (" + r.floor() + ")", Fmt.shortNumber(r.own()) + ", others " + Fmt.shortNumber(r.team())
+				+ (t.rates.measured(r.floor()) ? " (" + share(r.team() / r.own()) + ")" : ""), Tone.TEXT);
+		out.addAll(estimates(t, r));
+		if (r.maxed() != null && r.maxed().runs() != all) line(out, "With maxed boosts, score 300 (" + Fmt.shortNumber(XpRates.maxed(r.floor())) + ")", r.maxed().runs() + " runs", Tone.MUTED);
 		Tracker.Bonus b = t.bonus(now);
 		if (percent(b.factor()) > 0) line(out, "With " + b.name() + " +" + percent(b.factor()) + "%" + (b.until() > 0 ? ", " + left(b.until() - now) + " left" : ""), r.event().runs() + " runs", Tone.GOOD);
 		int daily = t.rates.dailyLeft(now);

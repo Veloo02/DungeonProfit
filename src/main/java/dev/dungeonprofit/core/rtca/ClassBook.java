@@ -42,7 +42,7 @@ public final class ClassBook {
 		return xp.size() == DungeonClass.values().length;
 	}
 
-	/** Alle noch nicht fertigen Klassen genau bekannt? Sonst „~“ anzeigen. */
+	/** Alle noch nicht fertigen Klassen genau bekannt? Sonst ist RTCA nur geschätzt. */
 	public boolean exact() {
 		for (DungeonClass c : DungeonClass.values())
 			if (xp.getOrDefault(c, 0d) < ClassXp.LEVEL_50 && !exact.getOrDefault(c, false)) return false;

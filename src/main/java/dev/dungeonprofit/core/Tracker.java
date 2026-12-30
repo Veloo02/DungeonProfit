@@ -22,6 +22,7 @@ import dev.dungeonprofit.core.text.Patterns;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -29,15 +30,14 @@ import java.util.regex.Pattern;
 public final class Tracker {
 	/**
 	 * @param normal ohne Event und Tagesbonus, @param event als bliebe das laufende bis zum Schluss
-	 * @param maxed mit vollen Boni ({@link XpRates#maxed}), zum Vergleich mit anderen Mods; null = für den Floor unbekannt
-	 * @param own XP pro Run als zuletzt gespielte Klasse, @param team als Team Bonus
-	 * @param unplayed Klassen, die noch Runs brauchen, aber nie selbst gespielt wurden: ihr Essence-Perk fehlt in der Rechnung
-	 * @param estimated Klassen-Level oder XP pro Run sind nur geschätzt
+	 * @param maxed mit vollen Boni und Score 300 ({@link XpRates#maxed}), zum Vergleich mit anderen Mods; null = für den Floor unbekannt
+	 * @param own XP pro Run als zuletzt gespielte Klasse, @param team für jede andere als Team Bonus, im Schnitt
+	 * @param unmeasured Klassen, die noch Runs brauchen, für die auf dem Floor aber noch nie XP kamen
 	 */
-	public record Rtca(RtcaCalc.Result normal, RtcaCalc.Result event, RtcaCalc.Result maxed, double own, double team, String floor, List<DungeonClass> unplayed, boolean estimated) {
+	public record Rtca(RtcaCalc.Result normal, RtcaCalc.Result event, RtcaCalc.Result maxed, double own, double team, String floor, List<DungeonClass> unmeasured) {
 	}
 
-	/** Laufender Bonus auf Klassen-XP. @param factor 1 = keiner, @param until Ende in ms, 0 = unbekannt */
+	/** Laufender Bonus auf Klassen-XP. @param factor 1 + Anteil am Tabellenwert, 1 = keiner, @param until Ende in ms, 0 = unbekannt */
 	public record Bonus(String name, double factor, long until) {
 	}
 
@@ -128,9 +128,9 @@ public final class Tracker {
 		return mayorUntil;
 	}
 
-	/** Bekannter Faktor auf Klassen-XP: Bürgermeister und Ansage im Chat, 1 = keiner. */
+	/** Bekannter Bonus auf Klassen-XP: Bürgermeister und Ansage im Chat zusammengezählt, 1 = keiner. */
 	private double knownBonus(long at) {
-		return mayor(at).classXpFactor() * notice.factor();
+		return mayor(at).classXpFactor() + notice.factor() - 1;
 	}
 
 	public Bonus bonus(long at) {
@@ -309,10 +309,11 @@ public final class Tracker {
 	public Rtca rtca(long at) {
 		String floor = rtcaFloor != null ? rtcaFloor : shownFloor();
 		if (floor == null || !classes.complete()) return null;
-		RtcaCalc.Result normal = RtcaCalc.calc(classes.xp, rates.rates(floor, 1)), event = RtcaCalc.calc(classes.xp, rates.rates(floor, bonus(at).factor()));
+		Map<DungeonClass, RtcaCalc.Rate> each = rates.rates(floor, 1);
+		RtcaCalc.Result normal = RtcaCalc.calc(classes.xp, each), event = RtcaCalc.calc(classes.xp, rates.rates(floor, bonus(at).factor()));
 		if (normal == null || event == null) return null;
-		List<DungeonClass> unplayed = Arrays.stream(DungeonClass.values()).filter(c -> normal.plays().get(c) > 0 && !rates.perks.containsKey(c)).toList();
-		return new Rtca(normal, event, RtcaCalc.calc(classes.xp, RtcaCalc.flat(XpRates.maxed(floor))), rates.main(floor, classes.played), rates.off(floor),
-				floor, unplayed, !unplayed.isEmpty() || !rates.measured(floor) || rates.rough(floor) || !classes.exact());
+		double team = each.entrySet().stream().filter(e -> e.getKey() != classes.played).mapToDouble(e -> e.getValue().off()).average().orElse(0);
+		List<DungeonClass> unmeasured = !rates.measured(floor) ? List.of() : Arrays.stream(DungeonClass.values()).filter(c -> normal.plays().get(c) > 0 && !rates.measured(floor, c)).toList();
+		return new Rtca(normal, event, RtcaCalc.calc(classes.xp, RtcaCalc.flat(XpRates.maxed(floor))), rates.main(floor, classes.played), team, floor, unmeasured);
 	}
 }

@@ -22,14 +22,23 @@ end=["","                    Master Mode The Catacombs - Floor VII","",'["",{"te
  '["",{"text":"          ☠ ","color":"red"},{"text":"Defeated ","color":"yellow"},{"text":"Maxor, Storm, Goldor, Necron, and Wither King","color":"red"},{"text":" in ","color":"yellow"},{"text":"04m 41s","color":"green"}]',
  '["",{"text":"                              (NEW RECORD!)","color":"light_purple","bold":true}]', # bei langen Boss-Namen in einer eigenen Zeile
  "                              > EXTRA STATS <","                    +450,000 Catacombs Experience","                    +372,000 Healer Experience"]+["              +93,000 %s Experience (Team Bonus)"%c for c in("Archer","Berserk","Mage","Tank")]
-# 372.000 = M7, Score 305, 22 % eigene Boni. Die ersten fünf Runs des Tages geben 40 % mehr, ein Event kommt obendrauf
-def block(time,bonus): return tell(*[re.sub(r"\+([\d,]+)(?= \w+ Experience)",lambda m:f"+{int(m[1].replace(',',''))*bonus:,.0f}",l.replace("04m 41s",time)) for l in end])
+# 372.000 = M7, Score 305, 22 % eigene Boni. Ein Event zählt zu den Boni dazu, bei den Catacombs-XP malnehmen. Die ersten fünf Runs des Tages geben auf alles 40 % mehr
+def block(time,daily=1,event=0):
+    def xp(m):
+        n=int(m[1].replace(',','')); base=305_000 if n==372_000 else 76_250 if n==93_000 else n
+        return f"+{(n+event*base)*daily:,.0f}"
+    return tell(*[re.sub(r"\+([\d,]+)(?= \w+ Experience)",xp,l.replace("04m 41s",time)) for l in end])
 RUNS=40
 for k in range(RUNS): w(f'end_{k}',block("04m %02ds"%(41-k),1.4 if k<5 else 1))
 w('end',[f"execute if score r n matches {k+1} run function t:end_{k}" for k in range(RUNS)])
 # Run in einem angesagten Event: Hypixel nennt es nur beim Betreten von SkyBlock
 w('event',tell("Welcome to Hypixel SkyBlock!",'["",{"text":"HOLIDAYS! ","color":"gold","bold":true},{"text":"Temporarily earn ","color":"aqua"},{"text":"30%","color":"green"},{"text":" more skill AND dungeon experience!","color":"aqua"}]'))
-w('end_event',block("03m 59s",1.3))
+w('end_event',block("03m 59s",event=.3))
+# Endblock des Nutzers vom 30.12.2026: Berserk, Score 302, alle Boni voll, Holidays, Tagesbonus schon verbraucht
+w('end_user',tell(*[l.replace("305","302").replace("04m 41s","03m 58s") for l in end[:5]+end[6:7]],"                    +718,458 Catacombs Experience","                    +513,400 Berserk Experience",*["              +128,350 %s Experience (Team Bonus)"%c for c in("Mage","Healer","Tank","Archer")]))
+# Andere Ansage (Wortlaut aus dem Wiki) und Klassenwahl
+w('anniversary',tell("Welcome to Hypixel SkyBlock!",'["",{"text":"7TH ANNIVERSARY! ","color":"light_purple","bold":true},{"text":"Earn ","color":"yellow"},{"text":"+20%","color":"green"},{"text":" Dungeons and Skill EXP and ","color":"yellow"},{"text":"+10✯ Magic Find","color":"aqua"},{"text":"!","color":"yellow"}]'))
+for c in("Healer","Mage"): w('pick_'+c.lower(),tell(f'["",{{"text":"You have selected the ","color":"green"}},{{"text":"{c}","color":"yellow"}},{{"text":" Dungeon Class!","color":"green"}}]'))
 w('buy',tell("  BEDROCK CHEST REWARDS",'["    ",{"text":"Necron\'s Handle","color":"gold"}]',"    Wither Essence x90",""))
 w('jackpot',tell('[{"text":"JACKPOT! ","color":"green","bold":true},{"text":"You just ","color":"yellow"},{"text":"DOUBLED","color":"green"},{"text":" a ","color":"yellow"},{"text":"Necron\'s Handle","color":"gold"},{"text":"!","color":"yellow"}]'))
 def item(slot,name,lore,id="minecraft:chest"):

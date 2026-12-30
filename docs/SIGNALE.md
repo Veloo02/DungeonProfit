@@ -10,8 +10,8 @@ Alle Texte nach `Text.clean` (Farbcodes weg, Leerzeichen zusammengefasst, getrim
 | G3 | Endblock, Floor | `^(Master Mode )?(?:The )?Catacombs - (Entrance|Floor (?:[IV]+|[1-7]))$` | ✅ SkyHanni, Odin; mit arabischer Zahl nur zur Sicherheit (G24) |
 | G4 | Score + Rang | `^Team Score: (\d+) \((.{1,2})\)( \(NEW RECORD!\))?$`, Rang `S+`, `S`, `A` … | ✅ Odin |
 | G5 | Boss besiegt + offizielle Zeit | `^☠ Defeated (.+) in 0?([\dhms ]+?)\s*(\(NEW RECORD!\))?$`; auf F7 steht `(NEW RECORD!)` allein in der Zeile darunter | ✅ Odin, Skyblocker; eigene Zeile: Chat-Log vom November 2024 |
-| G6 | XP | `^\+([\d,.]+) (Catacombs|Archer|Berserk|Healer|Mage|Tank) Experience( \(Team Bonus\))?$` | ✅ Zeilen vom Oktober 2026 (`+42,783.3 Berserk Experience (Team Bonus)`). In den ersten fünf geschafften Runs des Tages stecken 40 % mehr drin, im Endblock steht keine eigene Zeile dafür (`docs/EVENTS.md`) |
-| G7 | Trenner | `> EXTRA STATS <` | ✅ |
+| G6 | XP | `^\+([\d,.]+) (Catacombs|Archer|Berserk|Healer|Mage|Tank) Experience( \(Team Bonus\))?$` | ✅ Zeilen vom Oktober 2026 (`+42,783.3 Berserk Experience (Team Bonus)`) und Endblock des Nutzers vom 30.12.2026 (M7: `+718,458 Catacombs Experience`, `+513,400 Berserk Experience`, viermal `+128,350 … (Team Bonus)`). In den ersten fünf geschafften Runs des Tages stecken 40 % mehr drin, im Endblock steht keine eigene Zeile dafür (`docs/EVENTS.md`) |
+| G7 | Trenner | `> EXTRA STATS <` | ✅, auch beim Nutzer (30.12.2026) |
 | G8 | Eigene Klasse, Mitspieler | Tab-Liste `[393] Name (Mage XL)`, evtl. Rang davor; tot: `(DEAD)`, leer: `(EMPTY)` | ✅ SkyHanni |
 | G9 | Team-Zahlen | Tab-Liste ` Secrets Found: 45`, ` Crypts: 5`, `Team Deaths: 1`; dazu ` Secrets Found: 87.5%` (ignorieren) | ✅ FishMod, Devonian, NoammAddons, Skyblocker |
 
@@ -102,6 +102,7 @@ Fehlt der bekannte Satz (Hypixel ändert Texte), zählt bei Storm, Goldor und Ne
 | ID | Signal | Status |
 |---|---|---|
 | G35 | `HOLIDAYS! Temporarily earn 30% more skill AND dungeon experience!`, nur beim Betreten von SkyBlock nach `Welcome to Hypixel SkyBlock!`; Name und Prozent wechseln (`docs/EVENTS.md`) | ✅ SkyBlockZH-Mitschnitt vom 26.11.2026 |
+| G37 | `7TH ANNIVERSARY! Earn +20% Dungeons and Skill EXP and +10✯ Magic Find!`, an derselben Stelle wie G35 | ❓ Wiki, nächstes Mal vermutlich im Juni 2027 |
 | G36 | `Party Finder > …`, z. B. `Your party has been queued in the dungeon finder!` oder `Name joined the dungeon group! (Healer Level 45)`: Lebenszeichen für die Downtime | ✅ mehrere Mods |
 
 ## Healer-Alarm (`core/HealerAlert`)

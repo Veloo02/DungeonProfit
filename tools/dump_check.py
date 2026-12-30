@@ -21,7 +21,7 @@ def clean(s):
 def patterns():
     out = {}
     for f in (ROOT / "src/main/java").rglob("*.java"):
-        for key, rx in re.findall(r'Patterns\.of\("([\w.]+)", "((?:[^"\\]|\\.)*)"\)', f.read_text(encoding="utf-8")):
+        for key, rx in re.findall(r'Patterns\.of\("([\w.]+)",\s*"((?:[^"\\]|\\.)*)"\)', f.read_text(encoding="utf-8")):
             out[key] = re.compile(rx.replace('\\"', '"').replace("\\\\", "\\"))
     return out
 
@@ -49,7 +49,7 @@ def chat(lines):
 # Wort im Chat → Muster, von denen eines passen sollte
 NEAR = {"Experience": ["run.xp", "run.cata"], "Team Score": ["run.score"], "☠ Defeated": ["run.defeated"], "CHEST REWARDS": ["chest.bought"],
         "Kismet Feather": ["chest.kismet"], "Chest Key": ["chest.key"], "WOMP WOMP": ["chest.helmet"], "JACKPOT": ["chest.helmet"], "Mort: Here, I found": ["run.start"], "Wish is": ["ult.ready"], "ULTIMATE": ["ult.ready"], "Used Wish": ["ult.used"],
-        "dungeon experience": ["event.bonus"], "Dungeon Class!": ["chat.class"]}
+        "dungeon experience": ["event.bonus"], "Skill EXP": ["event.bonus"], "Dungeon Class!": ["chat.class"]}
 # Ende je Abschnitt eines M7-Runs, wie in core/run/Splits
 SPLITS = [("Blood rush", "The BLOOD DOOR has been opened!"), ("Camp", "[BOSS] The Watcher: You have proven yourself"), ("Portal", "[BOSS] Maxor:"),
           ("Maxor", "[BOSS] Storm: Pathetic Maxor"), ("Storm", "[BOSS] Goldor: Who dares trespass"), ("Terminals", "The Core entrance is opening"),
@@ -63,7 +63,9 @@ def main():
     log = list(chat(sec.get("Chat", [])))
     sidebar, tab = [clean(x) for x in sec.get("Sidebar", [])], [clean(x) for x in sec.get("Tab list", [])]
     titles = [k[6:] for k in sec if k.startswith("Menu: ")]
-    print(sec["Kopf"][0], "–", len(log), "Chatzeilen,", len(titles), "Menüs\n\n## Muster")
+    print(sec["Kopf"][0], "–", len(log), "Chatzeilen,", len(titles), "Menüs")
+    print("\n## Panel und Hover der RTCA-Zeile", *[x for x in sec.get("Panel", []) if x], sep="\n  ")
+    print("\n## Muster")
     for key, rx in sorted(pat.items()):
         where = sidebar if key.startswith("sidebar") else tab if key.startswith("tab") else titles if key in ("chest.title", "chest.runMenu", "chest.croesus") else \
             [clean(x) for k in sec if k.startswith("Menu: ") for x in sec[k]] if key.startswith("class") else [c for _, _, c in log]
@@ -116,6 +118,13 @@ def main():
         print(f"Truhe {c['type']} {c['floor']} für {c['coins']:,} Coins" + (" + Key" if c["key"] else "") + (" + Kismet" if c["kismetCost"] else "") + ":",
               ", ".join(f"{d['amount']}x {d['name']} = {d['coins']:,.0f}" for d in c["drops"]))
     print("Ohne Preis:", ", ".join(session.get("unpriced", {})) or "nichts")
+
+    print("\n## Klassen-XP je Run, neueste zuletzt (Team Bonus ist sonst genau 25 %)")
+    for floor, runs in json.loads("\n".join(sec.get("XP samples", ["{}"]))).get("samples", {}).items():
+        for r in runs[-10:]:
+            shares = [f"{c} {x / r['xp']:.2%}" for c, x in r.get("team", {}).items() if r["xp"] > 0 and abs(x / r["xp"] - .25) > .0005]
+            print(f"{floor} Score {r['score']} {r.get('played', '?')} {r['xp']:,.1f}, {len(r.get('team', {}))}x Team Bonus, Event {r['factor'] - 1:+.0%}, Tagesbonus {r['daily'] - 1:+.0%}"
+                  + (", ACHTUNG anderer Perk? " + ", ".join(shares) if shares else ""))
 
     print("\n## Klassenlevel: Menüs und Tab-Liste")
     for k in sec:

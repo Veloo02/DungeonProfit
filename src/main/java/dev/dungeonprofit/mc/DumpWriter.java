@@ -3,6 +3,7 @@ package dev.dungeonprofit.mc;
 import dev.dungeonprofit.DungeonProfit;
 import dev.dungeonprofit.DungeonProfitClient;
 import dev.dungeonprofit.config.ConfigManager;
+import dev.dungeonprofit.core.Panel;
 import dev.dungeonprofit.core.text.Text;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -18,10 +19,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
- * Debug-Dump: Chat mit Farbcodes, Sidebar, Tab-Liste, interner Stand und die letzten 12 Menüs.
+ * Debug-Dump: Panel samt Hover der RTCA-Zeile, Chat mit Farbcodes, Sidebar, Tab-Liste, interner Stand und die letzten 12 Menüs.
  * Menüs werden beim Ansehen gemerkt, weil man bei offenem Menü keinen Befehl tippen kann.
  */
 public final class DumpWriter {
@@ -84,6 +87,10 @@ public final class DumpWriter {
 				.append("\nmayor=").append(t.mayor(now)).append(" until=").append(java.time.Instant.ofEpochMilli(t.mayorUntil()))
 				.append("\nbonus=").append(t.bonus(now)).append("\nrtca=").append(t.rtca(now)).append("\nprices=").append(DungeonProfit.PRICES.known()).append(' ').append(DungeonProfit.PRICES.lastError())
 				.append(" BIN=").append(DungeonProfit.PRICES.binSourceUsed()).append('\n');
+		b.append("\n== Panel ==\n");
+		boolean downtime = DungeonProfit.config().perHourWithDowntime;
+		for (var part : List.of(Panel.rows(t, DungeonProfit.shown(), downtime, now), Panel.tooltip("rtca", t, DungeonProfit.shown(), downtime, now)))
+			for (Panel.Row row : part) b.append(row.label()).append("  ").append(row.value().stream().map(Panel.Seg::text).collect(Collectors.joining())).append('\n');
 		b.append("\n== Settings ==\n").append(ConfigManager.GSON.toJson(DungeonProfit.config())).append('\n');
 		b.append("\n== Session ==\n").append(ConfigManager.GSON.toJson(t.session)).append("\n\n== Classes ==\n").append(ConfigManager.GSON.toJson(t.classes))
 				.append("\n\n== XP samples ==\n").append(ConfigManager.GSON.toJson(t.rates)).append('\n');

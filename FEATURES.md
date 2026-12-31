@@ -1,6 +1,6 @@
 # Features
 
-## Fertig in 0.7.0
+## Fertig in 0.7.1
 | ID | Feature | Code |
 |---|---|---|
 | D1 | `Time 5h 10m (48:12 DT)`, Downtime auch vor dem ersten Run | `RunTracker`, `Stats` |
@@ -19,7 +19,7 @@
 | D14 | Gewinn je Truhe neben dem Croesus- und Truhen-Menü, beste oben; im Menü verschiebbar | `ChestProfit`, `hud/ChestPanel`, `Spot` |
 | D15 | Healer-Alarm: `Name is low` bei rotem Leben, Amboss nur bei bereiter Ult | `HealerAlert`, `hud/AlertHud`, `mc/TabReader` |
 | D16 | **Drop-Wand** `/dgp drops`: der neueste seltene Drop groß mit Run-Nummer, alle früheren als Liste mit gerollt ja/nein und vor wie vielen Runs, je Drop ein Kästchen mit Anzahl zum Filtern (mehrere zugleich), dazu Wert, Runs seit dem letzten und Runs je Stück. Run-Nummer aus dem `Catacombs Profile` bei Mort | `core/log/Wall`, `RngItem`, `core/chest/Croesus`, `core/run/FloorMenu`, `gui/RngArt` |
-| D17 | **Meldung kurz vor S+**: ab 285, wenn ein Puzzle fehlt, ab 290, wenn Trap oder Gelb fehlt, ab 295, wenn nur noch Secrets fehlen (`docs/SCORE.md`) | `ScoreAlert`, `core/run/DungeonMap`, `mc/MapReader`, `hud/AlertHud` |
+| D17 | **Meldung kurz vor S+**: ab 285, wenn ein Puzzle fehlt, ab 290, wenn Trap, Gelb oder ein anderer Raum fehlt, ab 295, wenn nur noch Secrets fehlen (`docs/SCORE.md`) | `ScoreAlert`, `core/run/DungeonMap`, `mc/MapReader`, `hud/AlertHud` |
 | O1 | Ungeöffnete Runs im Profit-Hover, rot ab 50 von 60; ab 55 Marke neben dem Titel | Tab-Liste `Unclaimed chests: N`, `TabLines` |
 | O2 | Klassen-XP, PBs, Run-Nummern und XP-Messung je SkyBlock-Profil | `DungeonProfit.onProfile`, Ordner `profiles/<Name>` |
 | O3 | Muster überschreibbar: `config.json` → `patterns` | `Patterns` |
@@ -27,6 +27,14 @@
 | O5 | Minecraft 26.2 und 26.3 in einer Jar | `mc/Keys` |
 
 O1, O2 und O4 sind im Client 26.2 und 26.3 mit nachgebauten Tab-Zeilen geprüft (`tools/e2e/play3.sh`).
+
+### Änderungen 0.7.0 → 0.7.1
+Rückmeldung des Nutzers vom 31.12.2026: „Der 295 reminder kommt immer erst bei 300“.
+- Behoben: Die Meldung wartet nicht mehr. Von 295 bis 300 sind es oft nur rund 4 Sekunden, davon gingen bisher etwa 2 verloren. Jetzt liest die Mod fünfmal pro Sekunde und meldet sofort.
+- Behoben: Mimic, Prince und Bats zählen, sobald sie im Party-Chat stehen (`Mimic Killed!`). Bisher kannte die Mod sie erst aus der Sidebar, bis zu 12 Sekunden später, und lag so lange bis zu 4 Punkte unter NoammAddons.
+- Geändert: Fehlt noch ein normaler Raum, kommt `1 room left` schon ab 290 wie bei Trap und Gelb. Die 295 gilt nur noch, wenn wirklich nur Secrets fehlen.
+- Geändert: Zahl und Text laufen mit, solange die Meldung steht. Bei 300 ist sie sofort weg.
+- Geprüft: 768 Läufe aus echten Messpunkten nachgespielt. Die Meldung kommt im Median 0,5 statt 2,0 Sekunden nach den 295, danach bleiben 4,5 statt 2,3 Sekunden. Gar keine Meldung vor 300 gab es in 12 statt 121 von 468 Läufen (`docs/SCORE.md`).
 
 ### Änderungen 0.6.2 → 0.7.0
 Wunsch des Nutzers vom 30.12.2026: eine Meldung mit drei Stufen, kurz bevor der Score für S+ reicht.

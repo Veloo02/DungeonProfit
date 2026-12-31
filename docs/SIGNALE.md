@@ -121,11 +121,12 @@ Wunsch des Nutzers vom 30.12.2026, Rechnung und Belege in `docs/SCORE.md`.
 | ID | Signal | Status |
 |---|---|---|
 | G44 | Sidebar `Cleared: 92% (214)`: geschaffte Räume, dahinter der Score. Nur alle 10 s neu und vor dem Boss rund 30 zu klein | ✅ 1.589 Messpunkte aus echten Runs |
-| G45 | Tab-Liste ` Completed Rooms: 33`, in Feldern der Karte, der Boss zählt mit | ✅ wie G44 |
+| G45 | Tab-Liste ` Completed Rooms: 33`, in Feldern der Karte: ein großer Raum zählt mehrfach, der Eingang nicht, der Boss zählt mit | ✅ wie G44 |
 | G46 | Tab-Liste ` Secrets Found: 87.5%` neben der Anzahl aus G9 | ✅ Mitschnitt vom 20.10.2026 |
 | G47 | Tab-Liste `Puzzles: (3)`, darunter ` Ice Fill: [✦]`: `✦` offen, `✔` gelöst, `✖` gescheitert, dahinter manchmal der Spieler. Noch nicht entdeckt: ` ???: [✦]` | ✅ Mitschnitt vom 20.10.2026 (`???`, `✦`), übrige Zeichen aus drei Mods |
 | G48 | Karte in Hotbar-Slot 9 (`Magical Map`), 128 × 128 Farbwerte: Eingang 30, Trap 62, Gelb 74, Blood 18, Haken weiß 34 oder grün 30 | ✅ NoammAddons, Skyblocker, Odin; Anordnung aus echten Runs |
-| G49 | `A Prince falls. +1 Bonus Score`, `A Bat has been slain. +1 Bonus Score`: eigener Bonus, zählt sofort statt erst mit G44. Der Mimic hat keine Zeile von Hypixel | ✅ drei Mods |
+| G49 | `A Prince falls. +1 Bonus Score`, `A Bat has been slain. +1 Bonus Score`: eigener Bonus, zählt sofort statt erst mit G44. Gefangener Mimic: `CHARM You charmed a Mimic and captured its Shard.` Stirbt er, sagt Hypixel nichts | ✅ drei Mods; ❓ gefangener Mimic nur aus NoammAddons |
+| G50 | Party-Chat `Party > [MVP+] Ben: Mimic Killed!`, ebenso `Prince` und `Bat`; statt `Killed` auch `dead` oder `slain`, mit und ohne `!`. Skytils schickt `$skytils-dungeon-score-mimic$`. Im Dump steht nur, dass es angesagt wurde, nicht von wem | ✅ Code von NoammAddons, Odin, Devonian, Skyblocker, SkyHanni und Skytils; ❓ auf Hypixel |
 
 ## Dump-Plan für den Nutzer
 Die Mod merkt sich die letzten 12 Menüs, du musst also nur **einmal am Ende** `/dgp dump` tippen.

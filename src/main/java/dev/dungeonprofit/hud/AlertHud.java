@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Kurze Meldungen groß im oberen Drittel: „Name is low“ mit dem Leben und „285 Score“ mit dem, was fehlt. Hypixels eigene Titel stehen tiefer. */
+/** Kurze Meldungen groß im oberen Drittel: „Name is low“ mit dem Leben und „296 Score“ mit dem, was fehlt. Hypixels eigene Titel stehen tiefer. */
 public final class AlertHud {
 	/** Höhe einer Meldung: kommen beide zugleich, steht die zweite darunter */
 	private static final int HEIGHT = 50;
@@ -39,11 +39,12 @@ public final class AlertHud {
 			y += HEIGHT;
 		}
 		ScoreAlert.Alert score = DungeonProfit.config().scoreAlert ? DungeonProfit.realTracker().score.shown(now) : null;
-		if (score != null) message(g, mc.font, y, String.valueOf(score.score()), " Score", score.text(), color(score.score()), Theme.TEXT);
+		if (score != null) message(g, mc.font, y, String.valueOf(score.score()), " Score", score.text(), color(score.from()), Theme.TEXT);
 	}
 
-	private static int color(int score) {
-		return score == ScoreAlert.PUZZLE ? Theme.ACCENT : score == ScoreAlert.TRAP ? Theme.GOLD : Theme.GOOD;
+	/** @param from Schwelle, ab der gemeldet wurde: Die Farbe sagt, was fehlt */
+	private static int color(int from) {
+		return from == ScoreAlert.PUZZLE ? Theme.ACCENT : from == ScoreAlert.ROOM ? Theme.GOLD : Theme.GOOD;
 	}
 
 	/** Zwei Zeilen in der Mitte: {@code big} farbig und {@code rest} weiß, darunter kleiner {@code small}. */

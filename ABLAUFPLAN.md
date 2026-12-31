@@ -5,7 +5,7 @@ Start-Prompt und Einrichtung stehen in `UEBERGABE.md` Abschnitt 1. Hier stehen d
 ## Phase 1 – Prüfen (ohne Nutzer)
 | Schritt | Fertig, wenn |
 |---|---|
-| Java 25 einrichten, `tools/beide.sh` | 305 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
+| Java 25 einrichten, `tools/beide.sh` | 317 Tests grün, gegen 26.2 **und** 26.3 gleiche Klassen |
 | Code gegen `docs/` lesen, Fehler suchen; besonders `RunTracker`, `ChestTracker`, `XpRates` | jeder gefundene Fehler hat erst einen roten, dann grünen Test |
 | GitHub Actions | baut die Jar |
 | `tools/e2e` in beiden Versionen | wie `docs/screenshot-26.3.png`: 1 Run, 1 Kismet, Profit 708M (Preise aus `api.py`), RTCA `H 232 (296)` |
@@ -47,7 +47,7 @@ Erst fragen, dann bauen. Ideen, die zum Tracker passen (System22 und DRT haben �
 | Was soll „Players“ zeigen? (auf den Bildern nicht zu sehen) | Mitspieler mit gemeinsamen Runs, Durchschnitt, S+ |
 | Was steht auf der Drop-Wand? | **vom Nutzer (26. und 30.12.2026):** je Drop Run-Nummer, Drop, gerollt ja/nein; dazu Anzahl, Wert, Runs seit dem letzten und Runs je Handle. Sie ersetzt den Reiter „Rare“. Ohne Master Skulls (29.12.) |
 | Wie soll sie aussehen? | **vom Nutzer (30.12.2026):** Karte links, Kästchen oben, Liste rechts, Farben wie Leuchtröhren (unten). Zur fertigen Wand: „sonst gut“, nur nicht schätzen |
-| Wann kommt die Score-Meldung? | **vom Nutzer (30.12.2026):** ab 285, wenn ein Puzzle fehlt, ab 290, wenn Trap oder Gelb fehlt, ab 295, wenn nur noch Secrets fehlen. Bei 300 keine: Er hat nur diese drei bestellt, und NoammAddons meldet S+ selbst |
+| Wann kommt die Score-Meldung? | **vom Nutzer (30.12.2026):** ab 285, wenn ein Puzzle fehlt, ab 290, wenn Trap oder Gelb fehlt, ab 295, wenn nur noch Secrets fehlen. Bei 300 keine: Er hat nur diese drei bestellt, und NoammAddons meldet S+ selbst. Fehlt ein normaler Raum, gilt seit 0.7.1 die 290 wie bei Trap und Gelb (unsere Entscheidung) |
 | Soll sie einen Ton haben? | nein, der Amboss gehört dem Healer-Alarm |
 | Drops aus der Zeit vor der Mod nachtragen? | nein, die Wand beginnt mit der Installation |
 | Drops aus dem Run selbst (Mobs, Secrets) mitzählen? | nein, nur Reward Chests |

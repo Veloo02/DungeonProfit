@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Meldung kurz vor S+, wie der Nutzer sie am 30.12.2026 bestellt hat: 285, wenn ein Puzzle fehlt, 290, wenn Trap oder Gelb fehlt, 295, wenn
- * nur noch Secrets fehlen. Hypixel ist hier nachgebaut: Die Tab-Liste kommt jede Sekunde neu, die Zahl in der Sidebar alle zehn.
+ * nur noch Secrets fehlen. Hypixel ist hier nachgebaut: Die Tab-Liste kommt jede Sekunde neu, „Cleared“ und die Zahl dahinter alle zehn.
  */
 class ScoreAlertTest {
 	static final String WATCHER = "[BOSS] The Watcher: You have proven yourself. You may pass.";
@@ -38,12 +38,15 @@ class ScoreAlertTest {
 	MapCanvas map;
 	/** was die Tab-Liste und die Sidebar gerade zeigen */
 	List<String> tab;
-	int number;
+	int number, cleared;
+	/** jede Meldung einmal, so wie sie auftauchte */
 	final List<String> shown = new ArrayList<>();
+	long last;
 
 	@BeforeEach
 	void setUp() {
 		t = new Tracker(null, null, null, null, null, new Valuer(k -> Quote.NONE));
+		t.score.me = "Dora";
 		run("M7", 36);
 	}
 
@@ -51,7 +54,7 @@ class ScoreAlertTest {
 	void run(String f, int fields) {
 		floor = f;
 		total = fields;
-		rooms = crypts = deaths = bonus = number = ticks = 0;
+		rooms = crypts = deaths = bonus = number = cleared = ticks = 0;
 		secrets = 0;
 		blood = false;
 		puzzles = new ArrayList<>(List.of("???: [✦]", "???: [✦]", "???: [✦]"));
@@ -79,30 +82,50 @@ class ScoreAlertTest {
 				+ (int) (40 * Math.min(1, secrets / needed) + 1e-9) + Math.min(5, crypts) + bonus;
 	}
 
-	/** So reicht es der MenuReader zweimal pro Sekunde herein. */
+	/** So reicht es der MenuReader fünfmal pro Sekunde herein. */
 	void read(List<String> tab, String cleared, DungeonMap map) {
 		List<String> sidebar = List.of("12/30/26 m" + server + "AB", "⏣ The Catacombs (" + floor + ")", "Time Elapsed: 01m 02s", cleared);
 		t.onSidebar(sidebar, true, now);
 		t.score.update(sidebar, tab, map, t.mayor(now).bonusScore(), now);
 	}
 
-	/** {@code seconds} Sekunden vergehen, gelesen wird zweimal pro Sekunde. */
+	/** {@code seconds} Sekunden vergehen, gelesen wird fünfmal pro Sekunde. */
 	void pass(double seconds) {
 		for (int i = 0; i < seconds * 20; i++, ticks++) {
 			now += 50;
 			if (ticks % 20 == 0) {
 				tab = new ArrayList<>(List.of("Team Deaths: " + deaths, "Secrets Found: 41", "Crypts: " + crypts, "Opened Rooms: 34", "Completed Rooms: " + completed(),
-						String.format(Locale.ROOT, "Secrets Found: %.1f%%", secrets), "Time: 01m 02s", "Puzzles: (" + puzzles.size() + ")"));
+						String.format(Locale.ROOT, "Secrets Found: %.1f%%", secrets), "Time: " + ticks / 20 + "s", "Puzzles: (" + puzzles.size() + ")"));
 				tab.addAll(puzzles);
 			}
-			if (ticks % 200 == 199) number = sidebar();
+			if (ticks % 200 == 199) {
+				number = sidebar();
+				cleared = (int) Math.round(100.0 * completed() / total);
+			}
 			t.tick(now);
-			if (ticks % 10 != 5) continue;
-			read(tab, "Cleared: " + Math.round(100.0 * completed() / total) + "% (" + number + ")", map == null ? null : DungeonMap.read(map.colors));
+			if (ticks % 4 != 1) continue;
+			read(tab, "Cleared: " + cleared + "% (" + number + ")", map == null ? null : DungeonMap.read(map.colors));
 			ScoreAlert.Alert a = t.score.shown(now);
-			String s = a == null ? null : a.score() + ": " + a.text();
-			if (s != null && (shown.isEmpty() || !shown.getLast().equals(s))) shown.add(s);
+			if (a == null || a.at() == last) continue;
+			last = a.at();
+			shown.add(a.score() + ": " + a.text());
 		}
+	}
+
+	/** Wartet, bis die Tab-Liste im nächsten Tick neu kommt. */
+	void beforeTab() {
+		while (ticks % 20 != 0) pass(0.05);
+	}
+
+	/** Wartet auf die erste Meldung. */
+	ScoreAlert.Alert first() {
+		while (shown.isEmpty()) pass(0.05);
+		return t.score.shown(now);
+	}
+
+	/** Wartet, bis gerade eine neue Zahl in der Sidebar steht. */
+	void newNumber() {
+		do pass(0.05); while (ticks % 200 != 0);
 	}
 
 	/** Alle Puzzles gelöst bis auf {@code open} */
@@ -155,7 +178,7 @@ class ScoreAlertTest {
 		almost(32, 90);
 		map.room(5, 1, YELLOW).room(4, 4, TRAP);
 		pass(30);
-		assertEquals(List.of("290: Trap + Yellow left"), shown);
+		assertEquals(List.of("292: Trap + Yellow left"), shown);
 	}
 
 	/** „285 wenn ein puzzle fehlt“ */
@@ -185,8 +208,7 @@ class ScoreAlertTest {
 		solved();
 		rooms++;
 		pass(30);
-		assertEquals(299, t.score.score());
-		assertEquals(List.of("285: Quiz + Trap left", "290: Trap left"), shown);
+		assertEquals(List.of("285: Quiz + Trap left", "299: Trap left"), shown);
 
 		run("M7", 36);
 		almost(33, 75);
@@ -219,6 +241,49 @@ class ScoreAlertTest {
 		assertNotNull(t.score.shown(now));
 		t.onWorldChange(now);
 		assertNull(t.score.shown(now));
+	}
+
+	/** Solange die Meldung steht, läuft die Zahl mit, und bei 300 ist sie weg: Sonst stünde hier noch 295, wenn die Mod daneben schon 300 zeigt. */
+	@Test
+	void numberRunsAlong() {
+		almost(34, 75);
+		long at = first().at();
+		secrets = 82.5;
+		pass(1.2);
+		assertEquals(new ScoreAlert.Alert(298, 295, "Only secrets left", at), t.score.shown(now));
+		secrets = 87.5;
+		pass(1.2);
+		assertEquals(300, t.score.score());
+		assertNull(t.score.shown(now));
+		deaths = 2;
+		pass(0.2);
+		assertNull(t.score.shown(now));
+		assertEquals(List.of("295: Only secrets left"), shown);
+	}
+
+	/** Wird das Fehlende geschafft, während die Meldung steht, ändert sich auch der Text, ohne dass dazwischen etwas Falsches zu lesen ist. */
+	@Test
+	void textRunsAlong() {
+		for (int offset = 0; offset < 20; offset++) {
+			run("M7", 36);
+			almost(32, 85); // Trap und ein normaler Raum fehlen
+			map.room(4, 4, TRAP);
+			long at = first().at();
+			assertEquals(List.of("290: Trap left"), shown);
+			pass(offset / 20.0);
+			map.mark(4, 4, WHITE);
+			rooms++;
+			List<String> read = new ArrayList<>();
+			for (int i = 0; i < 25; i++) {
+				pass(0.05);
+				ScoreAlert.Alert a = t.score.shown(now);
+				if (read.isEmpty() || !read.getLast().equals(a.score() + ": " + a.text())) read.add(a.score() + ": " + a.text());
+			}
+			if (read.size() > 1) assertEquals("290: Trap left", read.removeFirst());
+			assertEquals(List.of("294: 1 room left"), read, "Tick " + offset);
+			assertEquals(at, t.score.shown(now).at());
+			assertEquals(1, shown.size());
+		}
 	}
 
 	/** Ein Tod gleich nach einer neuen Zahl in der Sidebar sieht kurz aus wie zwei Punkte Bonus. */
@@ -306,13 +371,13 @@ class ScoreAlertTest {
 		almost(33, 90);
 		solved("???: [✦]");
 		pass(30);
-		assertEquals(List.of("285: Puzzle left"), shown);
+		assertEquals(List.of("286: Puzzle left"), shown);
 
 		run("M7", 36);
 		almost(33, 90);
 		solved("Higher Or Lower: [✖] (Cem)");
 		pass(30);
-		assertEquals(List.of("285: Higher Or Lower failed"), shown);
+		assertEquals(List.of("286: Higher Or Lower failed"), shown);
 
 		run("M7", 36);
 		t.setMayor(new Mayor("Paul", List.of(new Mayor.Perk("EZPZ", ""))), Long.MAX_VALUE);
@@ -326,20 +391,26 @@ class ScoreAlertTest {
 		puzzles.set(0, "Boulder: [✔]");
 		rooms++;
 		pass(5);
-		assertEquals(List.of("285: Quiz + Puzzle + Trap left"), shown);
+		assertEquals(List.of("288: Quiz + Puzzle + Trap left"), shown);
 	}
 
-	/** Steht noch ein normaler Raum aus, ist es weder Puzzle noch Trap noch Gelb: 295, aber ehrlich beschriftet. */
+	/** Steht noch ein normaler Raum aus, fehlen nicht „nur noch Secrets“: Er bringt so viel wie Trap oder Gelb, also auch ab 290. */
 	@Test
 	void otherRoomsLeft() {
-		almost(33, 90);
+		almost(33, 72.5);
 		pass(30);
-		assertEquals(List.of("295: 1 room left"), shown);
+		assertEquals(289, t.score.score());
+		assertEquals(List.of(), shown);
+		secrets = 75;
+		pass(5);
+		assertEquals(List.of("290: 1 room left"), shown);
+		rooms++;
+		pass(5);
+		assertEquals(List.of("290: 1 room left", "295: Only secrets left"), shown);
 		run("M7", 36);
-		almost(31, 100);
-		bonus = 5;
+		almost(31, 97.5);
 		pass(30);
-		assertEquals(List.of("295: Rooms left"), shown);
+		assertEquals(List.of("292: Rooms left"), shown);
 	}
 
 	/** Trap noch gar nicht entdeckt: er fehlt trotzdem. Sind alle Felder zu sehen und keins ist Trap, gibt es keinen. */
@@ -348,7 +419,7 @@ class ScoreAlertTest {
 		almost(33, 80);
 		map = big().room(2, 0, ENTRANCE).room(5, 1, YELLOW).mark(5, 1, GREEN).closed(4, 4);
 		pass(30);
-		assertEquals(List.of("290: Trap left"), shown);
+		assertEquals(List.of("292: Trap left"), shown);
 
 		run("M7", 36);
 		almost(33, 88);
@@ -368,15 +439,14 @@ class ScoreAlertTest {
 		map = new MapCanvas(18, 11, 11).room(2, 0, ENTRANCE).room(1, 1, YELLOW).mark(1, 1, WHITE);
 		pass(30);
 		// 40 % der Secrets reichen in F2, 24 von 25 Feldern: 100 + 57 + 96 + 40 + 5
-		assertEquals(298, t.score.score());
-		assertEquals(List.of("295: 1 room left"), shown);
+		assertEquals(List.of("298: 1 room left"), shown);
 
 		run("F4", 30);
 		needed = 60;
 		almost(27, 55);
 		map = new MapCanvas(16, 5, 16).room(2, 0, ENTRANCE).room(1, 1, YELLOW).mark(1, 1, WHITE).room(4, 4, TRAP);
 		pass(30);
-		assertEquals(List.of("290: Trap left"), shown);
+		assertEquals(List.of("296: Trap left"), shown);
 	}
 
 	/** Ohne lesbare Karte bleibt die Tab-Liste: Puzzles stimmen, sonst heißt es nur, wie viel noch fehlt. */
@@ -386,17 +456,17 @@ class ScoreAlertTest {
 		map = null;
 		solved("Tic Tac Toe: [✦]");
 		pass(30);
-		assertEquals(List.of("285: Tic Tac Toe left"), shown);
+		assertEquals(List.of("286: Tic Tac Toe left"), shown);
 		run("M7", 36);
 		almost(33, 90);
 		map = null;
 		pass(30);
-		assertEquals(List.of("295: 1 room left"), shown);
+		assertEquals(List.of("296: 1 room left"), shown);
 		run("M7", 36);
 		almost(34, 80);
 		map = null;
 		pass(30);
-		assertEquals(List.of("295: Only secrets left"), shown);
+		assertEquals(List.of("297: Only secrets left"), shown);
 	}
 
 	/** Die Karte ist bis zu einer Sekunde schneller als die Tab-Liste: dazwischen darf nichts Falsches stehen. */
@@ -407,17 +477,17 @@ class ScoreAlertTest {
 			almost(33, 90);
 			map.room(4, 4, TRAP);
 			pass(20);
-			assertEquals(List.of("290: Trap left"), shown);
+			assertEquals(List.of("296: Trap left"), shown);
 			pass(offset / 20.0);
 			map.mark(4, 4, GREEN);
 			rooms++;
 			pass(10);
-			assertEquals(List.of("290: Trap left"), shown, "Tick " + offset);
+			assertEquals(List.of("296: Trap left"), shown, "Tick " + offset);
 			assertEquals(301, t.score.score());
 		}
 	}
 
-	/** Umgekehrt steht Blood manchmal zuerst in der Tab-Liste: bis die Karte nachkommt, ist der Score zu hoch. */
+	/** Umgekehrt kann ein fertiger Raum zuerst in der Tab-Liste stehen. Ist es Blood, zählte er bis zum Haken auf der Karte doppelt. */
 	@Test
 	void tabListAheadOfTheMap() {
 		for (int lag = 1; lag <= 10; lag++) {
@@ -426,13 +496,30 @@ class ScoreAlertTest {
 			solved("Quiz: [✦]");
 			pass(20);
 			assertEquals(282, t.score.score());
+			chat(WATCHER);
+			pass(5.4);
 			blood = true;
-			while (ticks % 20 != 0) pass(0.05);
+			beforeTab();
 			pass(lag / 20.0);
 			map.mark(0, 0, GREEN);
 			pass(10);
 			assertEquals(282, t.score.score());
 			assertEquals(List.of(), shown, lag + " Ticks");
+
+			run("M7", 36);
+			almost(32, 80); // Trap und ein normaler Raum fehlen
+			map.room(4, 4, TRAP);
+			pass(20);
+			assertEquals(288, t.score.score());
+			beforeTab();
+			rooms++;
+			pass(lag / 20.0);
+			map.mark(4, 4, WHITE);
+			pass(1.2);
+			assertEquals("1 room left", t.score.shown(now).text(), lag + " Ticks");
+			pass(10);
+			assertEquals(292, t.score.score());
+			assertEquals(1, shown.size());
 		}
 	}
 
@@ -461,7 +548,7 @@ class ScoreAlertTest {
 		blood = true;
 		pass(20);
 		assertEquals(292, t.score.score());
-		assertEquals(List.of(), shown);
+		assertEquals(List.of("292: 1 room left"), shown);
 	}
 
 	/** Mimic, Prince und Bats der anderen stehen nirgends, stecken aber in der Zahl der Sidebar. */
@@ -497,6 +584,199 @@ class ScoreAlertTest {
 		assertEquals(291, t.score.score());
 		pass(20);
 		assertEquals(291, t.score.score());
+		// den Mimic kann man auch fangen statt töten
+		chat("CHARM You charmed a Bat and captured its Shard.");
+		chat("CHARM You charmed a Mimic and captured its Shard.");
+		bonus = 4;
+		pass(1);
+		assertEquals(293, t.score.score());
+		chat("Party > [MVP+] Dora: Mimic Killed");
+		pass(20);
+		assertEquals(293, t.score.score());
+	}
+
+	/** „Der 295 reminder kommt immer erst bei 300“: Von 295 bis 300 sind es im Median vier Sekunden, da darf nichts mehr warten. */
+	@Test
+	void atOnce() {
+		almost(34, 72.5);
+		pass(20);
+		beforeTab();
+		secrets = 75;
+		pass(0.25);
+		assertEquals(List.of("295: Only secrets left"), shown);
+
+		// der letzte Raum bringt mehrere Punkte auf einmal, dabei ändert sich auch der Text
+		run("M7", 36);
+		almost(33, 85);
+		pass(20);
+		assertEquals(List.of("294: 1 room left"), shown);
+		beforeTab();
+		rooms++;
+		pass(0.25);
+		assertEquals(List.of("294: 1 room left", "299: Only secrets left"), shown);
+	}
+
+	/** Den Mimic sagen die Mods der anderen im Party-Chat an. In der Sidebar steckt er erst bis zu zehn Sekunden später. */
+	@Test
+	void mimicFromThePartyChat() {
+		almost(34, 70);
+		pass(20);
+		assertEquals(293, t.score.score());
+		bonus = 2;
+		chat("Party > [MVP+] Anna: Mimic Killed!");
+		pass(0.25);
+		assertEquals(List.of("295: Only secrets left"), shown);
+		// die Mods von fünf Leuten, trotzdem nur einer
+		for (String l : List.of("Party > Ben: Mimic dead!", "Party > [VIP] Cem: mimic slain", "Party > [MVP++] Dora: Mimic Killed", "P > Emil: $SKYTILS-DUNGEON-SCORE-MIMIC$")) chat(l);
+		pass(30);
+		assertEquals(295, t.score.score());
+	}
+
+	/** Prince einmal je Run, Bats je Spieler einer. Eigener Bat: die Zeile von Hypixel und die eigene Ansage sind derselbe. */
+	@Test
+	void princeAndBatsFromThePartyChat() {
+		almost(34, 60);
+		pass(15);
+		assertEquals(289, t.score.score());
+		String[] lines = {"Party > [MVP+] Anna: Prince Killed", "Party > Ben: Prince Killed!", "Party > Ben: Bat Killed", "Party > Ben: Bat Killed", "Party > [VIP+] Cem \u2692: bat dead!",
+				"A Bat has been slain. +1 Bonus Score", "Party > [MVP+] Dora: Bat Killed", "Party > Emil: BatScore Killed!"};
+		int[] score = {290, 290, 291, 291, 292, 293, 293, 294};
+		for (int i = 0; i < lines.length; i++) {
+			chat(lines[i]);
+			pass(0.25);
+			assertEquals(score[i], t.score.score(), lines[i]);
+		}
+		bonus = 5;
+		pass(30);
+		assertEquals(294, t.score.score());
+	}
+
+	/** Fragen, andere Chats und Scherze auf kleinen Floors zählen nicht. */
+	@Test
+	void otherChatDoesNotCount() {
+		almost(34, 60);
+		pass(15);
+		for (String l : List.of("Party > Anna: mimic dead?", "Party > Anna: is mimic dead", "Party > Anna: mimic", "Party > Anna: Mimic Killed by Ben", "Party > Anna: 1 bat killed", "[215] [MVP+] Anna: Mimic Killed!",
+				"Guild > Anna: Mimic Killed!", "From [MVP+] Anna: Prince Killed!", "Co-op > Anna: Bat Killed!")) chat(l);
+		pass(0.25);
+		assertEquals(289, t.score.score());
+
+		run("F5", 36);
+		needed = 70;
+		almost(34, 42);
+		pass(15);
+		int before = t.score.score();
+		chat("Party > Anna: Mimic Killed!"); // den Mimic gibt es erst ab Floor 6
+		pass(0.25);
+		assertEquals(before, t.score.score());
+	}
+
+	/** Eine Ansage gilt nur für ihren Run. */
+	@Test
+	void partyChatOfTheLastRun() {
+		almost(34, 60);
+		pass(15);
+		for (String l : List.of("Party > Anna: Mimic Killed", "Party > Anna: Bat Killed")) chat(l);
+		pass(1);
+		assertEquals(292, t.score.score());
+		run("M7", 36);
+		almost(34, 60);
+		pass(15);
+		assertEquals(289, t.score.score());
+	}
+
+	/** Kommt die Ansage kurz nach der Zahl, in der der Kill schon steckt, zählt sie nicht noch einmal. */
+	@Test
+	void partyChatRightAfterTheNumber() {
+		for (double late : new double[] {0.05, 0.3, 0.6}) {
+			run("M7", 36);
+			almost(34, 60);
+			bonus = 1;
+			pass(25);
+			assertEquals(290, t.score.score());
+			bonus = 2; // Prince
+			newNumber();
+			pass(late);
+			chat("Party > Anna: Prince Killed");
+			int most = 0;
+			for (int i = 0; i < 60; i++) {
+				pass(0.2);
+				most = Math.max(most, t.score.score());
+			}
+			assertEquals(291, most, late + " s");
+			assertEquals(291, t.score.score());
+		}
+	}
+
+	/** Der Bonus steht fest, sobald nach einer neuen Zahl auch die Tab-Liste neu ist, selbst wenn dabei gerade ein Raum oder ein Puzzle fertig wird. */
+	@Test
+	void bonusRightAfterTheNumber() {
+		for (int offset = 0; offset < 20; offset++) {
+			run("M7", 36);
+			almost(33, 50);
+			pass(25);
+			assertEquals(280, t.score.score());
+			bonus = 5;
+			newNumber();
+			pass(offset / 20.0);
+			rooms++;
+			pass(1.5);
+			assertEquals(290, t.score.score(), "Tick " + offset);
+		}
+	}
+
+	/** „Cleared“ ist so alt wie die Zahl dahinter. Mit den Räumen von jetzt verglichen, käme in einem schnellen Run eine viel zu große Karte heraus. */
+	@Test
+	void fastRun() {
+		almost(4, 0);
+		bonus = 5;
+		map = null;
+		for (int i = 0; i < 30; i++) {
+			rooms++;
+			secrets += 2.5;
+			pass(2.3);
+		}
+		assertEquals(300, t.score.score());
+	}
+
+	/** Gescheitertes Lernen: Wird direkt nach der Zahl ein Puzzle gelöst, darf vom Bonus nichts verloren gehen. */
+	@Test
+	void puzzleRightAfterTheNumber() {
+		for (int offset = 0; offset < 20; offset++) {
+			run("M7", 36);
+			almost(33, 75);
+			solved("Quiz: [✦]");
+			pass(12);
+			chat("Party > Anna: Mimic Killed");
+			bonus = 2;
+			pass(3);
+			assertEquals(282, t.score.score());
+			newNumber();
+			pass(offset / 20.0);
+			solved();
+			rooms++;
+			pass(1.3);
+			assertEquals(List.of("297: Only secrets left"), shown, "Tick " + offset);
+		}
+	}
+
+	/** Für den Dump nach dem Run: wie der Score zustande kam, ohne ein Wort aus dem Party-Chat. */
+	@Test
+	void historyForTheDump() {
+		almost(34, 60);
+		pass(25);
+		chat("Party > Anna: Mimic Killed");
+		bonus = 2;
+		pass(12);
+		secrets = 70;
+		pass(12);
+		chat("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!");
+		pass(5);
+		t.onWorldChange(now);
+		String dump = t.score.toString();
+		assertTrue(dump.contains("sidebar 256"), dump); // 94 + 56 + 75 + 24 + 5, dazu Mimic
+		assertTrue(dump.contains("295 Only secrets left"), dump);
+		assertFalse(dump.contains("Anna"), dump);
 	}
 
 	/** Paul gibt 10 dazu, ob Hypixel sie schon in der Sidebar zeigt oder nicht. */
@@ -512,12 +792,12 @@ class ScoreAlertTest {
 		pass(25);
 		assertEquals(291, t.score.score());
 
-		// in den zwei Sekunden bis zum Auswerten kommt immer etwas dazu: gelernt werden nur 8 von 10, doppelt zählen dürfen sie trotzdem nicht
+		// bis die Tab-Liste neu ist, kommt immer etwas dazu: gelernt werden nur 8 von 10, doppelt zählen dürfen sie trotzdem nicht
 		run("M7", 36);
 		almost(34, 40);
 		bonus = 10;
 		for (int i = 0; i < 20; i++, secrets += 2.5) pass(1);
-		assertEquals(307, t.score.score());
+		assertEquals(310, t.score.score());
 	}
 
 	/** Über dem Zeitlimit sinkt der Score; in M7 sind es 14 Minuten. */

@@ -5,20 +5,25 @@ import dev.dungeonprofit.DungeonProfit;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 /**
  * „/dungeon <Cleared %> <Zahl dahinter> <Completed Rooms> <Secrets %> <Crypts> <fertig: trap,yellow,blood oder -> <Puzzles>“ stellt einen laufenden
  * Dungeon nach: Zeile in der Sidebar, Tab-Liste mit vier Spalten und die Karte, die der Server wie auf Hypixel als Paket schickt.
- * Puzzles: „Ice Fill-,Quiz+,Three Weirdos!“ = offen, gelöst, gescheitert. „/dungeonmap“ legt das Karten-Item in Slot 9 oder nimmt es weg.
- * Jede Score-Meldung steht als „MELDUNG …“ im Log.
+ * Puzzles: „Ice Fill-,Quiz+,Three Weirdos!“ = offen, gelöst, gescheitert. Mehrere Zustände mit „ ; “ dazwischen kommen im Abstand von einer
+ * Sekunde, so oft ist Hypixels Tab-Liste neu. „/dungeonmap“ legt das Karten-Item in Slot 9 oder nimmt es weg.
+ * Jede Score-Meldung steht als „MELDUNG …“ im Log, samt der Zeit seit dem letzten Zustand oder der letzten Zeile im Party-Chat; läuft ihre Zahl
+ * oder ihr Text weiter, steht dort „JETZT …“, am Ende „WEG“.
  */
 final class Dungeon {
 	/** 36 Felder: Eingang, Normal, Puzzle, Fairy, Trap, Gelb, Blood */
@@ -26,7 +31,9 @@ final class Dungeon {
 	private static final String LETTERS = "ENPFTYB";
 	private static final int[] COLORS = {30, 63, 66, 82, 62, 74, 18};
 	private static final int ID = 1024, SIZE = 16, STEP = 20, EDGE = 5, WHITE = 34;
+	private static final Deque<String> NEXT = new ArrayDeque<>();
 	private static String last = "";
+	private static long at, set;
 	private static boolean item;
 
 	private Dungeon() {
@@ -35,11 +42,7 @@ final class Dungeon {
 	static void register() {
 		ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> {
 			d.register(ClientCommands.literal("dungeon").then(ClientCommands.argument("state", StringArgumentType.greedyString()).executes(x -> {
-				String[] s = StringArgumentType.getString(x, "state").split(" ", 7);
-				server("scoreboard players set d s 6");
-				server("scoreboard players display name d s {\"text\":\"Cleared: §c" + s[0] + "% §8§8(" + s[1] + ")\"}");
-				TabMod.show(tab(s[2], s[3], s[4], s[6].split(",")));
-				map(s[5]);
+				NEXT.addAll(List.of(StringArgumentType.getString(x, "state").split(" ; ")));
 				return 1;
 			})));
 			d.register(ClientCommands.literal("dungeonmap").executes(x -> {
@@ -48,12 +51,27 @@ final class Dungeon {
 				return 1;
 			}));
 		});
-		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-			var a = DungeonProfit.realTracker().score.shown(System.currentTimeMillis());
-			String s = a == null ? "weg" : a.score() + " " + a.text();
-			if (!s.equals(last)) DungeonProfit.LOG.info("MELDUNG " + s);
-			last = s;
+		ClientReceiveMessageEvents.GAME.register((text, overlay) -> {
+			if (text.getString().startsWith("Party >")) set = System.currentTimeMillis();
 		});
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			long now = System.currentTimeMillis();
+			var a = DungeonProfit.realTracker().score.shown(now);
+			String s = a == null ? "" : a.score() + " " + a.text();
+			if (a != null && a.at() != at) DungeonProfit.LOG.info("MELDUNG {} nach {} ms", s, now - set);
+			else if (!s.equals(last)) DungeonProfit.LOG.info("{} nach {} ms", a == null ? "WEG" : "JETZT " + s, now - set);
+			if (a != null) at = a.at();
+			last = s;
+			if (mc.level != null && !NEXT.isEmpty() && now >= set + 1_000) show(NEXT.removeFirst().split(" ", 7), now);
+		});
+	}
+
+	private static void show(String[] s, long now) {
+		set = now;
+		server("scoreboard players set d s 6");
+		server("scoreboard players display name d s {\"text\":\"Cleared: §c" + s[0] + "% §8§8(" + s[1] + ")\"}");
+		TabMod.show(tab(s[2], s[3], s[4], s[6].split(",")));
+		map(s[5]);
 	}
 
 	private static void server(String command) {

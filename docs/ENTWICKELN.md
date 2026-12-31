@@ -25,7 +25,7 @@ tools/e2e/play.sh 26.3                    # Welt anlegen und Ablauf spielen, Bil
 ```
 Ohne Zugang zu `api.hypixel.net` vorher `eval "$(python3 tools/e2e/api.py)"`: nachgebaute Preis- und Wahl-API, nur für Java sichtbar. Danach prüft `python3 tools/e2e/api.py check run/config/dungeonprofit/session.json` jeden gebuchten Drop, Key und jedes Kismet gegen ihre Preise.
 Mit diesen Variablen kann Gradle nichts nachladen (eigener Zertifikatsspeicher). Liegt der letzte Build über 24 h zurück, will Gradle Loom und die Asset-Liste neu prüfen und bricht ab. Dann einmal je Version **ohne** die Variablen: `./gradlew downloadAssets configureLaunch compileJava …`, danach `./gradlew runClient --dry-run …`, beide mit `-Pminecraft_version` und `-Pfabric_api_version`.
-Klickpunkte gelten für 1280×720 bei GUI-Größe 2. `JAVA_HOME` muss auf Java 25 zeigen. Alles nacheinander: `tools/e2e/alle.sh "26.3 0.170.0+26.3" "26.2 0.161.2+26.2"`.
+Klickpunkte gelten für 1280×720 bei GUI-Größe 2. `JAVA_HOME` muss auf Java 25 zeigen. Alles nacheinander, etwa 25 Minuten je Version: `tools/e2e/alle.sh "26.3 0.170.0+26.3" "26.2 0.161.2+26.2"`. Steht nach einem Schritt „Fehler: Client weg“, zählt er nicht.
 Steht das Bild still und zählt der Alarm 0 Schläge: Der Software-Grafiktreiber (Mesa llvmpipe) kann sich selbst blockieren (einmal gesehen, 30.12.2026). `jstack` zeigt den Render-Thread dann in `glDrawElements…`, ohne eine Zeile von uns. Client beenden, Schritt wiederholen.
 
 Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbruch, gescheiterter Run. Erwartet: M7 1 Run + 1 failed, M5 1 failed, 2 Truhen, 1 Key, 1 Kismet, Floor bleibt M7.
@@ -43,9 +43,9 @@ Danach `tools/e2e/play2.sh 26.3` im selben Client: Croesus, Key, WOMP WOMP, Abbr
 `tools/e2e/play13.sh 26.3` (nach `play.sh`): Klick auf unsere Flächen mit einem Item am Mauszeiger (erwartet: `ITEM NOCH DA`; bis 0.3.7 flog es weg), Truhen-Fenster ziehen, vergrößern, zurücksetzen.
 `tools/e2e/play14.sh 26.3` (nach `play.sh`): Downtime im Hub vor dem ersten Run, `Show panel` im laufenden Run, XP-Events aus dem Chat (Holidays, dann Anniversary), fertige Klasse gespielt (erwartet: `RTCA  M done → …`). Schreibt am Ende die RTCA-Zeile und ihren Hover aus dem Dump hin. `t:end_user` ist der echte Endblock des Nutzers vom 30.12.2026.
 `tools/e2e/play15.sh 26.3` (nach `play.sh`): Drop-Wand. `Catacombs Profile` (`t:profile`), zwei Runs, Doppelklick auf den vorletzten in der Croesus-Übersicht (`t:overview`), Truhe kaufen. Erwartet: Nummern 1338 und 1339, „Truhe gehört zum vorletzten Run: True“. Dann zeigt das `Catacombs Profile` zwei Runs mehr (`t:profile2`, dort `Floor 7` statt `Floor VII`): Im Chat steht `(+2)`, das Skript zeigt `(1341, 2)`, und der neueste Drop rückt auf 1,340. Danach ein Run auf einem zweiten Profil: `Zwei Profile: [('Mango', 1339), ('Zucchini', 50)]`. Zuletzt eine Truhe aus einem M7 von gestern, den die Mod nicht sah: `Run ohne Mod, spätestens vor Stunden (erwartet 23.9): 23.9`, der Drop steht ganz unten mit `run unknown` und `–` statt Nummer.
-`tools/e2e/play16.sh 26.3` (nach `play.sh`): Score-Meldung in drei Runs. `/dungeon <Cleared> <Zahl> <Räume> <Secrets> <Crypts> <fertige Räume> <Puzzles>` stellt Sidebar, Tab-Liste und Karte nach, die Karte kommt wie auf Hypixel als Paket; `/dungeonmap` legt sie in Slot 9 oder nimmt sie weg. Hinter jeder Zeile steht, was erwartet wird, z. B. `trap: 290 Trap left (erwartet: 290 Trap left)`.
+`tools/e2e/play16.sh 26.3` (nach `play.sh`): Score-Meldung in sieben Runs. `/dungeon <Cleared> <Zahl> <Räume> <Secrets> <Crypts> <fertige Räume> <Puzzles>` stellt Sidebar, Tab-Liste und Karte nach, die Karte kommt wie auf Hypixel als Paket. Mehrere Zustände mit ` ; ` dazwischen kommen im Abstand von einer Sekunde. `/dungeonmap` legt die Karte in Slot 9 oder nimmt sie weg. Hinter jeder Zeile steht, was erwartet wird und wie lange es dauerte, z. B. `mimic: 295 Only secrets left nach 172 ms (erwartet: 295 Only secrets left)`. Rund 1.500 ms sind richtig, wo der Mimic nur in der Sidebar steht.
 `tools/e2e/perf.sh 26.3 0.170.0+26.3` (nach `play.sh`): Zeit und neuer Speicher je Bild und je Tick, für Panel, Menüs und jeden Reiter im Statistik-Fenster. Misst über `/perf` in der Test-Mod. Für viele Runs vorher eine große Session-Datei nach `run/config/dungeonprofit/sessions/` legen.
-`drive.sh` verschiebt ein vorhandenes `run/` nach `run-old-*`.
+`drive.sh` verschiebt ein vorhandenes `run/` nach `run-old-*` und baut die Test-Mod neu. `restart.sh` nimmt die vorhandene: Nach einer Änderung unter `tools/e2e/mod` also mit `drive.sh` anfangen.
 
 ## Dump von Hypixel prüfen
 ```
@@ -74,7 +74,7 @@ core/           reines Java, JUnit
   rtca/         ClassXp, RtcaCalc, XpRates, ClassBook, ClassMenuParser
   event/        Mayor (Perks, Amtszeit), XpNotice (Ansage im Chat)
   HealerAlert   Mitspieler mit rotem Leben, Ult bereit?, Takt des Ambosses
-  ScoreAlert    Score aus Tab-Liste, Karte und Sidebar; Meldung bei 285, 290, 295 (docs/SCORE.md)
+  ScoreAlert    Score aus Tab-Liste, Karte, Party-Chat und Sidebar; Meldung ab 285, 290, 295 (docs/SCORE.md)
   Spot          Platz des Truhen-Fensters
   price/        aus GardenProfit; Feed (Preisantworten im Vorbeigehen lesen)
   text/         Text, Fmt, Patterns (überschreibbare Muster), TabLines

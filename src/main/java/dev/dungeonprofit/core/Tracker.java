@@ -153,7 +153,7 @@ public final class Tracker {
 		now = at;
 		notice.onChat(clean, at);
 		alert.onChat(clean, at);
-		score.onChat(clean);
+		score.onChat(clean, at);
 		if (clean.startsWith("Party Finder > ")) runs.onActivity();
 		Matcher m = SELECTED.matcher(clean);
 		if (m.matches() && DungeonClass.of(m.group(1)) != null) classes.played = DungeonClass.of(m.group(1));
